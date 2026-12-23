@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pedal Presets v7 — Setlist</title>
+<title>Pedal Presets v8 — Setlist</title>
 <meta name="theme-color" content="#070302">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest">
@@ -118,7 +118,6 @@
   button:focus-visible,
   .btn:focus-visible,
   .btn-icon:focus-visible,
-  .chip:focus-visible,
   .btn-fullscreen:focus-visible,
   [role="slider"]:focus-visible,
   .drag-handle:focus-visible {
@@ -268,15 +267,8 @@
   }
 
   /* TOOLBAR */
-  .toolbar {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 20px;
-  }  .search {
+  .search {
     position: relative; min-width: 0;
-    max-width: 420px;
   }
   .search svg {
     position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
@@ -330,85 +322,25 @@
   }
   .select-wrap select:focus { border-color: var(--accent); }
 
-  .seg {
-    display: inline-flex; padding: 3px;
-    background: var(--surface-1);
-    border: 1px solid var(--hairline);
-    border-radius: var(--r-md);
-    height: 34px;
-  }
-  .seg button {
-    background: transparent; border: none;
-    height: 100%; padding: 0 12px;
-    color: var(--fg-muted); font-size: 12px; font-weight: 500;
-    border-radius: 7px;
-    transition: all .15s ease;
-    display: inline-flex; align-items: center; gap: 6px;
-  }
-  .seg button:hover { color: var(--fg); }
-  .seg button.active {
-    background: var(--surface-3);
-    color: var(--fg);
-    box-shadow: var(--shadow-1);
-  }
-  .seg button svg { width: 13px; height: 13px; }
-
-  /* FILTER ROW */
-  .sub-toolbar {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 12px; flex-wrap: wrap;
-    margin-bottom: 24px;
-  }
-  .sub-toolbar:empty { display: none; }
-  .filter-row {
-    display: flex; align-items: center; gap: 8px;
-    min-height: 28px;
-    flex: 1; min-width: 0;
-  }
-  .filter-row.chips-mode {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--hairline-strong) transparent;
-    padding-bottom: 4px;
-    margin-bottom: -4px;
-    mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%);
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%);
-  }
-  .filter-row.chips-mode::-webkit-scrollbar { height: 6px; }
-  .filter-row.chips-mode::-webkit-scrollbar-thumb { background: var(--hairline-strong); border-radius: 999px; }
-  .filter-row.chips-mode .chip { flex-shrink: 0; }
-  .filter-row.chips-mode .filter-label { flex-shrink: 0; }
-
-  /* Artist combobox (when many artists) */
-  .artist-combo {
-    position: relative;
-    display: flex; align-items: center; gap: 8px;
-    flex: 1; min-width: 0; max-width: 380px;
-  }
+  /* Artist combobox */
+  .artist-combo { position: relative; }
   .artist-combo-trigger {
-    flex: 1; min-width: 0;
-    height: 32px; padding: 0 36px 0 14px;
+    width: 100%; height: var(--control-h); padding: 0 34px 0 14px;
     background: var(--surface-1);
     border: 1px solid var(--hairline);
-    border-radius: 999px;
+    border-radius: var(--r-btn);
     color: var(--fg);
-    font-size: 12.5px; font-weight: 500;
+    font-size: 14px;
     text-align: left;
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 10px;
+    display: flex; align-items: center;
+    gap: 8px;
     cursor: pointer;
     transition: all .15s ease;
     position: relative;
   }
   .artist-combo-trigger:hover { border-color: var(--hairline-strong); }
   .artist-combo-trigger.has-filter { border-color: var(--accent); background: var(--accent-dim); color: var(--accent-2); }
-  .artist-combo-trigger .combo-label {
-    font-family: var(--font-mono); font-size: 10px;
-    color: var(--fg-dim); letter-spacing: 0.08em; text-transform: uppercase;
-    flex-shrink: 0;
-  }
-  .artist-combo-trigger.has-filter .combo-label { color: var(--accent); }
+  .artist-combo-trigger .combo-count { flex-shrink: 0; font-family: var(--font-mono); font-size: 11px; opacity: 0.7; }
   .artist-combo-trigger .combo-value {
     flex: 1; min-width: 0;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -418,8 +350,8 @@
     pointer-events: none; opacity: 0.6;
   }
   .artist-combo-clear {
-    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
-    width: 18px; height: 18px; border-radius: 50%;
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    width: 26px; height: 26px; border-radius: 50%;
     background: var(--surface-2); color: var(--fg-muted);
     display: flex; align-items: center; justify-content: center;
     cursor: pointer; border: none;
@@ -427,7 +359,7 @@
   }
   .artist-combo-clear:hover { background: var(--surface-3); color: var(--fg); }
   .artist-combo-popup {
-    position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+    position: absolute; top: calc(100% + 6px); left: 0; width: max(100%, 260px);
     background: var(--surface-1);
     border: 1px solid var(--hairline-strong);
     border-radius: 12px;
@@ -475,47 +407,21 @@
     padding: 14px; text-align: center; color: var(--fg-dim);
     font-size: 12px; font-family: var(--font-mono);
   }
-  .collapse-toggle {
-    flex-shrink: 0;
-    height: 30px;
-    padding: 0 12px;
-    font-size: 12px;
-  }
-  .collapse-toggle svg { width: 13px; height: 13px; }
   .collapse-toggle.hidden { display: none; }
-  .filter-label {
-    font-family: var(--font-mono); font-size: 10px;
-    color: var(--fg-dim); letter-spacing: 0.08em; text-transform: uppercase;
-    margin-right: 4px;
-  }
-  .chip {
-    height: 26px; padding: 0 12px;
-    background: var(--surface-1);
-    border: 1px solid var(--hairline);
-    border-radius: 999px;
-    color: var(--fg-muted);
-    font-size: 12px; font-weight: 500;
-    transition: all .15s ease;
-  }
-  .chip:hover { color: var(--fg); border-color: var(--hairline-strong); }
-  .chip.active {
-    background: var(--accent-dim);
-    border-color: var(--accent);
-    color: var(--accent-2);
-  }
 
   .status {
     font-family: var(--font-mono); font-size: 11px;
     color: var(--fg-dim); letter-spacing: 0.04em;
-    margin-bottom: 18px; min-height: 1em;
+    margin-bottom: 14px;
   }
+  .status:empty { display: none; }
   .status mark { background: transparent; color: var(--accent); font-weight: 600; }
   .hl { background: oklch(0.80 0.14 200 / 0.18); color: var(--accent-2); border-radius: 3px; padding: 0 2px; }
 
   /* ================================================================
      SONG GROUPS
   =================================================================== */
-  .groups { display: flex; flex-direction: column; gap: 18px; }
+  .groups { display: flex; flex-direction: column; gap: 10px; }
 
   .group {
     background:
@@ -530,10 +436,9 @@
       0 14px 30px -10px oklch(0 0 0 / 0.55);
   }
   .group:hover { border-color: oklch(0 0 0 / 0.7); }
+  .group.new { border-color: var(--accent); }
 
   .group-head {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 16px 20px;
     cursor: pointer;
     user-select: none;
     transition: background .15s ease;
@@ -542,25 +447,15 @@
   .group-head:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--r-lg); }
   .group-title-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .group-title {
-    font-size: 20px; font-weight: 600; letter-spacing: -0.015em;
+    font-weight: 600; letter-spacing: -0.015em; line-height: 1.2;
     color: var(--fg);
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    overflow-wrap: anywhere;
   }
   .group-artist {
     font-family: var(--font-mono); font-size: 11px;
     color: var(--accent); letter-spacing: 0.04em;
   }
   .group-meta { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
-  .pill {
-    font-family: var(--font-mono); font-size: 10px; font-weight: 500;
-    letter-spacing: 0.06em; text-transform: uppercase;
-    height: 22px; padding: 0 10px;
-    display: inline-flex; align-items: center;
-    background: var(--surface-2);
-    border: 1px solid var(--hairline);
-    border-radius: 999px;
-    color: var(--fg-muted);
-  }
   .caret {
     width: 22px; height: 22px; display: grid; place-items: center;
     color: var(--fg-muted); transition: transform .2s ease;
@@ -1842,15 +1737,7 @@
   =================================================================== */
   @media (max-width: 720px) {
     header { padding: 12px 16px; }
-    main { padding: 20px 16px 60px; }
-    .toolbar {
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .toolbar > .btn-primary { grid-column: 1 / -1; justify-content: center; }
-    .search { grid-column: 1 / -1; max-width: none; }
-    .seg { grid-column: 1 / -1; }
-    .group-head { padding: 14px 16px; }
+    main { padding: 16px 16px 60px; }
     .group-body { padding: 14px; }
     .pedal-grid { grid-template-columns: 1fr; }
     .form-row { grid-template-columns: 1fr; }
@@ -2027,7 +1914,7 @@
     --knob-scale: 1.15;
     --fs-lcd-value: 19px; --fs-lcd-label: 9.5px;
   }
-  :focus-visible, button:focus-visible, .btn:focus-visible, .btn-icon:focus-visible, .chip:focus-visible,
+  :focus-visible, button:focus-visible, .btn:focus-visible, .btn-icon:focus-visible,
   .btn-fullscreen:focus-visible, .drag-handle:focus-visible, a:focus-visible {
     outline: none !important; box-shadow: var(--focus-ring) !important;
   }
@@ -2041,23 +1928,22 @@
   .font-size-ctrl { height: var(--control-h); border-radius: var(--r-btn); }
   .font-size-ctrl .btn-icon { width: 36px; height: 36px; border-color: transparent; border-radius: 9px; }
   .font-size-ctrl .fs-label { font-size: 12px; white-space: nowrap; }
-  .search { max-width: 460px; }
   .search input { height: var(--control-h); border-radius: var(--r-btn); font-size: 15px; padding-left: 40px; border-color: var(--hairline-strong); }
   .search svg { left: 14px; width: 16px; height: 16px; }
   .search-clear { width: 32px; height: 32px; right: 6px; }
   .select-wrap, .select-wrap select { height: var(--control-h); }
   .select-wrap select { border-radius: var(--r-btn); font-size: 14px; padding: 0 34px 0 14px; }
-  .toolbar { grid-template-columns: minmax(0, 460px) 1fr auto auto; margin-bottom: 18px; }
-  .toolbar > .search { grid-column: 1; }
-  .toolbar > .select-wrap { grid-column: 3; }
-  .toolbar > #collapse-toggle { grid-column: 4; }
-  .filter-row.chips-mode { -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%); mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%); }
-  .collapse-toggle.hidden { display: none; }
-  .sub-toolbar { flex-wrap: nowrap; margin-bottom: 22px; }
+  /* v8 — todos los controles de la lista en una fila; sus tres partes solo agrupan el código */
+  .list-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .view-bar, .toolbar, .sub-toolbar { display: contents; }
+  .list-bar .select-wrap { flex: 0 1 auto; min-width: 0; }
+  .list-bar .select-wrap select { width: 100%; text-overflow: ellipsis; }
+  .view-bar .select-wrap { max-width: 300px; }
+  .search { flex: 1 1 220px; }
+  .filter-row { flex: 0 1 180px; min-width: 0; }
+  .filter-row:empty { display: none; }
+  .collapse-toggle { width: var(--control-h); padding: 0; justify-content: center; flex-shrink: 0; }
   .sub-toolbar > .btn { flex-shrink: 0; font-weight: 600; border-color: var(--hairline-strong); }
-  .chip { height: var(--chip-h); padding: 0 14px; font-size: 13px; position: relative; }
-  .chip::before { content: ""; position: absolute; inset: -4px 0; }
-  .filter-label { font-size: 11px; }
   .card-actions .btn-icon { width: 32px; height: 32px; border-radius: 8px; position: relative; }
   .card-actions .btn-icon::before, .drag-handle::before { content: ""; position: absolute; inset: -6px; }
   .drag-handle { position: relative; }
@@ -2103,22 +1989,19 @@
   .mod-toggle .mod-led { width: 8px; height: 8px; }
   .bypass-chip, .pedal.bypassed .bypass-chip { font-size: 10px !important; height: 22px !important; }
 
-  /* Cabecera de grupo */
-  .group-title { font-size: 22px; }
-  .group-head { padding: 14px 14px 14px 22px; }
 
   @media (max-width: 720px) {
     header { padding: 10px 12px 10px 16px; gap: 10px; }
     .header-right > .btn { width: 44px; padding: 0; justify-content: center; }
     #install-btn { display: none; } /* no room: there is a notice above the songs */
-    .toolbar { grid-template-columns: minmax(0, 1fr) 44px; }
-    .toolbar > .search { grid-column: 1 / -1; }
-    .toolbar > .select-wrap { grid-column: 1; }
-    .toolbar > .select-wrap select { width: 100%; }
-    .toolbar #ct-label { display: none; }
-    .toolbar #collapse-toggle { grid-column: 2; width: 44px; padding: 0; justify-content: center; }
-    .sub-toolbar { flex-wrap: wrap; }
-    .sub-toolbar > .btn { order: -1; width: 100%; justify-content: center; }
+    /* What to see and "new"; search and fold; artist and order */
+    .list-bar { gap: 8px; margin-bottom: 14px; }
+    .view-bar .select-wrap { order: 1; flex: 1 1 calc(100% - 52px); max-width: none; }
+    .sub-toolbar > .btn { order: 2; width: 44px; padding: 0; justify-content: center; }
+    .view-actions { order: 3; flex: 1 1 100%; }
+    .search { order: 4; flex: 1 1 calc(100% - 52px); }
+    .collapse-toggle { order: 5; }
+    .filter-row, .toolbar .select-wrap { order: 6; flex: 1 1 calc(50% - 4px); }
     .font-size-ctrl .fs-label { padding: 0 2px; font-size: 11px; }
     :root { --knob-scale: 1.3; }
   }
@@ -2127,14 +2010,41 @@
   @media (max-width: 400px) { .brand-mark { display: none; } }
   @media (max-width: 350px) { header .fs-label { display: none; } }
 
-  /* v6 — cabecera de canción y menú */
+  /* v8 — cabecera de canción: plegada, sus pedales van en miniatura entre el nombre y los botones */
+  .group-head { display: grid; grid-template-columns: 268px minmax(0, 1fr) auto; align-items: center; column-gap: 20px; row-gap: 7px; padding: 11px 12px 11px 22px; }
+  .group:not(.collapsed) .group-head { grid-template-columns: minmax(0, 1fr) auto; }
+  .group:not(.collapsed) .minis, .group.collapsed .group-count, .group.collapsed .btn-dashed { display: none; }
+  .group-title { font-size: 19px; }
+  .group:not(.collapsed) .group-title { font-size: 22px; }
   .group-artist { font-size: 13px; }
   .group-artist .group-count { color: var(--fg-dim); }
   .group-meta { gap: 8px; }
-  .group-meta .btn-primary { font-size: 15px; font-weight: 700; padding: 0 18px 0 14px; }
-  .group-meta .btn-primary svg { width: 15px; height: 15px; opacity: 1; }
+  .btn-practice { font-weight: 700; padding: 0 16px 0 12px; background: transparent; border-color: var(--nav-next-border); color: var(--accent); box-shadow: none; }
+  .btn-practice:hover { background: var(--accent-dim); border-color: var(--accent); }
+  .btn-practice svg { width: 15px; height: 15px; opacity: 1; }
   .group-meta .btn-icon { color: var(--fg-muted); }
-  .group-meta .caret { width: 44px; height: 44px; }
+  .group-meta .caret { width: 36px; height: 44px; }
+
+  /* A pedal in small: its colors, where each knob points and, in words, what a knob can't show */
+  .minis { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+  .mini { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; max-width: 100%; box-sizing: border-box; padding: 5px 8px 6px; border: 1px solid oklch(1 0 0 / 0.18); border-radius: 8px; box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.2), 0 2px 6px oklch(0 0 0 / 0.5); transition: opacity .15s; }
+  .mini-name { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 900 11.5px/1 var(--font-stencil); letter-spacing: 0.03em; }
+  .mini-set { display: flex; align-items: center; gap: 4px; }
+  .mini-knob { position: relative; flex: none; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, oklch(0.48 0 0), oklch(0.17 0 0) 55%, oklch(0.04 0 0)); box-shadow: 0 1px 3px oklch(0 0 0 / 0.7); }
+  .mini-knob::after { content: ""; position: absolute; left: calc(50% - 1.25px); top: 2px; width: 2.5px; height: calc(50% - 3px); border-radius: 2px; background: var(--hand); box-shadow: 0 0 1px oklch(0 0 0 / 0.8); transform: rotate(var(--turn)); transform-origin: 50% calc(100% + 1px); }
+  .mini-knob.silver { background: radial-gradient(circle at 34% 28%, oklch(0.94 0 0), oklch(0.56 0 0) 52%, oklch(0.22 0 0)); }
+  .mini-knob.white { background: radial-gradient(circle at 34% 28%, oklch(1 0 0), oklch(0.86 0 0) 60%, oklch(0.6 0 0)); }
+  .mini-knob.white::after { box-shadow: none; }
+  .mini-knob.crystal { background: radial-gradient(circle at 36% 28%, oklch(0.65 0.12 230), oklch(0.34 0.08 230) 55%, oklch(0.15 0.05 230)); }
+  .mini-lcd { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-left: 1px; }
+  .mini-lcd span { padding: 2px 4px; border-radius: 3px; background: var(--lcd-bg); color: var(--lcd-value); font: 600 9px/1 var(--font-mono); white-space: nowrap; }
+  .mini.off { opacity: 0.42; filter: saturate(0.4); }
+  .mini.other { opacity: 0.3; }
+  @media (max-width: 1023px) {
+    .group-head { grid-template-columns: minmax(0, 1fr) auto; }
+    .minis { grid-column: 1 / -1; order: 1; margin-right: 10px; }
+    .sl-note { order: 1; }
+  }
   .btn-dashed { background: transparent; border-style: dashed; border-color: oklch(0.45 0.015 250); color: var(--fg-muted); box-shadow: none; }
   .btn-dashed:hover { border-color: var(--accent); color: var(--accent-2); background: var(--accent-dim); }
   .add-variant-row { grid-column: auto; margin-top: 0; }
@@ -2146,13 +2056,17 @@
   .song-menu .danger { color: oklch(0.72 0.18 25); }
   .song-menu .danger[data-confirming="1"] { background: oklch(0.68 0.20 25 / 0.14); }
   @media (max-width: 720px) {
-    .group-head { position: relative; flex-wrap: wrap; gap: 12px; padding: 14px 14px 14px 16px; }
-    .group-title-wrap { flex: 1 1 calc(100% - 52px); padding-right: 44px; }
-    .group-title { white-space: normal; font-size: 20px; line-height: 1.2; }
-    .group-meta { flex: 1 1 100%; flex-wrap: wrap; }
-    .group-meta .btn-primary { flex: 1; justify-content: center; }
-    .group-meta .btn-dashed { flex: 1 1 100%; justify-content: center; order: 3; }
-    .group-meta .caret { position: absolute; top: 8px; right: 6px; }
+    /* The name and the buttons in one line; below, all the width for the pedals */
+    .group-head, .group:not(.collapsed) .group-head { grid-template-columns: minmax(0, 1fr) auto auto auto; column-gap: 8px; row-gap: 10px; padding: 12px 6px 12px 16px; }
+    .group:not(.collapsed) .group-title, .group-title { font-size: 19px; }
+    .group-meta { display: contents; }
+    .group-meta .caret { width: 24px; margin-left: -4px; }
+    .btn-practice { width: 44px; padding: 0; justify-content: center; }
+    .btn-practice span { display: none; }
+    .group-head .btn-dashed { grid-column: 1 / -1; order: 1; margin-right: 10px; justify-content: center; }
+    .minis { gap: 7px; }
+    .mini { padding: 5px 7px 6px; }
+    .mini-knob { width: 24px; height: 24px; }
   }
 
   /* v8 — modo práctica: todos los pedales a la vista, qué cambia y el video plegado hasta que suena */
@@ -2423,9 +2337,7 @@
   /* ================================================================
      v7 — repertorios
   =================================================================== */
-  .view-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-  .view-label { font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-dim); }
-  .view-bar .select-wrap select { min-width: 280px; max-width: 100%; font-weight: 600; border-color: var(--hairline-strong); }
+  .view-bar .select-wrap select { font-weight: 600; border-color: var(--hairline-strong); }
   .setlist-mode .view-bar .select-wrap select { border-color: var(--accent); background: var(--accent-dim); color: var(--accent-2); }
   /* The native dropdown copies the <select> colors: give every list the same dark look,
      whether or not a setlist is active (and for the sort selector too) */
@@ -2433,7 +2345,7 @@
   .select-wrap select option, .select-wrap select optgroup { background-color: var(--surface-1); color: var(--fg); }
   .select-wrap select optgroup { color: var(--fg-dim); font-style: normal; }
   .select-wrap select option:checked { background-color: var(--surface-3); color: var(--accent-2); }
-  .view-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .view-actions { display: flex; align-items: center; gap: 8px; }
   .view-actions:empty { display: none; }
   .setlist-mode .toolbar > .select-wrap { display: none; }
 
@@ -2444,7 +2356,7 @@
     color: var(--accent-2); font-family: var(--font-mono); font-size: 15px; font-weight: 700;
     vertical-align: 3px;
   }
-  .sl-note { margin-top: 4px; font-size: 13.5px; font-style: italic; color: var(--fg-muted); }
+  .sl-note { grid-column: 1 / -1; font-size: 13.5px; font-style: italic; color: var(--fg-muted); }
   .sl-note::before {
     content: "Nota · "; font-style: normal; font-family: var(--font-mono); font-size: 11px;
     letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent);
@@ -2493,11 +2405,8 @@
   .sl-new-row { margin-top: 14px; }
 
   @media (max-width: 720px) {
-    .view-label { display: none; }
-    .view-bar .select-wrap { flex: 1 1 100%; }
-    .view-bar .select-wrap select { width: 100%; min-width: 0; }
-    .view-actions { flex: 1 1 100%; }
-    .view-actions .btn-primary { flex: 1; justify-content: center; }
+    .view-actions .btn { width: 44px; padding: 0; justify-content: center; }
+    .view-actions .btn-primary { flex: 1; width: auto; }
     .sl-item { grid-template-columns: 28px 22px minmax(0, 1fr) 36px; gap: 6px; }
   }
 
@@ -2540,7 +2449,7 @@
     <div class="brand-mark"></div>
     <div>
       <div class="brand-name">Pedal Presets</div>
-      <div class="brand-sub">SETLIST · v7 &nbsp;<span id="global-stats" style="opacity:1;color:var(--accent);font-weight:600"></span></div>
+      <div class="brand-sub">SETLIST · v8 &nbsp;<span id="global-stats" style="opacity:1;color:var(--accent);font-weight:600"></span></div>
     </div>
   </div>
   <div class="header-right">
@@ -2569,8 +2478,8 @@
 </header>
 
 <main>
+  <div class="list-bar">
   <div class="view-bar" id="view-bar">
-    <span class="view-label" aria-hidden="true">Ver</span>
     <div class="select-wrap">
       <select id="view-select" aria-label="Ver todas las canciones o un repertorio"></select>
     </div>
@@ -2580,12 +2489,14 @@
 
     <div class="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input id="search-input" type="text" aria-label="Buscar canción, artista o pedal" placeholder="Buscar canción, artista o tipo de pedal…"
+      <input id="search-input" type="text" aria-label="Buscar canción, artista o pedal" placeholder="Canción, artista o pedal…"
         oninput="onSearch(this.value)" onkeydown="if(event.key==='Escape')clearSearch()">
       <button class="search-clear" id="search-clear" onclick="clearSearch()" aria-label="Limpiar búsqueda">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
+
+    <div class="filter-row" id="artist-filter"></div>
 
     <div class="select-wrap">
       <label for="sort-select" class="sr-only">Ordenar por</label>
@@ -2599,19 +2510,18 @@
       </select>
     </div>
 
-    <button class="btn btn-ghost collapse-toggle" id="collapse-toggle" onclick="toggleAllGroups()" title="Colapsar / Expandir todo">
+    <button class="btn btn-ghost collapse-toggle" id="collapse-toggle" onclick="toggleAllGroups()" aria-label="Colapsar todo" title="Colapsar todo">
       <svg id="ct-icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
       <svg id="ct-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-      <span id="ct-label">Colapsar todo</span>
     </button>
   </div>
 
   <div class="sub-toolbar" id="sub-toolbar">
-    <div class="filter-row" id="artist-filter"></div>
-    <button class="btn" onclick="openModal()" title="Nueva canción (Ctrl+N)">
+    <button class="btn" onclick="openModal()" aria-label="Nueva canción" title="Nueva canción (Ctrl+N)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      Nueva canción
+      <span class="hide-sm">Nueva canción</span>
     </button>
+  </div>
   </div>
   <div class="install-card" id="install-card" hidden>
     <p id="install-card-text"></p>
@@ -2629,6 +2539,7 @@
     </div>
     <h3>No hay presets todavía</h3>
     <p>Agrega tu primera canción para empezar a guardar configuraciones de pedales.</p>
+    <button type="button" class="btn btn-primary" onclick="openModal()" style="margin-top:16px">+ Nueva canción</button>
   </div>
 </main>
 
@@ -3795,6 +3706,7 @@ const fold = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,
 let searchQuery = '';  // as typed, to show it
 let searchFold = '';   // folded, to compare
 let activeArtist = null;
+const SORT_KEY = 'pedal_sort_v1';
 let currentSort = 'added-desc';
 let comboOpen = false;
 
@@ -3846,7 +3758,11 @@ function filteredByArtist(list) {
 function filteredPresets() {
   return filteredByArtist(presets).filter(matchesSearch);
 }
-function onSortChange(v) { currentSort = v; renderAll(); }
+function onSortChange(v) {
+  currentSort = v;
+  try { localStorage.setItem(SORT_KEY, v); } catch {}
+  renderAll();
+}
 
 function getCollapsedSet() {
   try { return new Set(JSON.parse(localStorage.getItem('pedal_collapsed_v1') || '[]')); }
@@ -3873,7 +3789,7 @@ function toggleAllGroups() {
     const k = g.dataset.key;
     if (anyExpanded) { g.classList.add('collapsed'); collapsedKeys.add(k); }
     else { g.classList.remove('collapsed'); collapsedKeys.delete(k); }
-    syncGroupHeadAria(g);
+    syncGroupHeadAria(g); fillMinis(g);
   });
   saveCollapsedSet(collapsedKeys);
   syncCollapseToggle();
@@ -3887,7 +3803,8 @@ function syncCollapseToggle() {
   if (!showInGroup) return;
   const groups = document.querySelectorAll('.group');
   const anyExpanded = [...groups].some(g => !g.classList.contains('collapsed'));
-  document.getElementById('ct-label').textContent = anyExpanded ? 'Colapsar todo' : 'Expandir todo';
+  btn.title = anyExpanded ? 'Colapsar todo' : 'Expandir todo';
+  btn.setAttribute('aria-label', btn.title);
   document.getElementById('ct-icon-collapse').style.display = anyExpanded ? '' : 'none';
   document.getElementById('ct-icon-expand').style.display = anyExpanded ? 'none' : '';
 }
@@ -3909,31 +3826,14 @@ function getArtistCounts() {
 function renderArtistFilter() {
   const el = document.getElementById('artist-filter');
   const arts = getArtists();
-  if (arts.length <= 1 || getActiveSetlist()) { el.innerHTML = ''; el.className = 'filter-row'; return; }
+  if (arts.length <= 1 || getActiveSetlist()) { el.innerHTML = ''; return; }
   window._artists = arts;
   const counts = getArtistCounts();
-
-  // Chips mode (≤ 8 artists)
-  if (arts.length <= 8) {
-    el.className = 'filter-row chips-mode';
-    el.innerHTML = `
-      <span class="filter-label">Artista</span>
-      <button class="chip ${!activeArtist ? 'active' : ''}" onclick="setArtistFilter(null)">Todos</button>
-      ${arts.map((a,i) => `<button class="chip ${activeArtist===a ? 'active' : ''}" onclick="setArtistFilter(window._artists[${i}])">${escapeHTML(a)}</button>`).join('')}
-    `;
-    return;
-  }
-
-  // Combobox mode (> 8 artists)
-  el.className = 'filter-row';
-  const valueLabel = activeArtist
-    ? `${escapeHTML(activeArtist)} <span style="font-family:var(--font-mono);font-size:10px;opacity:.7;margin-left:6px">${counts[activeArtist] || 0}</span>`
-    : `Todos los artistas <span style="font-family:var(--font-mono);font-size:10px;opacity:.7;margin-left:6px">${arts.length}</span>`;
   el.innerHTML = `
     <div class="artist-combo ${comboOpen ? 'open' : ''}" id="artist-combo">
-      <button class="artist-combo-trigger ${activeArtist ? 'has-filter' : ''}" onclick="toggleArtistCombo(event)">
-        <span class="combo-label">Artista</span>
-        <span class="combo-value">${valueLabel}</span>
+      <button type="button" class="artist-combo-trigger ${activeArtist ? 'has-filter' : ''}" onclick="toggleArtistCombo(event)" aria-label="${escapeAttr('Artista: ' + (activeArtist || 'todos'))}">
+        <span class="combo-value">${activeArtist ? escapeHTML(activeArtist) : 'Artistas'}</span>
+        <span class="combo-count">${activeArtist ? counts[activeArtist] || 0 : arts.length}</span>
         ${activeArtist
           ? `<span class="artist-combo-clear" onclick="event.stopPropagation();setArtistFilter(null)" title="Limpiar"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></span>`
           : `<svg class="combo-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`
@@ -4053,13 +3953,13 @@ function renderSongGroup(g, k, extra = {}) {
         <div class="group-title-wrap">
           <div class="group-title">${extra.num ? `<span class="sl-num" aria-hidden="true">${extra.num}</span>` : ''}${highlight(g.song, searchQuery)}</div>
           <div class="group-artist">${highlight(g.artist, searchQuery)}<span class="group-count"> · ${g.presets.length} pedal${g.presets.length!==1?'es':''}</span></div>
-          ${extra.note ? `<div class="sl-note">${escapeHTML(extra.note)}</div>` : ''}
         </div>
+        <div class="minis">${isCollapsed ? minisHTML(k) : ''}</div>
         <div class="group-meta">
           ${isValidBackingUrl(backingUrl) ? '' : `<button type="button" class="btn btn-dashed" data-action="add-backing" title="Agregar link de YouTube">+ Backing track</button>`}
-          <button type="button" class="btn btn-primary btn-practice" data-action="practice-song" aria-label="${escapeAttr('Practicar ' + g.song)}">
+          <button type="button" class="btn btn-practice" data-action="practice-song" aria-label="${escapeAttr('Practicar ' + g.song)}" title="Practicar">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20"/></svg>
-            Practicar
+            <span>Practicar</span>
           </button>
           <button type="button" class="btn-icon" data-action="song-menu" aria-haspopup="menu" aria-expanded="false" aria-label="${escapeAttr('Más acciones para ' + g.song)}" title="Más acciones">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
@@ -4068,6 +3968,7 @@ function renderSongGroup(g, k, extra = {}) {
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
           </span>
         </div>
+        ${extra.note ? `<div class="sl-note">${escapeHTML(extra.note)}</div>` : ''}
       </div>
       <div class="group-body">
         <div class="pedal-grid" data-group-key="${escapeAttr(k)}">
@@ -4082,6 +3983,34 @@ function renderSongGroup(g, k, extra = {}) {
   `;
 }
 
+
+// A pedal in small: where each knob points and, in words, what a small knob can't show
+function miniPedalHTML(p, other) {
+  const pd = PEDALS[p.pedalKey];
+  if (!pd) return '';
+  const words = [], look = pd.knobStyle.split('-')[0];
+  const knobs = pd.knobs.map((_, i) => {
+    const v = p.knobs[i] ?? 50;
+    if (pd.knobValues?.[i]) { words.push(pctToLabel(v, pd.knobValues[i])); return ''; }
+    return `<span class="mini-knob ${look}" style="--turn:${Math.round(-140 + v * 2.8)}deg;--hand:${pd.knobAccent}"></span>`;
+  }).join('');
+  if (pd.switchOptions) words.push(pd.switchOptions[switchPos(p)]);
+  if (pd.hasMod && p.mod) words.push('MOD');
+  const detail = [...pd.knobs.map((name, i) => `${name} ${formatKnobValue(p.knobs[i] ?? 50, p.pedalKey, i)}`), ...(pd.switchOptions ? [pd.switchOptions[switchPos(p)]] : []), ...(pd.hasMod && p.mod ? ['MOD'] : [])];
+  return `<div class="mini${p.bypassed ? ' off' : ''}${other ? ' other' : ''}" style="background:${pd.bg}" title="${escapeAttr(`${pd.brand} ${pd.model}${p.bypassed ? ' (apagado)' : ''}: ${detail.join(' · ')}`)}">
+    <span class="mini-name" style="color:${pd.modelColor}">${escapeHTML(pd.model)}</span>
+    <span class="mini-set">${knobs}${words.length ? `<span class="mini-lcd">${words.map(w => `<span>${escapeHTML(w)}</span>`).join('')}</span>` : ''}</span>
+  </div>`;
+}
+// All the pedals of a song. If the search found it by one of them, the others are dimmed
+function minisHTML(key) {
+  const list = songPresets(key), hits = list.filter(matchesSearch);
+  return list.map(p => miniPedalHTML(p, hits.length && !hits.includes(p))).join('');
+}
+// They are drawn when the song is folded: while it was open its settings may have changed
+function fillMinis(groupEl) {
+  groupEl.querySelector('.minis').innerHTML = groupEl.classList.contains('collapsed') ? minisHTML(groupEl.dataset.key) : '';
+}
 
 function renderPresetCard(p, draggable) {
   const pd = PEDALS[p.pedalKey] || {};
@@ -4127,7 +4056,7 @@ function toggleGroup(headEl) {
   const g = headEl.closest('.group');
   if (!g) return;
   const collapsed = g.classList.toggle('collapsed');
-  syncGroupHeadAria(g);
+  syncGroupHeadAria(g); fillMinis(g);
   const k = g.dataset.key;
   if (collapsed) collapsedKeys.add(k);
   else collapsedKeys.delete(k);
@@ -4648,7 +4577,8 @@ document.addEventListener('keydown', (e) => {
 function duplicatePreset(id) {
   const src = presets.find(p => p.id === id);
   if (!src) return;
-  const clone = { ...src, id: newPresetId(), knobs: [...src.knobs] };
+  const { at, ...rest } = src;
+  const clone = { ...rest, id: newPresetId(), knobs: [...src.knobs] };
   const idx = presets.indexOf(src);
   presets.splice(idx + 1, 0, clone);
   save(); renderAll();
@@ -6124,10 +6054,10 @@ function renderViewBar() {
   const count = sl ? setlistSongCount(sl, keys) : 0;
   actions.innerHTML = sl ? `
     <button type="button" class="btn btn-primary" data-sl-action="practice" ${count ? '' : 'disabled'}>
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20"/></svg>Practicar repertorio
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20"/></svg><span>Practicar<span class="hide-sm"> repertorio</span></span>
     </button>
-    <button type="button" class="btn" data-sl-action="edit">${SL_ICON_EDIT}Editar</button>
-    <button type="button" class="btn" data-sl-action="print" ${count ? '' : 'disabled'}>${SL_ICON_PRINT}Imprimir</button>
+    <button type="button" class="btn" data-sl-action="edit" aria-label="Editar repertorio" title="Editar repertorio">${SL_ICON_EDIT}<span class="hide-sm">Editar</span></button>
+    <button type="button" class="btn" data-sl-action="print" aria-label="Imprimir repertorio" title="Imprimir repertorio" ${count ? '' : 'disabled'}>${SL_ICON_PRINT}<span class="hide-sm">Imprimir</span></button>
     <button type="button" class="btn-icon" data-sl-action="menu" aria-haspopup="menu" aria-expanded="false" aria-label="Más acciones del repertorio" title="Más acciones">${SL_ICON_DOTS}</button>` : '';
 }
 
@@ -6703,7 +6633,17 @@ document.addEventListener('change', (e) => {
   if (!e.target.checked) { clearTimeout(prAutoTimer); }
 });
 
+const LIST_KEY = 'pedal_list_v8';
 let presets = loadPresets();
+try {
+  const sort = localStorage.getItem(SORT_KEY), select = document.getElementById('sort-select');
+  if (sort) { select.value = sort; if (select.value) currentSort = sort; else select.value = currentSort; }
+  // Since v8 a folded song shows its settings: the songs that were already here start folded, only once
+  if (!localStorage.getItem(LIST_KEY)) {
+    if (presetsRaw !== null) { collapsedKeys = songKeysSet(); saveCollapsedSet(collapsedKeys); }
+    localStorage.setItem(LIST_KEY, '1');
+  }
+} catch {}
 setlists = loadSetlists();
 activeSetlistId = loadActiveSetlistId();
 songData = loadSongs();
@@ -6775,6 +6715,7 @@ function openSongMenu(btn) {
     <button type="button" role="menuitem" data-menu="edit">Editar canción y backing track</button>
     ${isValidBackingUrl(url) ? `<a role="menuitem" data-menu="youtube" href="${escapeAttr(url)}" target="_blank" rel="noopener noreferrer">Abrir backing en YouTube ↗</a>` : ''}
     <button type="button" role="menuitem" data-menu="add">Añadir pedal</button>
+    <button type="button" role="menuitem" data-menu="duplicate">Duplicar canción…</button>
     <button type="button" role="menuitem" data-menu="setlist">Añadir a repertorio…</button>
     ${activeSl && setlistHasSong(activeSl, key) ? `<button type="button" role="menuitem" data-menu="sl-remove">Quitar de “${escapeHTML(activeSl.name)}”</button>` : ''}
     <button type="button" role="menuitem" data-menu="delete" class="danger">Eliminar canción…</button>`;
@@ -6799,6 +6740,7 @@ songMenu.addEventListener('click', (e) => {
     case 'edit': closeSongMenu(false); openRenameModal(key); break;
     case 'youtube': closeSongMenu(false); break;
     case 'add': closeSongMenu(false); openVariantModal(song, artist); break;
+    case 'duplicate': closeSongMenu(false); openRenameModal(key, true); break;
     case 'setlist': closeSongMenu(false); openAddToSetlist(key); break;
     case 'sl-remove': closeSongMenu(false); removeFromActiveSetlist(key); break;
     case 'delete':
@@ -7222,7 +7164,7 @@ function practicePositionHTML() {
 // ---------- Qué cambia: from the previous songs of the setlist to this one ----------
 // Every pedal stays as the last song that used it left it. So its knobs are compared with that song,
 // which may not be the one just before.
-const songPresets = (key) => { const { song, artist } = splitSongKey(key); return presets.filter(p => p.song === song && p.artist === artist); };
+function songPresets(key) { const { song, artist } = splitSongKey(key); return presets.filter(p => p.song === song && p.artist === artist); }
 const pedalShort = (key) => String(key).split(' ').slice(1).join(' ') || String(key);
 // The second time that a pedal appears in the same song is another unit of it
 const pedalUnit = (list, i) => list[i].pedalKey + '#' + list.slice(0, i).filter(p => p.pedalKey === list[i].pedalKey).length;
@@ -7663,13 +7605,22 @@ function refreshPractice() {
 //  RENAME SONG / ARTIST
 // =============================================
 let renamingKey = null;
+let copying = false; // the form is for the copy of a song
 
-function openRenameModal(groupKey) {
+function openRenameModal(groupKey, copy = false) {
   const { song, artist } = splitSongKey(groupKey);
   renamingKey = groupKey;
+  copying = copy;
   document.getElementById('rename-song').value = song;
   document.getElementById('rename-artist').value = artist;
-  document.getElementById('rename-backing').value = getSongBackingUrl(song, artist);
+  document.getElementById('rename-backing').value = copy ? '' : getSongBackingUrl(song, artist);
+  const n = songPresets(groupKey).length, hint = document.getElementById('rename-copy-hint');
+  document.getElementById('rename-modal-title').textContent = copy ? 'Duplicar canción' : 'Editar canción';
+  hint.textContent = `Se copia${n === 1 ? ' su pedal' : `n sus ${n} pedales`} con los mismos ajustes. Escribe el nombre de la canción nueva.`;
+  hint.hidden = !copy;
+  document.querySelector('#rename-modal .btn-danger').style.display = copy ? 'none' : '';
+  document.getElementById('rename-backing-hint').textContent = copy ? 'Link de YouTube (opcional).' : 'Link de YouTube. Déjalo vacío para quitarlo.';
+  document.getElementById('rename-save').textContent = copy ? 'Duplicar' : 'Guardar';
   const overlay = document.getElementById('rename-modal');
   overlay.classList.add('open');
   askBeforeClosing(overlay, () => JSON.stringify(['rename-song', 'rename-artist', 'rename-backing'].map(id => document.getElementById(id).value)), closeRenameModal);
@@ -7690,15 +7641,59 @@ function closeRenameModal() {
   }
 }
 
-// join: the user already agreed to put this song's pedals into another one with the new name
-function saveRename(join = false) {
+// What the form says, or null (and why) if it can't be saved
+function readRenameForm() {
   const newSong = document.getElementById('rename-song').value.trim();
   const newArtist = document.getElementById('rename-artist').value.trim();
-  if (!renamingKey) return;
-  if (!newSong || !newArtist) { showToast('Completa canción y artista', true); return; }
-  if (newSong.includes(SONG_KEY_SEP) || newArtist.includes(SONG_KEY_SEP)) { showToast(`El nombre no puede contener "${SONG_KEY_SEP}"`, true); return; }
+  if (!newSong || !newArtist) { showToast('Completa canción y artista', true); return null; }
+  if (newSong.includes(SONG_KEY_SEP) || newArtist.includes(SONG_KEY_SEP)) { showToast(`El nombre no puede contener "${SONG_KEY_SEP}"`, true); return null; }
   const backing = document.getElementById('rename-backing').value.trim();
-  if (backing && !isValidBackingUrl(backing)) { showToast('Backing track: pega un link válido de YouTube', true); return; }
+  if (backing && !isValidBackingUrl(backing)) { showToast('Backing track: pega un link válido de YouTube', true); return null; }
+  return { newSong, newArtist, backing };
+}
+
+// A new song with the pedals of another one. In a setlist it goes right after the original
+function saveCopy() {
+  const form = renamingKey && readRenameForm();
+  if (!form) return;
+  const from = renamingKey, key = songKey(form.newSong, form.newArtist);
+  if (songKeysSet().has(key)) {
+    showToast('Ya tienes esa canción: cambia el nombre o el artista', true);
+    document.getElementById('rename-song').select();
+    return;
+  }
+  const sl = getActiveSetlist();
+  const copies = songPresets(from).map(({ at, ...p }) =>
+    withBackingUrl({ ...p, id: newPresetId(), song: form.newSong, artist: form.newArtist, knobs: [...p.knobs] }, form.backing));
+  presets.push(...copies);
+  save();
+  if (sl) {
+    sl.items.splice(sl.items.findIndex(it => it.key === from) + 1, 0, { type: 'song', key });
+    saveSetlists();
+  }
+  closeRenameModal(); renderAll(); revealSong(key);
+  showToast(sl ? `Canción duplicada y agregada a "${sl.name}"` : 'Canción duplicada: ahora ajusta sus pedales', false, () => {
+    const ids = new Set(copies.map(p => p.id));
+    presets = presets.filter(p => !ids.has(p.id));
+    removeSongFromSetlists(key);
+    save(); renderAll();
+    showToast('Duplicado deshecho');
+  });
+}
+// Brings a song of the list into view and lights it up for a moment
+function revealSong(key) {
+  const el = [...document.querySelectorAll('#view-container .group')].find(g => g.dataset.key === key);
+  if (!el) return;
+  el.scrollIntoView({ block: 'center' });
+  el.classList.add('new');
+  setTimeout(() => el.classList.remove('new'), 1800);
+}
+
+// join: the user already agreed to put this song's pedals into another one with the new name
+function saveRename(join = false) {
+  const form = renamingKey && readRenameForm();
+  if (!form) return;
+  const { newSong, newArtist, backing } = form;
   const oldKey = renamingKey, newKey = songKey(newSong, newArtist);
   const { song: oldSong, artist: oldArtist } = splitSongKey(oldKey);
   const joining = newKey !== oldKey && songKeysSet().has(newKey);
@@ -7799,6 +7794,7 @@ function deleteSong() {
       <h2 id="rename-modal-title">Editar canción</h2>
     </div>
     <div class="modal-body">
+      <p class="form-hint" id="rename-copy-hint" style="margin:0 0 14px" hidden></p>
       <div class="form-group">
         <label class="form-label" for="rename-song">Canción</label>
         <input class="form-input" type="text" id="rename-song" placeholder="Nombre de la canción">
@@ -7817,7 +7813,7 @@ function deleteSong() {
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeRenameModal()">Cancelar</button>
       <button class="btn btn-danger" onclick="deleteSong()">Eliminar canción</button>
-      <button class="btn btn-primary" onclick="saveRename()">Guardar</button>
+      <button class="btn btn-primary" id="rename-save" onclick="copying ? saveCopy() : saveRename()">Guardar</button>
     </div>
   </div>
 </div>

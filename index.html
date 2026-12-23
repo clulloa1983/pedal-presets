@@ -162,7 +162,7 @@
   }
   .brand { display: flex; align-items: center; gap: 12px; }
   .brand-mark {
-    width: 32px; height: 32px; border-radius: 8px;
+    width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
     background: linear-gradient(135deg, oklch(0.32 0.02 250), oklch(0.20 0.01 250));
     border: 1px solid var(--hairline-strong);
     display: grid; place-items: center;
@@ -1304,6 +1304,17 @@
     flex-shrink: 0;
     background: var(--surface-1);
   }
+  /* A question takes the place of the window's buttons (askIn) */
+  .modal.asking > .modal-footer { display: none; }
+  .modal-ask {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    padding: 14px 24px; flex-shrink: 0;
+    border-top: 1px solid var(--hairline-strong);
+    background: var(--surface-2);
+  }
+  .modal-ask p { flex: 1 1 180px; font-size: 14px; font-weight: 600; line-height: 1.4; }
+  .modal-ask div { display: flex; gap: 8px; margin-left: auto; }
+  .modal-ask .btn { justify-content: center; }
 
   .form-group { margin-bottom: 14px; }
   .form-group:last-child { margin-bottom: 0; }
@@ -1667,7 +1678,7 @@
     font-weight: 500;
   }
   .slider-row input[type="range"] {
-    flex: 1;
+    flex: 1; min-width: 0; /* its natural width pushed the value out of narrow screens */
     -webkit-appearance: none; appearance: none;
     height: 4px; background: var(--surface-3); border-radius: 2px;
     outline: none; cursor: pointer;
@@ -1792,6 +1803,9 @@
     border-color: var(--accent); color: var(--accent);
     background: var(--accent-dim);
   }
+  .import-diff { padding-top: 12px; border-top: 1px solid var(--hairline); }
+  .import-diff p { margin-bottom: 10px; font-size: 13px; line-height: 1.5; color: var(--fg); }
+  .import-diff .import-mode { margin-bottom: 0; }
 
   /* ================================================================
      RESPONSIVE
@@ -2064,10 +2078,12 @@
   .group-head { padding: 14px 14px 14px 22px; }
 
   @media (max-width: 720px) {
-    header { padding: 10px 12px 10px 16px; }
+    header { padding: 10px 12px 10px 16px; gap: 10px; }
+    .header-right > .btn { width: 44px; padding: 0; justify-content: center; }
     .toolbar { grid-template-columns: minmax(0, 1fr) 44px; }
     .toolbar > .search { grid-column: 1 / -1; }
     .toolbar > .select-wrap { grid-column: 1; }
+    .toolbar > .select-wrap select { width: 100%; }
     .toolbar #ct-label { display: none; }
     .toolbar #collapse-toggle { grid-column: 2; width: 44px; padding: 0; justify-content: center; }
     .sub-toolbar { flex-wrap: wrap; }
@@ -2075,6 +2091,10 @@
     .font-size-ctrl .fs-label { padding: 0 2px; font-size: 11px; }
     :root { --knob-scale: 1.3; }
   }
+
+  /* On narrow phones the whole header doesn't fit: first goes the logo, then the size label */
+  @media (max-width: 400px) { .brand-mark { display: none; } }
+  @media (max-width: 350px) { header .fs-label { display: none; } }
 
   /* v6 — cabecera de canción y menú */
   .group-artist { font-size: 13px; }
@@ -2437,7 +2457,7 @@
 </main>
 
 <!-- IMPORT MODAL -->
-<div class="modal-overlay" id="import-modal" onclick="if(event.target===this)closeImportModal()">
+<div class="modal-overlay" id="import-modal" onclick="closeOnBackdrop(event)">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
     <div class="modal-header">
       <h2 id="import-modal-title">Importar presets</h2>
@@ -2464,6 +2484,13 @@
       <div class="import-mode" id="import-mode-row" style="display:none">
         <button class="import-mode-btn active" id="mode-merge" onclick="setImportMode('merge')">+ Combinar</button>
         <button class="import-mode-btn" id="mode-replace" onclick="setImportMode('replace')">↺ Reemplazar</button>
+      </div>
+      <div class="import-diff" id="import-diff-row" role="group" aria-labelledby="import-diff-text" hidden>
+        <p id="import-diff-text"></p>
+        <div class="import-mode">
+          <button type="button" class="import-mode-btn" data-diff="file" aria-pressed="false" onclick="setImportChoice('file')">Usar los del archivo</button>
+          <button type="button" class="import-mode-btn" data-diff="mine" aria-pressed="false" onclick="setImportChoice('mine')">Dejar los míos</button>
+        </div>
       </div>
     </div>
     <div class="modal-footer">
@@ -2560,7 +2587,7 @@
 <div id="a11y-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
 <!-- EDIT/CREATE MODAL -->
-<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+<div class="modal-overlay" id="modal" onclick="closeOnBackdrop(event)">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-header">
       <h2 id="modal-title">Nueva canción</h2>
@@ -3508,7 +3535,7 @@ const _updateKnobVisualV5 = updateKnobVisual;
 updateKnobVisual = function () { _updateKnobVisualV5.apply(this, arguments); if (!keEl().hidden) keRefresh(); };
 
 // Gesto: en táctil el scroll gana; un toque abre el panel. Con mouse, clic sin arrastre abre el globo.
-const KG = { down: null };
+const KG = { down: null, tapUntil: 0 };
 document.addEventListener('pointerdown', (e) => {
   const t = e.target.closest && e.target.closest('[data-knob-id]');
   if (!keEl().hidden && KE.mode === 'popover' && !e.target.closest('.ke-panel') && t !== KE.target) closeKnobEditor();
@@ -3522,7 +3549,7 @@ document.addEventListener('pointerup', (e) => {
   if (!d) return;
   const moved = Math.hypot(e.clientX - d.x, e.clientY - d.y);
   if (d.type === 'touch') {
-    if (moved < 8) { e.preventDefault(); openKnobEditor(d.t, 'sheet'); }
+    if (moved < 8) { e.preventDefault(); openKnobEditor(d.t, 'sheet'); KG.tapUntil = performance.now() + 500; }
     return;
   }
   setTimeout(() => {
@@ -3531,6 +3558,18 @@ document.addEventListener('pointerup', (e) => {
     else if (keEl().hidden) knobUndoToast(d.t.dataset.presetId, parseInt(d.t.dataset.knobIdx), d.t.dataset.pedalKey, d.t.dataset.knobName || '', d.pct, now);
   }, 0);
 });
+// The tap that opens the panel still has its click pending, and it would land on the panel itself:
+// closing it, or pressing whatever is under the finger. Cancel it on touchend; if it comes anyway, drop it.
+document.addEventListener('touchend', (e) => {
+  if (performance.now() > KG.tapUntil || !e.cancelable) return;
+  e.preventDefault();
+  KG.tapUntil = 0;
+}, { capture: true, passive: false });
+document.addEventListener('click', (e) => {
+  if (performance.now() > KG.tapUntil) return;
+  KG.tapUntil = 0;
+  e.preventDefault(); e.stopPropagation();
+}, true);
 document.addEventListener('wheel', (e) => {
   const t = e.target.closest && e.target.closest('[data-knob-id]');
   if (!t || t.dataset.readonly === '1' || !e.target.closest('#knob-editor, .knob.editing')) return;
@@ -3541,40 +3580,56 @@ document.addEventListener('wheel', (e) => {
 // =============================================
 //  SEARCH / FILTER / SORT
 // =============================================
-let searchQuery = '';
+// Text to compare in searches: "Prófugos", "PROFUGOS" and "profugos" are the same
+const fold = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+let searchQuery = '';  // as typed, to show it
+let searchFold = '';   // folded, to compare
 let activeArtist = null;
 let currentSort = 'added-desc';
 let comboOpen = false;
 
 function onSearch(val) {
   searchQuery = val.trim().toLowerCase();
+  searchFold = fold(searchQuery);
   document.getElementById('search-clear').classList.toggle('visible', val.length > 0);
   renderAll();
 }
 function clearSearch() {
-  searchQuery = '';
+  searchQuery = searchFold = '';
   const inp = document.getElementById('search-input');
   inp.value = ''; inp.focus();
   document.getElementById('search-clear').classList.remove('visible');
   renderAll();
 }
-// Escapes the text and wraps matches of q (case-insensitive) in .hl
+// Escapes the text and wraps the matches of q (ignoring case and accents) in .hl
 function highlight(text, q) {
   text = String(text ?? '');
+  q = fold(q);
   if (!q) return escapeHTML(text);
-  const esc = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return text.split(new RegExp(`(${esc})`, 'gi'))
-    .map((part, i) => i % 2 ? `<span class="hl">${escapeHTML(part)}</span>` : escapeHTML(part))
-    .join('');
+  // The folded text and, for each of its characters, where it starts in the original
+  let folded = '';
+  const at = [];
+  let i = 0;
+  for (const ch of text) {
+    const f = fold(ch);
+    for (let k = 0; k < f.length; k++) at.push(i);
+    folded += f;
+    i += ch.length;
+  }
+  at.push(text.length);
+  let out = '', from = 0;
+  for (let hit = folded.indexOf(q); hit >= 0; hit = folded.indexOf(q, hit + q.length)) {
+    const end = at[hit + q.length];
+    out += `${escapeHTML(text.slice(from, at[hit]))}<span class="hl">${escapeHTML(text.slice(at[hit], end))}</span>`;
+    from = end;
+  }
+  return out + escapeHTML(text.slice(from));
 }
 function matchesSearch(p) {
-  if (!searchQuery) return true;
+  if (!searchFold) return true;
   const pd = PEDALS[p.pedalKey] || {};
-  return p.song.toLowerCase().includes(searchQuery)
-    || p.artist.toLowerCase().includes(searchQuery)
-    || (pd.model||'').toLowerCase().includes(searchQuery)
-    || (pd.sub||'').toLowerCase().includes(searchQuery)
-    || (pd.badge||'').toLowerCase().includes(searchQuery);
+  return [p.song, p.artist, `${pd.brand || ''} ${pd.model || ''}`, pd.sub, pd.badge].some(t => fold(t).includes(searchFold));
 }
 function filteredByArtist(list) {
   return activeArtist ? list.filter(p => p.artist === activeArtist) : list;
@@ -3691,8 +3746,8 @@ function renderArtistFilter() {
   }
 }
 function renderArtistComboItems(arts, counts, query) {
-  const q = query.trim().toLowerCase();
-  const filtered = q ? arts.filter(a => a.toLowerCase().includes(q)) : arts;
+  const q = fold(query.trim());
+  const filtered = q ? arts.filter(a => fold(a).includes(q)) : arts;
   if (!filtered.length) {
     return `<div class="artist-combo-empty">Sin coincidencias</div>`;
   }
@@ -4257,7 +4312,7 @@ function closePedalPicker(picker, focusTrigger = false) {
 }
 
 function filterPedalPicker(picker, q) {
-  q = (q || '').trim().toLowerCase();
+  q = fold((q || '').trim());
   const list = picker.querySelector('.pedal-picker-list');
   let visibleCount = 0;
   // Show/hide items; show group header only if it has visible items
@@ -4273,7 +4328,7 @@ function filterPedalPicker(picker, q) {
       // It's an item
       const key = el.dataset.pedalKey;
       const p = PEDALS[key];
-      const text = `${p.brand} ${p.model} ${p.sub} ${p.badge || ''} ${p.knobs.join(' ')}`.toLowerCase();
+      const text = fold(`${p.brand} ${p.model} ${p.sub} ${p.badge || ''} ${p.knobs.join(' ')}`);
       const match = !q || text.includes(q);
       el.style.display = match ? '' : 'none';
       if (match) { visibleCount++; groupHasVisible = true; }
@@ -4620,8 +4675,12 @@ function openModal(id) {
   document.getElementById('modal').classList.add('open');
   document.getElementById('modal-delete-btn').style.display = editingId ? '' : 'none';
   const overlay = document.getElementById('modal');
-  overlay._closeFn = closeModal;
+  askBeforeClosing(overlay, readSongForm, closeModal);
   trapModalFocus(overlay);
+}
+// Everything typed in the form, to know if it changed
+function readSongForm() {
+  return JSON.stringify([...['f-song', 'f-artist', 'f-backing'].map(id => document.getElementById(id).value), readPedalBlocks()]);
 }
 function openVariantModal(song, artist) {
   editingId = null;
@@ -4639,7 +4698,7 @@ function openVariantModal(song, artist) {
   document.getElementById('modal').classList.add('open');
   document.getElementById('modal-delete-btn').style.display = 'none';
   const overlay = document.getElementById('modal');
-  overlay._closeFn = closeModal;
+  askBeforeClosing(overlay, readSongForm, closeModal);
   trapModalFocus(overlay);
 }
 function closeModal() {
@@ -4666,10 +4725,10 @@ function savePreset() {
   }
   const blocks = readPedalBlocks();
   if (!blocks.length) { showToast('Agrega al menos un pedal', true); return; }
-  if (editingId) {
+  // If the pedal being edited was deleted meanwhile in another tab, it is saved as a new one
+  const idx = editingId ? presets.findIndex(x => x.id === editingId) : -1;
+  if (idx >= 0) {
     const b = blocks[0];
-    const idx = presets.findIndex(x => x.id === editingId);
-    if (idx < 0) { closeModal(); return; }
     presets[idx] = { ...presets[idx], pedalKey: b.pedalKey, knobs: b.knobs, mod: b.mod, switchVal: b.switchVal, notes: b.notes };
     showToast('Preset actualizado');
   } else {
@@ -4747,9 +4806,12 @@ function exportJSON() {
 let importData = null;     // normalized presets ready to import
 let importStats = null;    // { dropped, droppedUrls }
 let importSetlistsRaw = null; // setlists found in the file (v7+)
+let importDiff = null;     // what is already here with other content: { presets, setlists } from the file
+let importChoice = null;   // which ones to keep when merging: 'file' | 'mine'
 let importMode = 'merge';
 function openImportModal() {
-  importData = null; importStats = null; importSetlistsRaw = null; importMode = 'merge';
+  importData = null; importStats = null; importSetlistsRaw = null; importDiff = null; importMode = 'merge';
+  setImportChoice(null);
   document.getElementById('import-preview').style.display = 'none';
   document.getElementById('import-mode-row').style.display = 'none';
   document.getElementById('import-confirm-btn').style.display = 'none';
@@ -4764,12 +4826,42 @@ function closeImportModal() {
   const overlay = document.getElementById('import-modal');
   overlay.classList.remove('open');
   releaseModalFocus(overlay);
-  importData = null; importStats = null; importSetlistsRaw = null;
+  importData = null; importStats = null; importSetlistsRaw = null; importDiff = null;
 }
 function setImportMode(m) {
   importMode = m;
   document.getElementById('mode-merge').classList.toggle('active', m==='merge');
   document.getElementById('mode-replace').classList.toggle('active', m==='replace');
+  // "Reemplazar" uses everything from the file: nothing to choose
+  document.getElementById('import-diff-row').hidden = m === 'replace' || !importDiffCount();
+}
+function setImportChoice(c) {
+  importChoice = c;
+  document.querySelectorAll('#import-diff-row [data-diff]').forEach(b => {
+    b.classList.toggle('active', b.dataset.diff === c);
+    b.setAttribute('aria-pressed', b.dataset.diff === c ? 'true' : 'false');
+  });
+}
+const importDiffCount = () => importDiff ? importDiff.presets.length + importDiff.setlists.length : 0;
+function importCountText(nPresets, nSetlists) {
+  return [nPresets && `${nPresets} preset${nPresets !== 1 ? 's' : ''}`, nSetlists && `${nSetlists} repertorio${nSetlists !== 1 ? 's' : ''}`]
+    .filter(Boolean).join(' y ');
+}
+
+// Same id, other content. A link missing in the file is not a difference: merging never deletes the one here.
+function presetDiffers(mine, theirs) {
+  const content = (p) => JSON.stringify([p.song, p.artist, p.pedalKey, p.knobs.map(k => Math.round(k)), p.mod, p.switchVal ?? null, p.notes, !!p.bypassed]);
+  return content(mine) !== content(theirs) || (!!theirs.backingUrl && theirs.backingUrl !== mine.backingUrl);
+}
+function findImportDifferences() {
+  const mine = new Map(presets.map(p => [p.id, normalizePreset(p, new Set()).preset]));
+  const keys = new Set([...songKeysSet(), ...importData.map(p => songKey(p.song, p.artist))]);
+  const content = (s) => JSON.stringify([s.name, s.items]);
+  const mySetlists = new Map(normalizeSetlistList(setlists, keys).setlists.map(s => [s.id, content(s)]));
+  return {
+    presets: importData.filter(p => mine.get(p.id) && presetDiffers(mine.get(p.id), p)),
+    setlists: normalizeSetlistList(importSetlistsRaw, keys).setlists.filter(s => mySetlists.has(s.id) && mySetlists.get(s.id) !== content(s)),
+  };
 }
 function handleFileDrop(e) {
   e.preventDefault();
@@ -4818,9 +4910,19 @@ function readImportFile(file) {
       + (warnings.length ? `<div style="margin-bottom:8px;color:var(--danger)">${warnings.map(escapeHTML).join('<br>')}</div>` : '')
       + (importSetlistsRaw && importSetlistsRaw.length ? `<div style="margin-bottom:8px;color:var(--fg-muted)">Incluye ${importSetlistsRaw.length} repertorio${importSetlistsRaw.length !== 1 ? 's' : ''}</div>` : '')
       + list;
+    importDiff = findImportDifferences();
+    setImportChoice(null);
+    const nDiff = importDiffCount();
+    if (nDiff) {
+      const names = [...new Set([...importDiff.presets.map(p => p.song), ...importDiff.setlists.map(s => s.name)])];
+      const some = names.slice(0, 4).join(', ') + (names.length > 4 ? ` y ${names.length - 4} más` : '');
+      document.getElementById('import-diff-text').textContent =
+        `${importCountText(importDiff.presets.length, importDiff.setlists.length)} que ya tienes ${nDiff !== 1 ? 'están distintos' : 'está distinto'} en el archivo (${some}). ¿Cuáles quieres usar?`;
+    }
     document.getElementById('import-preview').style.display = 'block';
     document.getElementById('import-mode-row').style.display = 'flex';
     document.getElementById('import-confirm-btn').style.display = '';
+    setImportMode(importMode);
   };
   r.onerror = () => showToast('No se pudo leer el archivo', true);
   r.readAsText(file);
@@ -4833,6 +4935,15 @@ function confirmImport() {
   const beforeActive = activeSetlistId;
   const mode = importMode;
   const rawSetlists = importSetlistsRaw;
+  const nDiff = mode === 'merge' ? importDiffCount() : 0;
+  if (nDiff && !importChoice) {
+    showToast('Elige si usar los del archivo o dejar los tuyos', true);
+    document.querySelector('#import-diff-row [data-diff]').focus();
+    return;
+  }
+  const useFile = nDiff > 0 && importChoice === 'file';
+  const diffText = nDiff ? importCountText(importDiff.presets.length, importDiff.setlists.length) : '';
+  const newerSetlists = useFile ? importDiff.setlists.map(s => s.id) : [];
   let count;
   if (mode === 'replace') {
     presets = importData.map(p => ({ ...p }));
@@ -4847,15 +4958,35 @@ function confirmImport() {
     });
     const ids = new Set(presets.map(p => p.id));
     const newOnes = importData.filter(p => !ids.has(p.id));
-    if (!newOnes.length && !(rawSetlists && rawSetlists.length)) { showToast('Todos los presets ya existían'); closeImportModal(); return; }
-    presets = [...presets, ...newOnes];
-    unifySongBackingUrls(new Set(newOnes.map(p => songKey(p.song, p.artist))), localUrls);
+    const theirs = new Map((useFile ? importDiff.presets : []).map(p => [p.id, p]));
+    theirs.forEach(f => { if (f.backingUrl) localUrls.set(songKey(f.song, f.artist), f.backingUrl); });
+    const renamed = new Map(); // songs that have another name in the file: old key → new key
+    presets = [...presets.map(p => {
+      const f = theirs.get(p.id);
+      if (!f) return p;
+      const from = songKey(p.song, p.artist), to = songKey(f.song, f.artist);
+      if (from !== to) renamed.set(from, to);
+      return withBackingUrl(f, f.backingUrl || p.backingUrl);
+    }), ...newOnes];
+    unifySongBackingUrls(new Set([...newOnes, ...theirs.values()].map(p => songKey(p.song, p.artist))), localUrls);
+    // They keep their place in the setlists that only exist here
+    const keys = songKeysSet();
+    renamed.forEach((to, from) => { if (!keys.has(from)) renameSongInSetlists(from, to); });
     count = newOnes.length;
   }
-  const slCount = mergeImportedSetlists(rawSetlists, mode);
+  const slCount = mergeImportedSetlists(rawSetlists, mode, newerSetlists);
+  if (mode === 'merge' && !count && !slCount && !useFile) {
+    showToast(nDiff ? 'Sin cambios: se mantiene lo que tenías' : 'Todos los presets ya existían');
+    closeImportModal();
+    return;
+  }
   save(); renderAll(); closeImportModal();
-  const msg = `${mode==='replace'?'Reemplazados':'Importados'} ${count} preset${count!==1?'s':''}`
+  const added = `${mode==='replace'?'Reemplazados':'Importados'} ${count} preset${count!==1?'s':''}`
     + (slCount ? ` y ${slCount} repertorio${slCount!==1?'s':''}` : '');
+  const msg = !nDiff ? added
+    : !useFile ? `${added} · ${diffText} sin cambios`
+    : count || slCount ? `${added} · ${diffText} con los ajustes del archivo`
+    : `${diffText} con los ajustes del archivo`;
   showToast(msg, false, () => {
     presets = before;
     setlists = beforeSetlists;
@@ -4900,6 +5031,7 @@ function trapModalFocus(overlayEl) {
   const dlg = overlayEl.querySelector('[role="dialog"]') || overlayEl;
   const opener = document.activeElement;
   modalState.byId[overlayEl.id] = { opener };
+  syncBackGuard();
   // Focus first focusable
   setTimeout(() => {
     const focusables = getFocusable(dlg);
@@ -4908,6 +5040,7 @@ function trapModalFocus(overlayEl) {
   const handler = (e) => {
     if (!overlayEl.classList.contains('open')) return;
     if (e.key === 'Escape') {
+      if (e.defaultPrevented) return; // it already closed something inside (e.g. the pedal list)
       e.preventDefault();
       overlayEl._closeFn && overlayEl._closeFn();
       return;
@@ -4934,7 +5067,118 @@ function releaseModalFocus(overlayEl) {
     setTimeout(() => state.opener.focus(), 30);
   }
   delete modalState.byId[overlayEl.id];
+  syncBackGuard();
 }
+
+// =============================================
+//  CLOSING BY ACCIDENT — clicks outside, unsaved changes, "Back" button
+// =============================================
+// Every window closes through its _closeFn: Esc, a click on the dark area and "Back" all end up there.
+let pressedOn = null;
+document.addEventListener('pointerdown', (e) => { pressedOn = e.target; }, true);
+
+// The press must begin on the dark area too: selecting the text of a field and releasing outside is not a click there
+function closeOnBackdrop(e) {
+  const overlay = e.currentTarget;
+  if (e.target === overlay && pressedOn === overlay) overlay._closeFn?.();
+}
+
+// For windows where something is typed: read() returns their content as text. If it changed since they were
+// opened, closing them by accident asks first. "Cancelar" still closes directly.
+function askBeforeClosing(overlay, read, close) {
+  const initial = read();
+  overlay._dirty = () => read() !== initial;
+  overlay._closeFn = () => {
+    const picker = overlay.querySelector('.pedal-picker.open');
+    if (picker) { closePedalPicker(picker, true); return; }
+    if (hideAsk(overlay)) return;
+    if (!overlay._dirty()) { close(); return; }
+    askIn(overlay, { text: '¿Descartar los cambios?', no: 'Seguir editando', yes: 'Descartar', danger: true, onYes: close });
+  };
+}
+
+// A question inside an open window: takes the place of its buttons until it is answered
+function askIn(overlay, { text, no, yes, danger = false, onYes }) {
+  hideAsk(overlay);
+  const bar = document.createElement('div');
+  bar.className = 'modal-ask';
+  bar.setAttribute('role', 'alertdialog');
+  bar.setAttribute('aria-labelledby', 'modal-ask-text');
+  bar.innerHTML = `<p id="modal-ask-text">${escapeHTML(text)}</p>
+    <div>
+      <button type="button" class="btn" data-ask="no">${escapeHTML(no)}</button>
+      <button type="button" class="btn ${danger ? 'btn-danger' : 'btn-primary'}" data-ask="yes">${escapeHTML(yes)}</button>
+    </div>`;
+  bar.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ask]');
+    if (!b) return;
+    hideAsk(overlay);
+    if (b.dataset.ask === 'yes') onYes();
+  });
+  const dlg = overlay.querySelector('.modal');
+  overlay._ask = { bar, back: overlay.contains(document.activeElement) ? document.activeElement : null };
+  dlg.classList.add('asking');
+  dlg.append(bar);
+  bar.querySelector('[data-ask="no"]').focus();
+}
+function hideAsk(overlay, focusBack = true) {
+  const ask = overlay._ask;
+  if (!ask) return false;
+  overlay._ask = null;
+  ask.bar.remove();
+  overlay.querySelector('.modal').classList.remove('asking');
+  if (focusBack) ask.back?.focus();
+  return true;
+}
+// Going back to a field of the window means "keep editing"
+document.addEventListener('focusin', (e) => {
+  const overlay = e.target.closest?.('.modal-overlay');
+  if (overlay?._ask && !overlay._ask.bar.contains(e.target)) hideAsk(overlay, false);
+});
+// Reloading or leaving the page with something typed: the browser asks
+window.addEventListener('beforeunload', (e) => {
+  if ([...document.querySelectorAll('.modal-overlay.open')].some(o => o._dirty?.())) { e.preventDefault(); e.returnValue = ''; }
+});
+
+// "Back" closes what is on top instead of leaving the app. Each open layer has its own history entry,
+// created when it is opened: browsers skip the entries that a page adds without the user touching it.
+let backTimer = null;
+let ownBack = 0; // our own history.go() is on its way: timer that stops waiting for it
+const backDepth = () => (history.state && history.state.layer) || 0;
+function openLayers() { // from bottom to top
+  const layers = [];
+  if (practiceOpen) layers.push(closePractice);
+  if (!printView.hidden) layers.push(closePrintView);
+  document.querySelectorAll('.modal-overlay.open').forEach(o => layers.push(() => o._closeFn?.()));
+  if (!keEl().hidden && KE.mode === 'sheet') layers.push(() => closeKnobEditor());
+  return layers;
+}
+// Called after opening or closing a layer. It waits for the current event to end: closing one layer
+// and opening another right away (e.g. the next knob) changes nothing in the history.
+function syncBackGuard() {
+  clearTimeout(backTimer);
+  backTimer = setTimeout(() => {
+    if (ownBack) return; // popstate calls this again when it lands
+    const have = backDepth(), need = openLayers().length;
+    for (let i = have + 1; i <= need; i++) history.pushState({ layer: i }, '');
+    if (need < have) {
+      // It is never repeated: going back twice would leave the app
+      ownBack = setTimeout(() => { ownBack = 0; }, 3000);
+      history.go(need - have);
+    }
+  }, 0);
+}
+window.addEventListener('popstate', () => {
+  if (ownBack) { clearTimeout(ownBack); ownBack = 0; syncBackGuard(); return; }
+  const target = backDepth();
+  for (let n = openLayers().length; n > target; n--) {
+    openLayers().pop()();
+    if (openLayers().length >= n) break; // it stayed open (it asked about unsaved changes)
+  }
+  syncBackGuard();
+});
+// After a reload nothing is open: the entry left by the previous visit no longer means anything
+if (history.state) history.replaceState(null, '');
 
 // =============================================
 //  STORAGE
@@ -4943,9 +5187,14 @@ const STORAGE_KEY = 'pedal_presets_v10';
 const STORAGE_BACKUP_KEY = 'pedal_presets_v10_backup';
 const EXPORT_VERSION = 5;
 
+// The stored text that this tab knows. If it is another one, another tab saved after us.
+let presetsRaw = null, setlistsRaw = null;
+
 function save() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(presets));
+    const raw = JSON.stringify(presets);
+    localStorage.setItem(STORAGE_KEY, raw);
+    presetsRaw = raw;
     return true;
   } catch (e) {
     console.error('save failed:', e);
@@ -4958,9 +5207,31 @@ function backupRawData(raw) {
   try { localStorage.setItem(STORAGE_BACKUP_KEY, raw); } catch {}
 }
 
+// Another tab saved: take its data now, so that our next save doesn't overwrite it with the old one.
+// It only reads; damaged or deleted data is ignored and ours stays.
+function syncFromStorage() {
+  let p, s, parsed;
+  try {
+    p = localStorage.getItem(STORAGE_KEY); s = localStorage.getItem(SETLISTS_KEY);
+    if (p === presetsRaw && s === setlistsRaw) return;
+    parsed = JSON.parse(p); JSON.parse(s);
+  } catch { return; }
+  if (!Array.isArray(parsed)) return;
+  presets = normalizePresetList(parsed).presets;
+  presetsRaw = p;
+  setlists = loadSetlists();
+  reorderMode = null;
+  renderAll(); refreshPractice();
+}
+window.addEventListener('storage', (e) => { if (e.key === STORAGE_KEY || e.key === SETLISTS_KEY) syncFromStorage(); });
+// Phones freeze the tabs in the background and may not deliver that event: check again when coming back
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncFromStorage(); });
+window.addEventListener('pageshow', (e) => { if (e.persisted) syncFromStorage(); });
+
 function loadPresets() {
   let raw = null;
   try { raw = localStorage.getItem(STORAGE_KEY); } catch {}
+  presetsRaw = raw;
   if (raw === null) return DEFAULT_PRESETS.map(p => ({ ...p, knobs: [...p.knobs] }));
   let parsed;
   try { parsed = JSON.parse(raw); } catch { parsed = undefined; }
@@ -5092,6 +5363,7 @@ function normalizeSetlistList(list, keys, usedIds = new Set()) {
 function loadSetlists() {
   let raw = null;
   try { raw = localStorage.getItem(SETLISTS_KEY); } catch {}
+  setlistsRaw = raw;
   if (raw === null) return [];
   let parsed;
   try { parsed = JSON.parse(raw); } catch { parsed = null; }
@@ -5105,7 +5377,9 @@ function loadSetlists() {
 
 function saveSetlists() {
   try {
-    localStorage.setItem(SETLISTS_KEY, JSON.stringify(setlists));
+    const raw = JSON.stringify(setlists);
+    localStorage.setItem(SETLISTS_KEY, raw);
+    setlistsRaw = raw;
     return true;
   } catch (e) {
     console.error('saveSetlists failed:', e);
@@ -5287,6 +5561,22 @@ setlistMenu.setAttribute('role', 'menu');
 setlistMenu.hidden = true;
 document.body.appendChild(setlistMenu);
 
+// ⋯ menus stay next to their button, also while the page scrolls or changes size
+function placeMenu(menu) {
+  const r = menu._btn.getBoundingClientRect();
+  const w = menu.offsetWidth, mh = menu.offsetHeight;
+  menu.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) + 'px';
+  menu.style.top = (r.bottom + 6 + mh > window.innerHeight ? Math.max(8, r.top - mh - 6) : r.bottom + 6) + 'px';
+}
+function followMenu(menu, close) {
+  if (menu.hidden) return;
+  const r = menu._btn.getBoundingClientRect();
+  const headerBottom = document.querySelector('header').getBoundingClientRect().bottom;
+  // The button is out of sight (or was redrawn): the menu would be left alone on the screen
+  if (r.bottom <= headerBottom || r.top >= window.innerHeight) close(false);
+  else placeMenu(menu);
+}
+
 function openSetlistMenu(btn) {
   if (!setlistMenu.hidden && setlistMenu._btn === btn) { closeSetlistMenu(true); return; }
   closeSetlistMenu(false);
@@ -5298,10 +5588,7 @@ function openSetlistMenu(btn) {
     <button type="button" role="menuitem" data-slmenu="duplicate">Duplicar repertorio</button>
     <button type="button" role="menuitem" data-slmenu="delete" class="danger">Eliminar repertorio…</button>`;
   setlistMenu.hidden = false;
-  const r = btn.getBoundingClientRect();
-  const w = setlistMenu.offsetWidth, mh = setlistMenu.offsetHeight;
-  setlistMenu.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) + 'px';
-  setlistMenu.style.top = (r.bottom + 6 + mh > window.innerHeight ? Math.max(8, r.top - mh - 6) : r.bottom + 6) + 'px';
+  placeMenu(setlistMenu);
   btn.setAttribute('aria-expanded', 'true');
   setlistMenu.querySelector('[role="menuitem"]')?.focus();
 }
@@ -5340,8 +5627,8 @@ setlistMenu.addEventListener('keydown', (e) => {
 document.addEventListener('click', (e) => {
   if (!setlistMenu.hidden && !setlistMenu.contains(e.target) && !e.target.closest('[data-sl-action="menu"]')) closeSetlistMenu(false);
 });
-window.addEventListener('scroll', () => closeSetlistMenu(false), { passive: true });
-window.addEventListener('resize', () => closeSetlistMenu(false));
+window.addEventListener('scroll', () => followMenu(setlistMenu, closeSetlistMenu), { passive: true });
+window.addEventListener('resize', () => followMenu(setlistMenu, closeSetlistMenu));
 
 function duplicateSetlist(id) {
   const src = getSetlist(id);
@@ -5408,7 +5695,7 @@ function openSetlistEditor(id) {
   // An empty list starts with the song picker open
   setSetlistPicker(!slDraft.items.length);
   slModal.classList.add('open');
-  slModal._closeFn = closeSetlistEditor;
+  askBeforeClosing(slModal, () => JSON.stringify([document.getElementById('sl-name').value, slDraft.items, [...slPicked]]), closeSetlistEditor);
   trapModalFocus(slModal);
   setTimeout(() => document.getElementById(sl ? 'sl-name' : 'sl-name').focus(), 40);
 }
@@ -5476,11 +5763,11 @@ function setSetlistPicker(open) {
 }
 
 function renderSetlistPicker(query) {
-  const q = (query || '').trim().toLowerCase();
+  const q = fold((query || '').trim());
   const inList = new Set(slDraft.items.filter(it => it.type === 'song').map(it => it.key));
   const available = [...songKeysSet()].filter(k => !inList.has(k)).map(k => ({ key: k, ...splitSongKey(k) }));
   const matches = available
-    .filter(s => !q || s.song.toLowerCase().includes(q) || s.artist.toLowerCase().includes(q))
+    .filter(s => !q || fold(s.song).includes(q) || fold(s.artist).includes(q))
     .sort((a, b) => a.song.localeCompare(b.song) || a.artist.localeCompare(b.artist));
   const list = document.getElementById('sl-picker-list');
   list.innerHTML = matches.length
@@ -5524,14 +5811,14 @@ function saveSetlistEditor() {
     const note = (it.note || '').trim().slice(0, SL_NOTE_MAX);
     return note ? { type: 'song', key: it.key, note } : { type: 'song', key: it.key };
   });
-  const isNew = !slDraft.id;
-  if (isNew) {
-    const sl = { id: newPresetId(), name, items };
-    setlists.push(sl);
-    setActiveSetlist(sl.id);
+  const sl = slDraft.id ? getSetlist(slDraft.id) : null; // null too if another tab deleted it meanwhile
+  const isNew = !sl;
+  if (sl) {
+    sl.name = name; sl.items = items;
   } else {
-    const sl = getSetlist(slDraft.id);
-    if (sl) { sl.name = name; sl.items = items; }
+    const id = newPresetId();
+    setlists.push({ id, name, items });
+    setActiveSetlist(id);
   }
   saveSetlists();
   closeSetlistEditor();
@@ -5540,7 +5827,7 @@ function saveSetlistEditor() {
 }
 
 slModal.addEventListener('click', (e) => {
-  if (e.target === slModal) { closeSetlistEditor(); return; }
+  if (e.target === slModal) { closeOnBackdrop(e); return; }
   const b = e.target.closest('[data-sl-ed]');
   if (!b || !slDraft) return;
   const row = b.closest('.sl-item');
@@ -5697,7 +5984,7 @@ function saveAddToSetlist() {
   showToast(newName ? `Agregada al repertorio "${newName}"` : 'Repertorios actualizados');
 }
 slAddModal.addEventListener('click', (e) => {
-  if (e.target === slAddModal) { closeAddToSetlist(); return; }
+  if (e.target === slAddModal) { closeOnBackdrop(e); return; }
   const b = e.target.closest('[data-sl-add]');
   if (!b) return;
   if (b.dataset.slAdd === 'save') saveAddToSetlist();
@@ -5760,8 +6047,9 @@ function extractImportSetlists(parsed) {
   return parsed && typeof parsed === 'object' && !Array.isArray(parsed) && Array.isArray(parsed.setlists)
     ? parsed.setlists : null;
 }
-// Adds (merge) or replaces the imported setlists; returns how many were imported
-function mergeImportedSetlists(rawList, mode) {
+// Adds (merge) or replaces the imported setlists; returns how many were added.
+// When merging, the ones here listed in `newer` (ids) take the content of the file.
+function mergeImportedSetlists(rawList, mode, newer = []) {
   if (!rawList || !rawList.length) return 0;
   const keys = songKeysSet();
   if (mode === 'replace') {
@@ -5771,7 +6059,8 @@ function mergeImportedSetlists(rawList, mode) {
   }
   const existing = new Set(setlists.map(s => s.id));
   const r = normalizeSetlistList(rawList.filter(s => !(s && existing.has(s.id))), keys, new Set(existing));
-  setlists = [...setlists, ...r.setlists];
+  const theirs = new Map(normalizeSetlistList(rawList.filter(s => s && newer.includes(s.id)), keys).setlists.map(s => [s.id, s]));
+  setlists = [...setlists.map(s => theirs.get(s.id) || s), ...r.setlists];
   saveSetlists();
   return r.setlists.length;
 }
@@ -5859,10 +6148,7 @@ function openSongMenu(btn) {
     ${activeSl && setlistHasSong(activeSl, key) ? `<button type="button" role="menuitem" data-menu="sl-remove">Quitar de “${escapeHTML(activeSl.name)}”</button>` : ''}
     <button type="button" role="menuitem" data-menu="delete" class="danger">Eliminar canción…</button>`;
   songMenu.hidden = false;
-  const r = btn.getBoundingClientRect();
-  const w = songMenu.offsetWidth, mh = songMenu.offsetHeight;
-  songMenu.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) + 'px';
-  songMenu.style.top = (r.bottom + 6 + mh > window.innerHeight ? Math.max(8, r.top - mh - 6) : r.bottom + 6) + 'px';
+  placeMenu(songMenu);
   btn.setAttribute('aria-expanded', 'true');
   songMenu.querySelector('[role="menuitem"]')?.focus();
 }
@@ -5909,8 +6195,8 @@ songMenu.addEventListener('keydown', (e) => {
 document.addEventListener('click', (e) => {
   if (!songMenu.hidden && !songMenu.contains(e.target) && !e.target.closest('[data-action="song-menu"]')) closeSongMenu(false);
 });
-window.addEventListener('scroll', () => closeSongMenu(false), { passive: true });
-window.addEventListener('resize', () => closeSongMenu(false));
+window.addEventListener('scroll', () => followMenu(songMenu, closeSongMenu), { passive: true });
+window.addEventListener('resize', () => followMenu(songMenu, closeSongMenu));
 
 
 // =============================================
@@ -5931,6 +6217,15 @@ function announce(msg) {
 
 function gridForGroup(groupKey) {
   return document.querySelector(`.pedal-grid[data-group-key="${CSS.escape(groupKey)}"]`);
+}
+
+// The move was cancelled (Esc, or dropped outside): put the pedals back in their saved order
+function restoreGroupOrder(grid) {
+  const pos = new Map(presets.map((p, i) => [p.id, i]));
+  const end = grid.querySelector('.add-variant-btn');
+  [...grid.querySelectorAll('.card.draggable')]
+    .sort((a, b) => pos.get(a.dataset.id) - pos.get(b.dataset.id))
+    .forEach(c => grid.insertBefore(c, end));
 }
 
 function persistGroupOrder(groupKey) {
@@ -5966,6 +6261,7 @@ document.addEventListener('dragstart', (e) => {
 
 document.addEventListener('dragend', (e) => {
   if (!dragState) return;
+  if (!dragState.dropped) restoreGroupOrder(dragState.grid);
   dragState.card.classList.remove('dragging');
   document.querySelectorAll('.card.drop-target').forEach(c => c.classList.remove('drop-target'));
   dropLine.remove();
@@ -6002,6 +6298,7 @@ document.addEventListener('drop', (e) => {
   const grid = e.target.closest('.pedal-grid');
   if (!grid || grid.dataset.groupKey !== dragState.groupKey) return;
   e.preventDefault();
+  dragState.dropped = true;
   persistGroupOrder(dragState.groupKey);
   showToast('Orden actualizado');
 });
@@ -6030,7 +6327,8 @@ function exitReorderMode(persist = true) {
     announce(`Orden guardado. Pedal en posición ${idx} de ${siblings.length}.`);
     showToast('Orden actualizado');
   } else {
-    announce('Modo reordenar cancelado.');
+    restoreGroupOrder(card.parentElement);
+    announce('Modo reordenar cancelado. El orden no cambió.');
   }
   // Refocus the handle on the moved card
   const handle = card.querySelector('.drag-handle');
@@ -6124,7 +6422,7 @@ document.addEventListener('keydown', (e) => {
 // =============================================
 //  v6 — MODO PRÁCTICA + REPRODUCTOR DE YOUTUBE
 // =============================================
-let practiceQueue = [], prIndex = 0, practiceOpen = false, practiceSetlistId = null;
+let practiceQueue = [], prIndex = 0, practiceOpen = false, practiceSetlistId = null, practiceSession = 0;
 let prAutoTimer = null, prAutoplayNext = false;
 const isPracticeBreak = (e) => !!e && typeof e === 'object' && e.type === 'break';
 let prPlayerState = -1, prReady = false, prFailTimer = null;
@@ -6164,6 +6462,7 @@ function startPractice(queue, index, setlistId) {
   prIndex = Math.max(0, index);
   practiceSetlistId = setlistId || null;
   practiceOpen = true;
+  practiceSession++;
   closeSongMenu?.(false);
   closeSetlistMenu(false);
   clearTimeout(prAutoTimer);
@@ -6173,11 +6472,11 @@ function startPractice(queue, index, setlistId) {
   document.body.style.overflow = 'hidden';
   applyKnobFontScale();
   renderPracticeSong();
-  if (!history.state || !history.state.practice) history.pushState({ practice: true }, '');
+  syncBackGuard();
   setTimeout(() => document.getElementById('pr-play')?.focus({ preventScroll: true }), 50);
 }
 
-function closePractice(fromPop) {
+function closePractice() {
   if (!practiceOpen) return;
   practiceOpen = false;
   clearTimeout(prFailTimer);
@@ -6189,9 +6488,8 @@ function closePractice(fromPop) {
   document.body.style.overflow = '';
   applyKnobFontScale();
   renderAll();
-  if (!fromPop && history.state && history.state.practice) history.back();
+  syncBackGuard();
 }
-window.addEventListener('popstate', () => { if (practiceOpen) closePractice(true); });
 
 function practiceStep(dir) {
   const next = prIndex + dir;
@@ -6219,7 +6517,8 @@ function setPracticeNav(id, key, endText, dirLabel) {
   b.setAttribute('aria-label', `${dirLabel}: ${song}, ${artist}`);
 }
 
-function renderPracticeSong() {
+// keepVideo: redraw the same song without restarting its backing track
+function renderPracticeSong(keepVideo = false) {
   const key = practiceQueue[prIndex];
   if (key == null) { closePractice(); return; }
   if (isPracticeBreak(key)) { renderPracticeBreak(key); return; }
@@ -6245,15 +6544,17 @@ function renderPracticeSong() {
       ${p.notes ? `<div class="pr-notes" title="${escapeAttr(p.notes)}">${escapeHTML(p.notes)}</div>` : ''}
     </div>`;
   }).join('');
-  grid.scrollTop = 0;
-  document.getElementById('practice').scrollTop = 0;
+  if (!keepVideo) {
+    grid.scrollTop = 0;
+    document.getElementById('practice').scrollTop = 0;
+  }
   setPracticeNav('pr-prev', practiceQueue[prIndex - 1], 'Inicio de la lista', 'Anterior');
   setPracticeNav('pr-next', practiceQueue[prIndex + 1], 'Fin de la lista', 'Siguiente');
   const url = getSongBackingUrl(song, artist);
   const yt = document.getElementById('pr-yt');
   if (isValidBackingUrl(url)) { yt.href = url; yt.removeAttribute('aria-disabled'); }
   else { yt.removeAttribute('href'); yt.setAttribute('aria-disabled', 'true'); }
-  prLoadPlayer(url);
+  if (!keepVideo || url !== prUrl) prLoadPlayer(url);
 }
 
 // Position line: "Bar Sábado · Canción 3 de 12" (only the setlist name on a separator)
@@ -6330,9 +6631,11 @@ function prSetHint(text, warn) {
   el.classList.toggle('warn', !!warn);
 }
 
+let prUrl = ''; // link of the player on screen
 function prLoadPlayer(url) {
   const autoplay = prAutoplayNext;
   prAutoplayNext = false;
+  prUrl = url;
   const box = document.getElementById('pr-player');
   clearTimeout(prFailTimer);
   prReady = false; prPlayerState = -1; prUpdatePlayBtn();
@@ -6399,19 +6702,40 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === ' ' && !(t.matches && t.matches('button, a, input'))) { e.preventDefault(); prTogglePlay(); }
 });
 
-// Al renombrar desde el modo práctica, seguir en la canción renombrada
-const _saveRenameV5 = saveRename;
-saveRename = function () {
-  const wasKey = renamingKey;
-  const ns = document.getElementById('rename-song').value.trim();
-  const na = document.getElementById('rename-artist').value.trim();
-  _saveRenameV5();
-  if (practiceOpen && wasKey && !renamingKey) {
-    const i = practiceQueue.indexOf(wasKey);
-    if (i >= 0) practiceQueue[i] = songKey(ns, na);
-    renderPracticeSong();
+// ---------- The data changed while practising (rename, delete, undo, another tab) ----------
+// Where Práctica is now, to come back here if the change is undone
+function practiceSnapshot() {
+  return practiceOpen ? { session: practiceSession, queue: practiceQueue, index: prIndex } : null;
+}
+function restorePractice(snap) {
+  if (!snap || !practiceOpen || snap.session !== practiceSession) return;
+  practiceQueue = snap.queue;
+  prIndex = snap.index;
+  renderPracticeSong();
+}
+// The song was renamed, or joined with another one of the queue: stay on it
+function renameInPractice(oldKey, newKey) {
+  if (!practiceOpen) return;
+  if (oldKey !== newKey && practiceQueue.includes(oldKey)) {
+    practiceQueue = practiceQueue.includes(newKey)
+      ? practiceQueue.filter(e => e !== oldKey)
+      : practiceQueue.map(e => e === oldKey ? newKey : e);
+    prIndex = practiceQueue.indexOf(newKey);
   }
-};
+  renderPracticeSong();
+}
+// Drops the songs that no longer exist and redraws. The video only restarts if the song on screen is another one.
+function refreshPractice() {
+  if (!practiceOpen) return;
+  const keys = songKeysSet();
+  const exists = (e) => isPracticeBreak(e) || keys.has(e);
+  const stays = exists(practiceQueue[prIndex]);
+  prIndex -= practiceQueue.slice(0, prIndex).filter(e => !exists(e)).length;
+  practiceQueue = practiceQueue.filter(exists);
+  if (practiceQueue.every(isPracticeBreak)) { closePractice(); return; }
+  prIndex = Math.min(prIndex, practiceQueue.length - 1);
+  renderPracticeSong(stays);
+}
 
 // =============================================
 //  RENAME SONG / ARTIST
@@ -6426,7 +6750,7 @@ function openRenameModal(groupKey) {
   document.getElementById('rename-backing').value = getSongBackingUrl(song, artist);
   const overlay = document.getElementById('rename-modal');
   overlay.classList.add('open');
-  overlay._closeFn = closeRenameModal;
+  askBeforeClosing(overlay, () => JSON.stringify(['rename-song', 'rename-artist', 'rename-backing'].map(id => document.getElementById(id).value)), closeRenameModal);
   trapModalFocus(overlay);
   setTimeout(() => document.getElementById('rename-song').select(), 50);
 }
@@ -6444,7 +6768,8 @@ function closeRenameModal() {
   }
 }
 
-function saveRename() {
+// join: the user already agreed to put this song's pedals into another one with the new name
+function saveRename(join = false) {
   const newSong = document.getElementById('rename-song').value.trim();
   const newArtist = document.getElementById('rename-artist').value.trim();
   if (!renamingKey) return;
@@ -6452,23 +6777,50 @@ function saveRename() {
   if (newSong.includes(SONG_KEY_SEP) || newArtist.includes(SONG_KEY_SEP)) { showToast(`El nombre no puede contener "${SONG_KEY_SEP}"`, true); return; }
   const backing = document.getElementById('rename-backing').value.trim();
   if (backing && !isValidBackingUrl(backing)) { showToast('Backing track: pega un link válido de YouTube', true); return; }
-  const { song: oldSong, artist: oldArtist } = splitSongKey(renamingKey);
+  const oldKey = renamingKey, newKey = songKey(newSong, newArtist);
+  const { song: oldSong, artist: oldArtist } = splitSongKey(oldKey);
+  const joining = newKey !== oldKey && songKeysSet().has(newKey);
+  if (joining && !join) {
+    askIn(document.getElementById('rename-modal'), {
+      text: `"${newSong}" de ${newArtist} ya existe. ¿Juntar los pedales de las dos en una sola canción?`,
+      no: 'Volver', yes: 'Juntar', onYes: () => saveRename(true),
+    });
+    return;
+  }
+  // When joining, the song that was already there keeps its link unless another one was typed here
+  const typedLink = backing && backing !== getSongBackingUrl(oldSong, oldArtist);
+  const link = joining && !typedLink ? getSongBackingUrl(newSong, newArtist) || backing : backing;
+  // To undo a join: the song each pedal belonged to, the setlists and the place in Práctica
+  const before = new Map(presets.filter(p => [oldKey, newKey].includes(songKey(p.song, p.artist))).map(p => [p.id, p]));
+  const beforeSetlists = JSON.parse(JSON.stringify(setlists));
+  const wasCollapsed = collapsedKeys.has(oldKey);
+  const practice = practiceSnapshot();
+
   presets = presets.map(p =>
     p.song === oldSong && p.artist === oldArtist
       ? { ...p, song: newSong, artist: newArtist }
       : p
   );
-  setSongBackingUrl(newSong, newArtist, backing);
-  renameSongInSetlists(renamingKey, songKey(newSong, newArtist));
-  // Keep the collapsed state under the new key
-  const newKey = songKey(newSong, newArtist);
-  if (newKey !== renamingKey && collapsedKeys.has(renamingKey)) {
-    collapsedKeys.delete(renamingKey);
-    collapsedKeys.add(newKey);
+  setSongBackingUrl(newSong, newArtist, link);
+  renameSongInSetlists(oldKey, newKey);
+  // Keep the collapsed state under the new key (a join keeps the one of the song that was already there)
+  if (newKey !== oldKey && wasCollapsed) {
+    collapsedKeys.delete(oldKey);
+    if (!joining) collapsedKeys.add(newKey);
     saveCollapsedSet(collapsedKeys);
   }
-  save(); closeRenameModal(); renderAll();
-  showToast('Canción actualizada');
+  save(); closeRenameModal(); renderAll(); renameInPractice(oldKey, newKey);
+  if (!joining) { showToast('Canción actualizada'); return; }
+  showToast(`"${oldSong}" se juntó con "${newSong}"`, false, () => {
+    presets = presets.map(p => {
+      const b = before.get(p.id);
+      return b ? withBackingUrl({ ...p, song: b.song, artist: b.artist }, b.backingUrl) : p;
+    });
+    setlists = beforeSetlists;
+    if (wasCollapsed) { collapsedKeys.add(oldKey); saveCollapsedSet(collapsedKeys); }
+    save(); saveSetlists(); renderAll(); restorePractice(practice);
+    showToast('Cambio deshecho');
+  });
 }
 
 function deleteSong() {
@@ -6502,7 +6854,8 @@ function deleteSong() {
   saveCollapsedSet(collapsedKeys);
   const keyToRestore = renamingKey;
   const setlistRemoved = removeSongFromSetlists(keyToRestore);
-  save(); closeRenameModal(); renderAll();
+  const practice = practiceSnapshot();
+  save(); closeRenameModal(); renderAll(); refreshPractice();
   showToast(`Canción "${song}" eliminada`, false, () => {
     // Restore snapshots (backing track included) at their original positions
     indices.forEach((origIdx, k) => {
@@ -6511,14 +6864,14 @@ function deleteSong() {
     });
     if (collapsedSnap) { collapsedKeys.add(keyToRestore); saveCollapsedSet(collapsedKeys); }
     restoreSongInSetlists(setlistRemoved);
-    save(); renderAll();
+    save(); renderAll(); restorePractice(practice);
     showToast('Eliminación deshecha');
   });
 }
 </script>
 
 <!-- RENAME SONG MODAL -->
-<div class="modal-overlay" id="rename-modal" onclick="if(event.target===this)closeRenameModal()">
+<div class="modal-overlay" id="rename-modal" onclick="closeOnBackdrop(event)">
   <div class="modal" style="max-width:380px" role="dialog" aria-modal="true" aria-labelledby="rename-modal-title">
     <div class="modal-header">
       <h2 id="rename-modal-title">Editar canción</h2>
@@ -6633,6 +6986,7 @@ window.addEventListener('scroll', () => {
 // Keyboard shortcuts
 document.addEventListener('keydown', (e) => {
   if (e.target.matches('input, textarea, select')) return;
+  if (openLayers().length) return; // they belong to the list, not to what is open on top of it
   if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
     e.preventDefault();
     openModal();

@@ -903,6 +903,12 @@
     margin-top: 12px;
     padding-top: 8px;
   }
+  /* Two-tone chassis (Big Muff) */
+  .split-top { background: oklch(0.95 0 0); padding: 14px 12px 12px; }
+  .split-bottom { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 12px 12px; background: oklch(0.12 0 0); }
+  .split-bottom .pedal-foot { gap: 10px; margin: 0; padding: 0; }
+  .split-tag { padding: 2px 10px; border: 1px solid oklch(0.55 0.22 25); border-radius: 2px; color: oklch(0.55 0.22 25); font-weight: 800; font-size: 10px; letter-spacing: 0.25em; }
+
   /* Heavy-duty stomp footswitch — chrome dome with realistic depth */
   .footswitch {
     width: 32px; height: 32px; border-radius: 50%;
@@ -2124,24 +2130,111 @@
     .group-meta .caret { position: absolute; top: 8px; right: 6px; }
   }
 
-  /* v6 — modo práctica */
-  .practice { position: fixed !important; inset: 0; z-index: 150 !important; display: flex; flex-direction: column; background: var(--bg-grad); --knob-scale: 1.25; }
-  .practice[hidden] { display: none; }
-  .pr-head { flex-shrink: 0; display: flex; align-items: center; gap: 18px; height: 80px; box-sizing: border-box; padding: 0 28px; background: oklch(0.14 0.01 250 / 0.92); border-bottom: 1px solid var(--hairline); }
+  /* v8 — modo práctica: todos los pedales a la vista, qué cambia y el video plegado hasta que suena */
+  .practice { position: fixed !important; inset: 0; z-index: 150 !important; display: flex; flex-direction: column; overflow: hidden; background: var(--bg-grad); --knob-scale: 1.25; --pr-x: 28px; --turn: oklch(0.84 0.17 80); }
+  .practice[hidden], .practice [hidden] { display: none !important; }
+  .pr-head { flex-shrink: 0; display: flex; align-items: center; gap: 18px; height: 80px; box-sizing: border-box; padding: 0 var(--pr-x); background: oklch(0.14 0.01 250 / 0.92); border-bottom: 1px solid var(--hairline); }
   .pr-head .btn { border-color: var(--hairline-strong); font-size: 15px; }
   .pr-titles { flex: 1; min-width: 0; }
   .pr-title { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pr-sub { display: flex; gap: 12px; margin-top: 2px; font-family: var(--font-mono); font-size: 14px; }
-  #pr-artist { color: var(--accent); }
-  #pr-pos { color: var(--fg-dim); }
-  .pr-pedals { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 28px; display: grid; grid-template-columns: repeat(auto-fill, minmax(max(340px, calc(186px * var(--knob-scale) * var(--knob-font-scale) + 40px)), 1fr)); gap: 20px; align-content: start; }
-  .pr-pedal { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .pr-sub { display: flex; gap: 12px; min-width: 0; margin-top: 2px; overflow: hidden; font-family: var(--font-mono); font-size: 14px; white-space: nowrap; }
+  #pr-artist { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--accent); }
+  #pr-pos { flex-shrink: 0; color: var(--fg-dim); }
+  .pr-size { flex-shrink: 0; }
+  .pr-size .fs-label { min-width: 48px; text-align: center; }
+  .pr-size .btn-icon:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* Note of the setlist + what changes from the previous songs */
+  .pr-band { flex-shrink: 0; max-height: 34vh; overflow-y: auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; padding: 10px var(--pr-x); background: oklch(0.17 0.012 250); border-bottom: 1px solid var(--hairline); font-size: 17px; line-height: 1.4; }
+  .pr-note { font-weight: 600; color: var(--fg); overflow-wrap: anywhere; }
+  .pr-changes { display: flex; flex-wrap: wrap; gap: 4px 28px; color: var(--fg-muted); }
+  .pr-changes b { font-weight: 600; color: var(--fg); }
+  .pr-note::before, .pr-chg-k { margin-right: 9px; font: 500 12px var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+  .pr-note::before { content: "Nota"; color: var(--accent); }
+  .pr-chg.on .pr-chg-k, .pr-chg.same .pr-chg-k { color: oklch(0.82 0.17 145); }
+  .pr-chg.off .pr-chg-k { color: oklch(0.78 0.13 25); }
+  .pr-chg.move .pr-chg-k { color: var(--turn); }
+
+  /* The pedals, joined by their patch cables */
+  .pr-pedals { flex: 1; min-height: 0; overflow: hidden auto; display: flex; padding: 14px var(--pr-x); }
+  .pr-board { position: relative; margin: auto; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 18px 26px; }
+  .pr-pedal { position: relative; flex: none; display: flex; flex-direction: column; gap: 8px; min-width: 0; width: calc(186px * var(--knob-scale) * var(--knob-font-scale) + 40px); }
+  .pr-pedal.linked::after {
+    content: ""; position: absolute; left: 100%; top: calc(var(--cable-y) - 7px); width: 26px; height: 15px; border-radius: 2px; pointer-events: none;
+    background:
+      linear-gradient(oklch(0.89 0.005 250), oklch(0.57 0.01 250) 45%, oklch(0.36 0.01 250)) left / 7px 100% no-repeat,
+      linear-gradient(oklch(0.89 0.005 250), oklch(0.57 0.01 250) 45%, oklch(0.36 0.01 250)) right / 7px 100% no-repeat,
+      linear-gradient(oklch(0.48 0.01 250), oklch(0.20 0.005 250) 60%, oklch(0 0 0)) center / 100% 7px no-repeat;
+  }
   .pr-pedal-top { display: flex; justify-content: space-between; gap: 8px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .pr-board:not(.strips) .pedal.bypassed .bypass-chip { display: none; } /* already said above the pedal, where it covers nothing */
   .pr-state { color: oklch(0.78 0.16 145); }
   .pr-state.off { color: oklch(0.80 0.14 25); }
-  .pr-notes { font-size: 15px; line-height: 1.5; color: var(--fg-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .pr-dock { flex-shrink: 0; height: 232px; box-sizing: border-box; padding: 16px 28px; display: grid; grid-template-columns: minmax(0, 1fr) 356px 260px minmax(0, 1fr); gap: 16px; background: var(--dock-bg); border-top: 1px solid var(--hairline-strong); box-shadow: 0 -12px 30px oklch(0 0 0 / 0.5); }
-  .pr-nav { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 6px; min-width: 0; padding: 0 22px; border-radius: var(--r-nav); background: var(--surface-2); border: 1px solid var(--hairline-strong); color: var(--fg); text-align: left; cursor: pointer; transition: background .15s, transform .08s; }
+  .pr-notes { font-size: 15px; line-height: 1.4; color: var(--fg-muted); cursor: pointer; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .pr-notes.open { display: block; }
+
+  /* What has to be touched for this song */
+  .knob.turn .knob-svg, .knob.turn { overflow: visible; }
+  .practice .knob.turn .knob-lcd { border-color: var(--turn); box-shadow: 0 0 0 1.5px var(--turn), inset 0 1px 3px oklch(0 0 0 / 0.8); }
+  .practice .knob.turn .knob-lcd .knob-value.knob-lcd-value { color: oklch(0.87 0.16 80) !important; text-shadow: 0 0 10px oklch(0.80 0.16 80 / 0.5); }
+  .practice .switch3.turn .switch3-label.active { color: oklch(0.87 0.16 80) !important; box-shadow: 0 0 0 1.5px var(--turn); }
+  .practice .mod-toggle.turn { border-color: var(--turn); box-shadow: 0 0 0 1px var(--turn); }
+
+  /* Strips: one row per pedal, when the drawn pedals would be too small to read.
+     They are the same elements with another layout, so every control works the same. */
+  .pr-board.strips { --knob-scale: 0.95; --fs-lcd-label: 10px; --pr-id: 94px; display: grid; grid-template-columns: repeat(var(--pr-cols, 1), minmax(0, 1fr)); grid-auto-rows: minmax(min-content, 1fr); align-items: stretch; gap: 8px 12px; height: 100%; }
+  .pr-board.strips.measuring { height: auto !important; max-height: none !important; grid-auto-rows: auto; }
+  .strips > .pr-pedal { width: auto; gap: 3px; }
+  .strips .pr-pedal-top, .strips .screw, .strips .pedal-brand, .strips .pedal-sub, .strips .led, .strips .split-tag,
+  .strips .switch-main-label, .strips .switch3-body, .strips .switch3-label:not(.active) { display: none; }
+  .strips .split-top, .strips .split-bottom { display: contents; }
+  .strips .split-top > *, .strips .split-bottom > * { position: relative; z-index: 3; }
+  .strips .pedal { flex: 1; display: grid; grid-template: "name knobs" 1fr "byp knobs" min-content "ctl knobs" 1fr / var(--pr-id) minmax(0, 1fr); align-items: center; column-gap: 6px; padding: 8px 6px 8px 12px !important; border-radius: 12px; }
+  .strips .pedal-model { grid-area: name; align-self: end; margin: 0; text-align: left; text-transform: uppercase; font-size: 19px !important; line-height: 1; overflow-wrap: break-word; text-wrap: balance; }
+  .strips .pedal-foot { grid-area: ctl; align-self: start; justify-self: start; margin: 9px 0 3px 3px; padding: 0; gap: 0; }
+  .strips .pedal-switch, .strips .mod-toggle { grid-area: ctl; align-self: start; justify-self: start; margin: 7px 0 0 38px !important; }
+  .strips .switch3 { margin: 0; border-radius: 6px; }
+  .strips .switch3-labels { position: static; transform: none; }
+  .strips .switch3-label.active { padding: 4px 5px; border: 1px solid oklch(1 0 0 / 0.14); font-size: 10.5px; line-height: 1.1; letter-spacing: 0; }
+  .strips.row:not(.wide) .switch3-label.active { max-width: calc(var(--pr-id) - 30px); overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 370px) { .pr-board.strips { --pr-id: 82px; } .strips .pedal-model { font-size: 17px !important; } }
+  .strips .mod-toggle { position: relative; top: auto; left: auto; padding: 4px 7px 4px 6px; background: oklch(0 0 0 / 0.45); }
+  .strips .pedal.bypassed .bypass-chip { position: relative; top: auto; right: auto; grid-area: byp; justify-self: start; margin-top: 5px; height: 17px !important; padding: 0 5px; font-size: 9px !important; letter-spacing: 0.1em; }
+  /* On a strip the footswitch wears the LED as a ring */
+  .strips .footswitch { width: 26px; height: 26px; border: 0; --ring: oklch(0.78 0.22 140); box-shadow: 0 0 0 2px oklch(0.10 0 0), 0 0 0 4px var(--ring), 0 0 12px var(--ring); }
+  .strips .led.cyan + .footswitch { --ring: oklch(0.80 0.14 200); }
+  .strips .led.amber + .footswitch { --ring: oklch(0.80 0.20 65); }
+  .strips .led.red + .footswitch { --ring: oklch(0.68 0.24 25); }
+  .strips .pedal.bypassed .footswitch { box-shadow: 0 0 0 2px oklch(0.10 0 0), 0 0 0 4px oklch(0.42 0 0); }
+  .strips .footswitch.rect { width: 26px; height: 20px; }
+  .strips .footswitch::after, .strips .footswitch.rect::after { content: ""; display: block; inset: -11px; width: auto; height: auto; transform: none; border-radius: 50%; background: none; box-shadow: none; }
+  .pr-board.strips .knobs { grid-area: knobs; display: flex; flex-wrap: wrap; justify-content: space-around; align-items: flex-end; gap: 6px 3px !important; }
+  .pr-board.strips .knob { gap: 3px; }
+  .pr-board.strips .knob-lcd { margin-top: 0; padding: calc(3px * var(--knob-font-scale)) calc(5px * var(--knob-font-scale)); }
+  .strips .pr-notes { padding: 0 12px; font-size: 13px; line-height: 1.3; -webkit-line-clamp: 1; }
+  .pr-board.strips.wide { --pr-id: 150px; }
+  .strips.wide .pedal-model { font-size: 25px !important; }
+  /* With few pedals there is height to spare: name on top, and the knobs use the whole width */
+  .strips.stack .pedal { grid-template: "foot name byp ctl" auto "knobs knobs knobs knobs" auto / auto auto 1fr auto; gap: 9px 10px; padding: 11px 10px 10px 14px !important; }
+  .strips.stack .pedal-model { align-self: center; font-size: 22px !important; }
+  .strips.stack .pedal-foot { grid-area: foot; align-self: center; margin: 3px; }
+  .strips.stack .pedal-switch, .strips.stack .mod-toggle { align-self: center; justify-self: end; margin: 0 !important; }
+  .strips.stack .switch3-label:not(.active) { display: inline; font-size: 9.5px; letter-spacing: 0; }
+  .strips.stack .pedal.bypassed .bypass-chip { margin: 0; }
+
+  /* Pause between songs */
+  .pr-break { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+  .pr-break-k { font-family: var(--font-mono); font-size: 14px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
+  .pr-break-label { font-size: clamp(36px, 7vw, 72px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; overflow-wrap: anywhere; }
+  .pr-break-next { font-size: 18px; color: var(--fg-muted); }
+  .pr-break-next strong { color: var(--fg); }
+  .pr-break .pr-changes { justify-content: center; margin-top: 6px; font-size: 17px; }
+
+  /* Bottom bar. The video stays folded until it plays: that space is for the pedals */
+  .pr-dock { flex-shrink: 0; position: relative; box-sizing: border-box; display: grid; grid-template: "prev play next" auto / minmax(0, 1fr) 280px minmax(0, 1fr); gap: 16px; padding: 12px var(--pr-x); background: var(--dock-bg); border-top: 1px solid var(--hairline-strong); box-shadow: 0 -12px 30px oklch(0 0 0 / 0.5); }
+  .video-open .pr-dock { grid-template: "prev player play next" 200px / minmax(0, 1fr) 356px 260px minmax(0, 1fr); padding: 16px var(--pr-x); }
+  .pr-nav.prev { grid-area: prev; } .pr-nav.next { grid-area: next; } .pr-player { grid-area: player; } .pr-controls { grid-area: play; }
+  .pr-nav { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 3px; min-width: 0; min-height: 72px; padding: 0 22px; border-radius: var(--r-nav); background: var(--surface-2); border: 1px solid var(--hairline-strong); color: var(--fg); text-align: left; cursor: pointer; transition: background .15s, transform .08s; }
   .pr-nav:hover { background: var(--surface-3); }
   .pr-nav.next { align-items: flex-end; text-align: right; background: var(--nav-next-bg); border-color: var(--nav-next-border); }
   .pr-nav.next:hover { background: oklch(0.26 0.04 210); }
@@ -2150,48 +2243,115 @@
   .pr-nav-k { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-muted); }
   .pr-nav.next .pr-nav-k { color: var(--accent-2); }
   .pr-nav:disabled .pr-nav-k { color: oklch(0.62 0.012 250); }
-  .pr-nav-song { max-width: 100%; font-size: 22px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pr-nav-song { max-width: 100%; font-size: 20px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pr-nav-artist { font-family: var(--font-mono); font-size: 13px; color: var(--accent); }
+  .practice:not(.video-open) .pr-nav-artist { display: none; }
+  .video-open .pr-nav { gap: 6px; }
+  .video-open .pr-nav-song { font-size: 22px; }
   .pr-player { width: 356px; height: 200px; border-radius: 10px; overflow: hidden; background: oklch(0.05 0 0); outline: 1px solid var(--hairline); }
   .pr-player iframe { display: block; width: 100%; height: 100%; border: 0; }
-  .pr-empty { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border: 1.5px dashed var(--hairline-strong); border-radius: 10px; color: var(--fg-muted); font-size: 15px; background: var(--surface-1); }
-  .pr-controls { display: flex; flex-direction: column; justify-content: center; gap: 12px; min-width: 0; }
-  .pr-play { width: 100%; height: var(--control-h-xl); justify-content: center; border-radius: 16px; font-size: 19px; font-weight: 700; }
-  .pr-play svg { width: 22px; height: 22px; opacity: 1; }
+  /* Folded, the player stays loaded (with its real size) so that it can start at once */
+  .practice:not(.video-open) .pr-player { position: absolute; left: 0; bottom: 0; max-width: 100%; visibility: hidden; pointer-events: none; }
+  .pr-controls { display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; }
+  .video-open .pr-controls { gap: 10px; }
+  .pr-main { display: flex; gap: 8px; }
+  .pr-play { flex: 1; min-width: 0; height: 46px; padding: 0 14px; justify-content: center; border-radius: 14px; font-size: 17px; font-weight: 700; }
+  .pr-play.btn-dashed { font-size: 15px; font-weight: 600; }
+  .pr-play svg { flex-shrink: 0; width: 20px; height: 20px; opacity: 1; }
+  .pr-fold { flex: none; width: 46px; height: 46px; border-radius: 14px; border-color: var(--hairline-strong); color: var(--fg-muted); }
+  .pr-fold svg { transition: transform .15s; }
+  .pr-fold[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .video-open .pr-play, .video-open .pr-fold { height: 56px; }
   .pr-row { display: flex; gap: 8px; }
   .pr-row .btn { flex: 1; justify-content: center; text-decoration: none; border-color: var(--hairline-strong); color: var(--fg-muted); }
-  .pr-row .btn[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
+  .pr-row .btn[aria-disabled="true"], .pr-row .btn:disabled { opacity: 0.45; pointer-events: none; }
+  .pr-auto { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: var(--fg-muted); cursor: pointer; }
+  .pr-auto input { width: 18px; height: 18px; accent-color: var(--accent); }
   .pr-hint { font-family: var(--font-mono); font-size: 12px; line-height: 1.4; color: var(--fg-dim); text-align: center; }
   .pr-hint.warn { color: oklch(0.82 0.13 25); font-family: var(--font-ui); }
-  .pr-row .btn:disabled { opacity: 0.45; }
+  .practice:not(.video-open) .pr-row, .practice:not(.video-open) .pr-hint { display: none; }
+  /* A button that grows little by little would move the pedals at every step */
+  .practice .btn, .practice .btn-icon, .practice .pr-nav { transition-property: color, background-color, border-color, box-shadow, opacity, transform; }
+
+  @media (max-height: 800px) and (min-width: 721px) {
+    .pr-head { height: 64px; }
+    .pr-title { font-size: 26px; }
+    .pr-band { padding-block: 7px; font-size: 16px; }
+  }
   @media (max-width: 1100px) and (min-width: 721px) {
-    .pr-dock { height: auto; grid-template-columns: 356px minmax(0, 1fr); grid-template-areas: "player controls" "prev next"; }
-    .pr-player { grid-area: player; }
-    .pr-controls { grid-area: controls; }
-    .pr-nav.prev { grid-area: prev; } .pr-nav.next { grid-area: next; }
-    .pr-nav { height: 76px; gap: 2px; }
-    .pr-nav-song { font-size: 18px; }
+    .pr-dock { grid-template-columns: minmax(0, 1fr) 260px minmax(0, 1fr); }
+    .video-open .pr-dock { grid-template: "player play" 200px "prev next" auto / 356px minmax(0, 1fr); }
+    .pr-nav-song, .video-open .pr-nav-song { font-size: 18px; }
   }
   @media (max-width: 720px) {
-    .practice { overflow-y: auto; padding-bottom: 92px; --knob-scale: 1.25; }
-    .practice > * { flex-shrink: 0; }
-    .pr-head { position: sticky; top: 0; z-index: 2; height: 64px; padding: 0 12px; gap: 10px; }
-    .pr-hide-sm { display: none; }
-    #pr-back, #pr-edit { width: 44px; padding: 0; justify-content: center; }
-    .pr-title { font-size: 22px; }
-    .pr-sub { font-size: 12px; gap: 8px; }
-    .pr-dock { display: contents; }
-    .pr-player { order: 1; width: auto; height: auto; aspect-ratio: 16 / 9; min-height: 200px; margin: 16px 16px 0; }
-    .pr-controls { order: 2; padding: 12px 16px 4px; }
-    .pr-play { height: 52px; font-size: 17px; }
+    .practice { --pr-x: 12px; }
+    .pr-hide-sm, .pr-size { display: none; }
+    .pr-head { height: auto; min-height: 60px; padding: 8px 12px; gap: 12px; }
+    #pr-back, #pr-edit { flex-shrink: 0; width: 44px; padding: 0; justify-content: center; }
+    .pr-title { font-size: 22px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .pr-sub { gap: 7px; font-size: 13px; }
+    #pr-pos:not(:empty)::before { content: "· "; }
+    .pr-band { display: block; padding: 0; font-size: 15px; }
+    .pr-note { padding: 8px 16px; font-size: 17px; background: oklch(0.20 0.035 210); }
+    .pr-note::before { content: none; }
+    .pr-band .pr-changes { gap: 1px 18px; padding: 7px 16px; }
+    .pr-pedals { padding: 10px 12px; }
+    .pr-dock { grid-template: "play play" auto "prev next" 60px / minmax(0, 1fr) minmax(0, 1fr); gap: 10px; padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); }
+    .video-open .pr-dock { grid-template: "player player" auto "play play" auto "prev next" 60px / minmax(0, 1fr) minmax(0, 1fr); padding-top: 10px; }
+    .video-open .pr-player { width: auto; height: auto; min-height: 200px; aspect-ratio: 16 / 9; }
+    .video-open .pr-changes { display: none; }
+    .pr-nav { min-height: 0; padding: 0 12px; gap: 2px; }
+    .pr-nav-song, .video-open .pr-nav-song { font-size: 15px; } .pr-nav-artist { display: none; } .pr-nav-k { font-size: 11px; }
+    .pr-controls, .video-open .pr-controls { flex-flow: row wrap; gap: 6px 8px; }
+    .pr-main { flex: 1; }
+    .pr-play, .video-open .pr-play, .video-open .pr-fold { height: 50px; font-size: 16px; }
+    .pr-row .btn { flex: 1 1 auto; height: 50px; padding-inline: 11px; white-space: nowrap; }
+    .pr-auto, .pr-hint.warn { flex: 1 0 100%; min-height: 26px; }
     .pr-hint:not(.warn) { display: none; }
-    .pr-pedals { order: 3; flex: none; overflow: visible; padding: 8px 16px 16px; grid-template-columns: minmax(0, 1fr); }
-    .pr-nav { position: fixed !important; z-index: 3 !important; bottom: 14px; height: 60px; width: calc(50% - 16px); padding: 0 12px; gap: 2px; }
-    .pr-nav.prev { left: 12px; } .pr-nav.next { right: 12px; }
-    .pr-nav-song { font-size: 15px; } .pr-nav-artist { display: none; } .pr-nav-k { font-size: 11px; }
-    .practice::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 88px; z-index: 2; pointer-events: none; background: var(--dock-bg); border-top: 1px solid var(--hairline-strong); }
+    /* Folded: a quiet button, because the main action on stage is «Siguiente» */
+    .practice:not(.video-open) .pr-fold, .practice:not(.video-open) .pr-auto { display: none; }
+    .practice:not(.video-open) .pr-play.btn-primary { background: var(--surface-2); border-color: var(--hairline-strong); color: var(--fg); box-shadow: none; }
+    .practice:not(.video-open) .pr-play.btn-primary:disabled { color: oklch(0.55 0.012 250); }
+    .practice:not(.video-open) .pr-play.btn-primary:not(:disabled) svg { color: var(--accent); }
   }
-
+  /* Short phones (or with the browser bars showing): the three buttons share one row */
+  @media (max-width: 720px) and (max-height: 700px) {
+    .practice:not(.video-open) .pr-dock { grid-template: "prev play next" 56px / minmax(0, 1fr) 56px minmax(0, 1fr); gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); }
+    .practice:not(.video-open) .pr-play { height: 56px; padding: 0; }
+    .practice:not(.video-open) .pr-play span { display: none; }
+    .practice.no-video:not(.video-open) .pr-dock { grid-template: "prev next" 56px / minmax(0, 1fr) minmax(0, 1fr); }
+    .practice.no-video:not(.video-open) .pr-controls { display: none; }
+  }
+  /* Phone lying on its side */
+  @media (max-height: 500px) {
+    .practice { --pr-x: 14px; }
+    .pr-size { display: none; }
+    .pr-head { height: auto; min-height: 48px; padding: 3px 14px; gap: 14px; }
+    .pr-head .btn { height: 40px; }
+    .pr-titles { display: flex; align-items: baseline; gap: 14px; }
+    .pr-title { flex-shrink: 0; max-width: 60%; font-size: 20px; white-space: nowrap; display: block; }
+    .pr-band { display: flex; gap: 0 22px; padding: 4px 14px; font-size: 14px; }
+    .pr-note, .pr-band .pr-changes { padding: 0; font-size: 14px; background: none; }
+    .pr-pedals { padding: 8px 14px; }
+    .pr-dock, .practice.no-video:not(.video-open) .pr-dock, .practice:not(.video-open) .pr-dock { grid-template: "prev play next" 46px / minmax(0, 1fr) 190px minmax(0, 1fr); gap: 10px; padding: 6px 14px calc(6px + env(safe-area-inset-bottom)); }
+    .practice.no-video:not(.video-open) .pr-controls { display: flex; }
+    /* With the video open, everything about it goes to the right and the pedals keep the rest */
+    .practice.video-open:not([hidden]) { display: grid; grid-template: "head dock" auto "band dock" auto "pedals dock" minmax(0, 1fr) / minmax(0, 1fr) clamp(276px, 44vw, 372px); }
+    .video-open .pr-head { grid-area: head; } .video-open .pr-band { grid-area: band; } .video-open .pr-pedals { grid-area: pedals; }
+    .video-open .pr-hide-sm, .video-open .pr-changes, .video-open .pr-hint:not(.warn) { display: none; }
+    .video-open .pr-dock { grid-area: dock; align-content: start; grid-template: "player player" 200px "play play" auto "prev next" 46px / minmax(0, 1fr) minmax(0, 1fr); gap: 7px; padding: 7px 8px; overflow-y: auto; border-top: 0; border-left: 1px solid var(--hairline-strong); box-shadow: none; }
+    .video-open .pr-player { width: auto; height: 200px; min-height: 0; aspect-ratio: auto; }
+    .video-open .pr-controls { flex-flow: row wrap; gap: 6px; }
+    .video-open .pr-main { flex: 1; }
+    .video-open .pr-play, .video-open .pr-fold, .pr-row .btn { height: 44px; }
+    .pr-row .btn { flex: 1 1 auto; padding-inline: 10px; white-space: nowrap; }
+    .video-open .pr-auto, .video-open .pr-hint.warn { flex: 1 0 100%; min-height: 22px; }
+    .pr-nav { min-height: 0; padding: 0 14px; gap: 0; }
+    .pr-nav-k { font-size: 10px; } .pr-nav-song, .video-open .pr-nav-song { font-size: 15px; } .pr-nav-artist { display: none; }
+    .practice:not(.video-open) .pr-play, .pr-play { height: 46px; padding: 0 14px; }
+    .practice:not(.video-open) .pr-play span { display: inline; }
+    .practice:not(.video-open) .pr-auto, .practice:not(.video-open) .pr-fold { display: none; }
+  }
   /* v6 — editor de perilla */
   .knob > [data-knob-id], .knob-svg { touch-action: pan-y; }
   .knob-sheet-wrap { position: fixed !important; inset: 0; z-index: 260 !important; pointer-events: none; }
@@ -2316,26 +2476,6 @@
     .sl-item { grid-template-columns: 28px 22px minmax(0, 1fr) 36px; gap: 6px; }
   }
 
-  /* Práctica: nota del repertorio, pausas, auto-avanzar */
-  .pr-sub { min-width: 0; }
-  .pr-note { min-width: 0; font-family: var(--font-ui); font-style: italic; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pr-note::before { content: "Nota: "; font-style: normal; color: var(--accent-2); }
-  .pr-note[hidden] { display: none; }
-  .pr-break { grid-column: 1 / -1; justify-self: center; margin-top: 8vh; display: flex; flex-direction: column; gap: 14px; text-align: center; }
-  .pr-break-k { font-family: var(--font-mono); font-size: 14px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
-  .pr-break-label { font-size: clamp(36px, 7vw, 72px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
-  .pr-break-next { font-size: 18px; color: var(--fg-muted); }
-  .pr-break-next strong { color: var(--fg); }
-  .pr-auto { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: var(--fg-muted); cursor: pointer; }
-  .pr-auto input { width: 18px; height: 18px; accent-color: var(--accent); }
-  .pr-sub { overflow: hidden; }
-  .pr-sub > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pr-size { flex-shrink: 0; }
-  .pr-size .fs-label { min-width: 48px; text-align: center; }
-  .pr-size .btn-icon:disabled { opacity: 0.35; cursor: not-allowed; }
-  @media (max-width: 720px) {
-    .pr-size .fs-label { display: none; }
-  }
 
   /* Vista imprimible */
   .print-view { position: fixed !important; inset: 0; z-index: 350 !important; overflow-y: auto; padding: 24px 16px 48px; background: oklch(0.06 0.005 250 / 0.94); }
@@ -2986,7 +3126,7 @@ function renderPedal(presetId, key, knobVals, modOn, interactive = false, switch
       <div class="pedal-paint"></div>
       <div class="bypass-chip" aria-hidden="true">BYPASS</div>
       <div class="screw tl"></div><div class="screw tr"></div><div class="screw bl"></div><div class="screw br"></div>
-      <div style="background:oklch(0.95 0 0);padding:14px 12px 12px">
+      <div class="split-top">
         <div class="pedal-brand" style="color:${p.brandColor}">${p.brand}</div>
         <div class="pedal-model" style="color:${p.modelColor};font-size:17px;font-weight:800">${p.model}</div>
         <div class="pedal-sub" style="color:${p.subColor};font-style:italic;font-family:var(--font-ui);font-size:9.5px;letter-spacing:0.04em;text-transform:none;margin-bottom:10px">${p.sub}</div>
@@ -2996,9 +3136,9 @@ function renderPedal(presetId, key, knobVals, modOn, interactive = false, switch
           <div class="knob" style="grid-column:1/3;justify-self:center">${makeKnobHTML(p, knobVals, 2, presetId, interactive)}</div>
         </div>
       </div>
-      <div style="background:oklch(0.12 0 0);padding:10px 12px 12px;display:flex;flex-direction:column;align-items:center;gap:8px">
-        <div style="font-weight:800;font-size:10px;letter-spacing:0.25em;color:oklch(0.55 0.22 25);border:1px solid oklch(0.55 0.22 25);padding:2px 10px;border-radius:2px">BIG MUFF π</div>
-        <div style="display:flex;align-items:center;gap:10px">
+      <div class="split-bottom">
+        <div class="split-tag">BIG MUFF π</div>
+        <div class="pedal-foot">
           <div class="${ledClass}"></div>
           <button type="button" class="footswitch" aria-label="Activar/desactivar pedal (bypass)" aria-pressed="${bypassed ? 'false' : 'true'}" draggable="false"></button>
         </div>
@@ -3532,7 +3672,11 @@ document.addEventListener('keydown', (e) => {
 
 // Mantener el editor sincronizado con arrastre, doble clic o teclado
 const _updateKnobVisualV5 = updateKnobVisual;
-updateKnobVisual = function () { _updateKnobVisualV5.apply(this, arguments); if (!keEl().hidden) keRefresh(); };
+updateKnobVisual = function (svg) {
+  _updateKnobVisualV5.apply(this, arguments);
+  if (!keEl().hidden) keRefresh();
+  if (svg.closest('#pr-pedals')) paintTurn(svg.closest('[data-knob-id]'));
+};
 
 // Gesto: en táctil el scroll gana; un toque abre el panel. Con mouse, clic sin arrastre abre el globo.
 const KG = { down: null, tapUntil: 0 };
@@ -5032,10 +5176,10 @@ function trapModalFocus(overlayEl) {
   const opener = document.activeElement;
   modalState.byId[overlayEl.id] = { opener };
   syncBackGuard();
-  // Focus first focusable
+  // Focus first focusable, unless a field was already chosen (slow phones take longer to get here)
   setTimeout(() => {
     const focusables = getFocusable(dlg);
-    if (focusables.length) focusables[0].focus();
+    if (focusables.length && !dlg.contains(document.activeElement)) focusables[0].focus();
   }, 30);
   const handler = (e) => {
     if (!overlayEl.classList.contains('open')) return;
@@ -5138,6 +5282,7 @@ document.addEventListener('focusin', (e) => {
 // Reloading or leaving the page with something typed: the browser asks
 window.addEventListener('beforeunload', (e) => {
   if ([...document.querySelectorAll('.modal-overlay.open')].some(o => o._dirty?.())) { e.preventDefault(); e.returnValue = ''; }
+  else clearTimeout(backTimer);
 });
 
 // "Back" closes what is on top instead of leaving the app. Each open layer has its own history entry,
@@ -5162,6 +5307,7 @@ function syncBackGuard() {
     const have = backDepth(), need = openLayers().length;
     for (let i = have + 1; i <= need; i++) history.pushState({ layer: i }, '');
     if (need < have) {
+      // Right away, not later: the browser ignores the clicks that arrive while it is going back.
       // It is never repeated: going back twice would leave the app
       ownBack = setTimeout(() => { ownBack = 0; }, 3000);
       history.go(need - have);
@@ -5189,6 +5335,7 @@ const EXPORT_VERSION = 5;
 
 // The stored text that this tab knows. If it is another one, another tab saved after us.
 let presetsRaw = null, setlistsRaw = null;
+let practiceOpen = false; // declared here because save() runs while the page loads
 
 function save() {
   try {
@@ -5200,6 +5347,8 @@ function save() {
     console.error('save failed:', e);
     showToast('No se pudo guardar en este navegador. Exporta un respaldo.', true);
     return false;
+  } finally {
+    if (practiceOpen) refreshChanges();
   }
 }
 
@@ -5267,29 +5416,26 @@ const KNOB_FONT_SCALES = [0.75, 0.875, 1, 1.125, 1.25, 1.5, 1.75, 2];
 let knobFontIdx = 2;
 try { knobFontIdx = parseInt(localStorage.getItem('pedal_knob_font_scale_v1') || '2', 10); } catch {}
 if (!(knobFontIdx >= 0 && knobFontIdx < KNOB_FONT_SCALES.length)) knobFontIdx = 2;
-// Práctica has its own size, independent of the list: 100 % = the default Práctica size
+// Práctica has its own size, independent of the list: 100 % = every pedal fits on the screen (see fitPractice)
 const PR_SIZE_STEPS = [0.6, 0.7, 0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.7];
 const PR_SIZE_DEFAULT = 4;
 let prSizeIdx = PR_SIZE_DEFAULT;
-try { prSizeIdx = parseInt(localStorage.getItem('pedal_practice_size_v1') ?? String(PR_SIZE_DEFAULT), 10); } catch {}
+try {
+  // A size chosen when 100 % meant something else is forgotten, only once
+  if (!localStorage.getItem('pedal_practice_fit_v1')) { localStorage.removeItem('pedal_practice_size_v1'); localStorage.setItem('pedal_practice_fit_v1', '1'); }
+  prSizeIdx = parseInt(localStorage.getItem('pedal_practice_size_v1') ?? String(PR_SIZE_DEFAULT), 10);
+} catch {}
 if (!(prSizeIdx >= 0 && prSizeIdx < PR_SIZE_STEPS.length)) prSizeIdx = PR_SIZE_DEFAULT;
-function practiceKnobScale() {
-  const base = window.matchMedia('(max-width: 720px)').matches ? 1.3 : 1.4;
-  return Math.min(2.4, base * PR_SIZE_STEPS[prSizeIdx]);
-}
 
 function applyKnobFontScale() {
   document.documentElement.style.setProperty('--knob-font-scale', KNOB_FONT_SCALES[knobFontIdx]);
-  const pr = document.getElementById('practice');
-  if (pr) pr.style.setProperty('--knob-font-scale', practiceKnobScale());
   const l = document.getElementById('fs-label');
   if (l) l.textContent = (window.matchMedia('(max-width: 720px)').matches ? '' : 'Pedales ') + Math.round(KNOB_FONT_SCALES[knobFontIdx] * 100) + ' %';
-  const pl = document.getElementById('pr-fs-label');
-  if (pl) {
-    pl.textContent = Math.round(PR_SIZE_STEPS[prSizeIdx] * 100) + ' %';
-    document.getElementById('pr-fs-dec').disabled = prSizeIdx === 0;
-    document.getElementById('pr-fs-inc').disabled = prSizeIdx === PR_SIZE_STEPS.length - 1;
-  }
+}
+function showPracticeSize() {
+  document.getElementById('pr-fs-label').textContent = Math.round(PR_SIZE_STEPS[prSizeIdx] * 100) + ' %';
+  document.getElementById('pr-fs-dec').disabled = prSizeIdx === 0;
+  document.getElementById('pr-fs-inc').disabled = prSizeIdx === PR_SIZE_STEPS.length - 1;
 }
 function changeKnobFontSize(dir) {
   knobFontIdx = Math.max(0, Math.min(KNOB_FONT_SCALES.length - 1, knobFontIdx + dir));
@@ -5299,7 +5445,8 @@ function changeKnobFontSize(dir) {
 function changePracticeSize(dir) {
   prSizeIdx = Math.max(0, Math.min(PR_SIZE_STEPS.length - 1, prSizeIdx + dir));
   try { localStorage.setItem('pedal_practice_size_v1', prSizeIdx); } catch {}
-  applyKnobFontScale();
+  showPracticeSize();
+  fitPractice('size');
 }
 applyKnobFontScale();
 
@@ -6422,7 +6569,7 @@ document.addEventListener('keydown', (e) => {
 // =============================================
 //  v6 — MODO PRÁCTICA + REPRODUCTOR DE YOUTUBE
 // =============================================
-let practiceQueue = [], prIndex = 0, practiceOpen = false, practiceSetlistId = null, practiceSession = 0;
+let practiceQueue = [], prIndex = 0, practiceSetlistId = null, practiceSession = 0;
 let prAutoTimer = null, prAutoplayNext = false;
 const isPracticeBreak = (e) => !!e && typeof e === 'object' && e.type === 'break';
 let prPlayerState = -1, prReady = false, prFailTimer = null;
@@ -6470,10 +6617,10 @@ function startPractice(queue, index, setlistId) {
   const el = document.getElementById('practice');
   el.hidden = false;
   document.body.style.overflow = 'hidden';
-  applyKnobFontScale();
   renderPracticeSong();
   syncBackGuard();
-  setTimeout(() => document.getElementById('pr-play')?.focus({ preventScroll: true }), 50);
+  setTimeout(() => ['pr-play', 'pr-add', 'pr-next', 'pr-back'].map(id => document.getElementById(id))
+    .find(b => !b.disabled && b.offsetParent)?.focus({ preventScroll: true }), 50);
 }
 
 function closePractice() {
@@ -6481,12 +6628,12 @@ function closePractice() {
   practiceOpen = false;
   clearTimeout(prFailTimer);
   clearTimeout(prAutoTimer);
+  clearTimeout(prStartTimer);
   const el = document.getElementById('practice');
   el.hidden = true;
   document.getElementById('pr-player').innerHTML = '';
   document.getElementById('pr-pedals').innerHTML = '';
   document.body.style.overflow = '';
-  applyKnobFontScale();
   renderAll();
   syncBackGuard();
 }
@@ -6523,19 +6670,18 @@ function renderPracticeSong(keepVideo = false) {
   if (key == null) { closePractice(); return; }
   if (isPracticeBreak(key)) { renderPracticeBreak(key); return; }
   const { song, artist } = splitSongKey(key);
-  const list = presets.filter(p => p.song === song && p.artist === artist);
+  const list = songPresets(key);
   if (!list.length) { closePractice(); return; }
   document.getElementById('pr-edit').disabled = false;
   document.getElementById('pr-title').textContent = song;
   document.getElementById('pr-artist').textContent = artist;
-  document.getElementById('pr-pos').textContent = practicePositionText();
+  document.getElementById('pr-pos').innerHTML = practicePositionHTML();
   const note = setlistNoteFor(practiceSetlistId, key);
   const noteEl = document.getElementById('pr-note');
   noteEl.textContent = note;
-  noteEl.title = note;
   noteEl.hidden = !note;
   const grid = document.getElementById('pr-pedals');
-  grid.innerHTML = list.map(p => {
+  grid.innerHTML = '<div class="pr-board">' + list.map(p => {
     const pd = PEDALS[p.pedalKey] || {};
     const off = !!p.bypassed;
     return `<div class="pr-pedal" data-id="${escapeAttr(p.id)}">
@@ -6543,29 +6689,250 @@ function renderPracticeSong(keepVideo = false) {
       ${renderPedal(p.id, p.pedalKey, p.knobs, p.mod, true, p.switchVal, off)}
       ${p.notes ? `<div class="pr-notes" title="${escapeAttr(p.notes)}">${escapeHTML(p.notes)}</div>` : ''}
     </div>`;
-  }).join('');
-  if (!keepVideo) {
-    grid.scrollTop = 0;
-    document.getElementById('practice').scrollTop = 0;
-  }
+  }).join('') + '</div>';
+  refreshChanges();
+  if (!keepVideo) grid.scrollTop = 0;
   setPracticeNav('pr-prev', practiceQueue[prIndex - 1], 'Inicio de la lista', 'Anterior');
   setPracticeNav('pr-next', practiceQueue[prIndex + 1], 'Fin de la lista', 'Siguiente');
   const url = getSongBackingUrl(song, artist);
   const yt = document.getElementById('pr-yt');
   if (isValidBackingUrl(url)) { yt.href = url; yt.removeAttribute('aria-disabled'); }
   else { yt.removeAttribute('href'); yt.setAttribute('aria-disabled', 'true'); }
-  if (!keepVideo || url !== prUrl) prLoadPlayer(url);
+  if (!keepVideo || url !== prUrl) prLoadPlayer(url); // it also fits the pedals
+  else fitPractice();
 }
 
-// Position line: "Bar Sábado · Canción 3 de 12" (only the setlist name on a separator)
-function practicePositionText() {
+// Position line: "Bar Sábado · Canción 3 de 12" (on phones only "3 de 12"; on a separator, only the setlist name)
+function practicePositionHTML() {
   const cur = practiceQueue[prIndex];
   const totalSongs = practiceQueue.filter(e => typeof e === 'string').length;
-  const slName = practiceSetlistId ? (getSetlist(practiceSetlistId)?.name || '') : '';
-  let pos = '';
-  if (!isPracticeBreak(cur) && totalSongs > 1) pos = `Canción ${practiceQueue.slice(0, prIndex + 1).filter(e => typeof e === 'string').length} de ${totalSongs}`;
-  return [slName, pos].filter(Boolean).join(' · ');
+  const slName = escapeHTML(practiceSetlistId ? (getSetlist(practiceSetlistId)?.name || '') : '');
+  if (isPracticeBreak(cur) || totalSongs < 2) return slName;
+  const n = practiceQueue.slice(0, prIndex + 1).filter(e => typeof e === 'string').length;
+  return `<span class="pr-hide-sm">${slName ? slName + ' · ' : ''}Canción </span>${n} de ${totalSongs}`;
 }
+
+// ---------- Qué cambia: from the previous songs of the setlist to this one ----------
+// Every pedal stays as the last song that used it left it. So its knobs are compared with that song,
+// which may not be the one just before.
+const songPresets = (key) => { const { song, artist } = splitSongKey(key); return presets.filter(p => p.song === song && p.artist === artist); };
+const pedalShort = (key) => String(key).split(' ').slice(1).join(' ') || String(key);
+// The second time that a pedal appears in the same song is another unit of it
+const pedalUnit = (list, i) => list[i].pedalKey + '#' + list.slice(0, i).filter(p => p.pedalKey === list[i].pedalKey).length;
+const unitsOn = (list) => list.map((p, i) => p.bypassed ? '' : pedalUnit(list, i)).filter(Boolean);
+function switchPos(p) {
+  const n = PEDALS[p.pedalKey]?.switchOptions?.length;
+  return n ? (p.switchVal ?? (n === 2 ? 0 : 1)) : null;
+}
+
+function practiceChanges(index = prIndex) {
+  if (!practiceSetlistId || typeof practiceQueue[index] !== 'string') return null;
+  const last = new Map();
+  let on = null; // pedals that the previous song left on
+  for (const key of practiceQueue.slice(0, index)) {
+    const list = typeof key === 'string' ? songPresets(key) : [];
+    if (!list.length) continue;
+    on = unitsOn(list);
+    list.forEach((p, i) => last.set(pedalUnit(list, i), p));
+  }
+  if (!on) return null; // first song: nothing to compare with
+  const list = songPresets(practiceQueue[index]), nowOn = unitsOn(list);
+  const c = { on: nowOn.filter(u => !on.includes(u)), off: on.filter(u => !nowOn.includes(u)), fresh: new Set(), knobs: 0, total: 0, switches: 0, before: new Map() };
+  list.forEach((p, i) => {
+    const prev = last.get(pedalUnit(list, i));
+    if (!prev) { c.fresh.add(pedalUnit(list, i)); return; }
+    c.before.set(p.id, prev);
+    c.total += p.knobs.length;
+    c.knobs += p.knobs.filter((v, k) => formatKnobValue(v, p.pedalKey, k) !== formatKnobValue(prev.knobs[k], p.pedalKey, k)).length;
+    if (switchPos(p) !== switchPos(prev)) c.switches++;
+    if (PEDALS[p.pedalKey]?.hasMod && !!p.mod !== !!prev.mod) c.switches++;
+  });
+  return c;
+}
+
+function changesHTML(c) {
+  const names = (units) => [...new Set(units.map(u => pedalShort(u.slice(0, u.lastIndexOf('#')))))].map(n => `<b>${escapeHTML(n)}</b>`).join(', ');
+  const count = (n, one, many) => `<b>${n} ${n === 1 ? one : many}</b>`;
+  const groups = [];
+  // The first time that the setlist uses a pedal there is nothing to compare it with: all of it has to be set
+  const fresh = c.on.filter(u => c.fresh.has(u)), known = c.on.filter(u => !c.fresh.has(u));
+  if (known.length) groups.push(['on', 'Enciende', names(known)]);
+  if (fresh.length) groups.push(['on', 'Enciende y ajusta', names(fresh)]);
+  if (c.off.length) groups.push(['off', 'Apaga', names(c.off)]);
+  const moves = [];
+  if (c.knobs) moves.push(`${count(c.knobs, 'perilla', 'perillas')} de ${c.total}`);
+  if (c.switches) moves.push(count(c.switches, 'selector', 'selectores'));
+  if (moves.length) groups.push(['move', 'Mueve', moves.join(' y ')]);
+  if (!groups.length) groups.push(['same', 'Sin cambios', 'deja todo como está']);
+  return groups.map(([cls, label, text]) => `<span class="pr-chg ${cls}"><span class="pr-chg-k">${label}</span>${text}</span>`).join('');
+}
+
+// Shows what to touch for the song on screen: the band on top, and an arrow around each knob to turn
+function refreshChanges() {
+  const c = practiceChanges();
+  const box = document.getElementById('pr-changes');
+  box.innerHTML = c ? changesHTML(c) : '';
+  box.hidden = !c;
+  document.getElementById('pr-band').hidden = !c && document.getElementById('pr-note').hidden;
+  const board = document.getElementById('pr-pedals');
+  const before = (el) => c?.before.get(el.dataset.presetId);
+  board.querySelectorAll('[data-knob-id]').forEach(el => {
+    const prev = before(el);
+    if (prev) el.dataset.from = prev.knobs[el.dataset.knobIdx] ?? 50; else delete el.dataset.from;
+    paintTurn(el);
+  });
+  board.querySelectorAll('.switch3[data-switch-id]').forEach(el => {
+    const prev = before(el), was = prev && switchPos(prev), turn = !!prev && was !== parseInt(el.getAttribute('aria-valuenow'));
+    el.classList.toggle('turn', turn);
+    if (turn) el.title = 'Antes: ' + el.dataset.switchOptions.split('|')[was]; else el.removeAttribute('title');
+  });
+  board.querySelectorAll('[data-mod-toggle]').forEach(el => {
+    const prev = before(el);
+    el.classList.toggle('turn', !!prev && !!prev.mod !== el.classList.contains('on'));
+  });
+}
+
+function paintTurn(el) {
+  const svg = el.querySelector('.knob-svg'), idx = parseInt(el.dataset.knobIdx), key = el.dataset.pedalKey;
+  const from = parseFloat(el.dataset.from), to = parseFloat(svg.dataset.pct);
+  const turn = !isNaN(from) && formatKnobValue(from, key, idx) !== formatKnobValue(to, key, idx);
+  svg.querySelector('.turn-arc')?.remove();
+  const knob = el.closest('.knob');
+  knob.classList.toggle('turn', turn);
+  if (!turn) { knob.removeAttribute('title'); return; }
+  knob.title = 'Antes: ' + formatKnobValue(from, key, idx);
+  svg.insertAdjacentHTML('beforeend', turnArcSVG(from, to));
+}
+
+// Arrow around a knob (52 × 52 drawing), from where it was to where it goes
+function turnArcSVG(from, to) {
+  const c = 26, r = 29, angle = (v) => (-230 + v / 100 * 280) * Math.PI / 180;
+  const at = (a, d) => `${(c + d * Math.cos(a)).toFixed(2)} ${(c + d * Math.sin(a)).toFixed(2)}`;
+  const start = angle(from), tip = angle(to), dir = to > from ? 1 : -1;
+  const neck = tip - dir * 0.16, wing = tip - dir * 0.24;
+  const head = `M${at(tip, r)} L${at(wing, r + 3.4)} L${at(wing, r - 3.4)} Z`;
+  const line = (neck - start) * dir > 0.02
+    ? `<path d="M${at(start, r)} A${r} ${r} 0 ${Math.abs(neck - start) > Math.PI ? 1 : 0} ${dir > 0 ? 1 : 0} ${at(neck, r)}" fill="none" stroke-linecap="round"/>` : '';
+  // Twice: a dark outline first, so that the arrow stands out on light pedals too
+  return `<g class="turn-arc"><g stroke="oklch(0.15 0.03 80)" stroke-width="5" stroke-linejoin="round" fill="oklch(0.15 0.03 80)">${line}<path d="${head}" stroke-width="2.6"/></g>
+    <g stroke="oklch(0.84 0.17 80)" stroke-width="2.6" fill="oklch(0.84 0.17 80)">${line}<path d="${head}" stroke="none"/></g></g>`;
+}
+
+// ---------- Todos los pedales a la vista ----------
+// At 100 % the pedals take the biggest size at which all of them fit; − and + multiply it.
+// If the drawn pedals would be too small to read from a distance, they become strips.
+const PR_SMALL = window.matchMedia('(max-width: 720px), (max-height: 500px)');
+const PR_MAX_CARDS = 2, PR_MAX_STRIPS = 1.7; // at 1 the values are 19 px
+const PR_GAP = 26, PR_CARD_W = 186 * 1.25; // width of a drawn pedal at 1, without its 40 px of margin
+let prFit = null; // last result: { key, cards, s, rows } or { key, s, cols, kind }
+
+// Every try makes the browser measure everything again, so the fewer the better
+function biggestScale(min, max, fits) {
+  if (!fits(min)) return { s: min, ok: false };
+  if (fits(max)) return { s: max, ok: true };
+  while (max - min > 0.02) { const mid = (min + max) / 2; if (fits(mid)) min = mid; else max = mid; }
+  fits(min);
+  return { s: min, ok: true };
+}
+
+// what: 'all' = the pedals changed · 'size' = − or + · 'room' = the space for them may have changed
+function fitPractice(what = 'all') {
+  const pr = document.getElementById('practice'), box = document.getElementById('pr-pedals'), board = box.querySelector('.pr-board');
+  if (!practiceOpen || !board) return;
+  const items = [...board.children], pedals = items.map(el => el.querySelector('.pedal'));
+  const cs = getComputedStyle(box);
+  const roomH = () => box.offsetHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const W = box.offsetWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  // The kind of view is chosen with the video folded: opening it only makes the pedals smaller
+  const open = pr.classList.contains('video-open'), H = roomH();
+  let foldedH = H;
+  if (open) { pr.classList.remove('video-open'); foldedH = roomH(); pr.classList.add('video-open'); }
+  const key = [W, H, foldedH, PR_SMALL.matches].join();
+  const known = what !== 'all' && prFit?.key === key;
+  if (known && what === 'room') return;
+
+  const setScale = (s) => pr.style.setProperty('--knob-font-scale', s.toFixed(3));
+  const layout = (classes, cols = 1) => { board.className = 'pr-board ' + classes; board.style.setProperty('--pr-cols', cols); };
+  const strips = (kind, cols, w) => layout(`strips measuring ${kind}${(w - 12 * (cols - 1)) / cols >= 560 ? ' wide' : ''}`, cols);
+  const oneRow = (el) => { const k = el.querySelectorAll('.knob'); return !k.length || k[0].offsetTop + k[0].offsetHeight === k[k.length - 1].offsetTop + k[k.length - 1].offsetHeight; };
+
+  const find = () => {
+    const cardsFit = (h) => (s) => { setScale(s); return items[0].offsetWidth <= W && board.offsetHeight <= h; };
+    const readable = PR_SMALL.matches ? 1.1 : 0.9;
+    if (!PR_SMALL.matches || items.length === 1) {
+      layout('');
+      if (cardsFit(foldedH)(readable)) {
+        const { s } = biggestScale(open ? 0.45 : readable, PR_MAX_CARDS, cardsFit(H));
+        return { cards: true, s, rows: items.filter((el, i) => !i || el.offsetLeft <= items[i - 1].offsetLeft).length };
+      }
+    }
+    const stripsFit = (s) => { setScale(s); return board.offsetHeight <= H && pedals.every(oneRow); };
+    const smallest = PR_SMALL.matches ? 0.72 : 0.78; // a phone is read from closer
+    let best = null;
+    for (let cols = Math.min(items.length, W >= 1700 ? 3 : W >= 620 ? 2 : 1); cols > 0; cols--) {
+      for (const kind of ['row', 'stack']) {
+        // Only worth measuring if it beats the best one so far
+        const from = best?.ok ? best.s + 0.05 : smallest;
+        if (from > PR_MAX_STRIPS) continue;
+        strips(kind, cols, W);
+        const r = { ...biggestScale(from, PR_MAX_STRIPS, stripsFit), h: board.offsetHeight, cols, kind };
+        if (!best || r.ok || (!best.ok && r.h < best.h - 4)) best = r;
+      }
+    }
+    return best;
+  };
+
+  board.style.maxHeight = '';
+  board.style.width = W + 'px';
+  if (!known) prFit = { ...find(), key };
+
+  const zoom = PR_SMALL.matches ? 1 : PR_SIZE_STEPS[prSizeIdx];
+  const width = W - (zoom > 1 ? 17 : 0); // bigger than the screen: room for the scrollbar
+  board.style.width = width + 'px';
+  if (prFit.cards) {
+    const s = Math.min(prFit.s * zoom, (width - 40) / PR_CARD_W);
+    layout('');
+    setScale(s);
+    // Same number of pedals in each row, instead of a full row and a leftover
+    if (zoom === 1 && prFit.rows > 1) board.style.width = Math.min(W, Math.ceil(items.length / prFit.rows) * (PR_CARD_W * s + 40 + PR_GAP) - PR_GAP + 2) + 'px';
+    drawCables(items, pedals);
+    return;
+  }
+  strips(prFit.kind, prFit.cols, width);
+  setScale(prFit.s * zoom);
+  // Bigger than the screen: the knobs may need the whole width of the strip
+  if (zoom > 1 && prFit.kind === 'row' && !pedals.every(oneRow)) strips('stack', prFit.cols, width);
+  const natural = board.offsetHeight;
+  board.classList.remove('measuring');
+  board.style.maxHeight = Math.round(natural * 1.35) + 'px'; // fills the screen, but without stretching too much
+}
+// Patch cable between each pedal and the next one of its row
+function drawCables(items, pedals) {
+  items.forEach((el, i) => {
+    const next = items[i + 1];
+    const y = (p) => { const e = p.closest('.pr-pedal'); return [e.offsetTop + p.offsetTop, e.offsetTop + p.offsetTop + p.offsetHeight]; };
+    let linked = !!next && Math.abs(next.offsetLeft - el.offsetLeft - el.offsetWidth - PR_GAP) < 3;
+    if (linked) {
+      const a = y(pedals[i]), b = y(pedals[i + 1]), top = Math.max(a[0], b[0]), bottom = Math.min(a[1], b[1]);
+      linked = bottom - top > 20;
+      el.style.setProperty('--cable-y', ((top + bottom) / 2 - el.offsetTop) + 'px');
+    }
+    el.classList.toggle('linked', linked);
+  });
+}
+
+// (this part of the page comes after the script)
+document.addEventListener('DOMContentLoaded', () => {
+  showPracticeSize();
+  const box = document.getElementById('pr-pedals');
+  new ResizeObserver(() => fitPractice('room')).observe(box);
+  document.fonts?.addEventListener?.('loadingdone', () => fitPractice());
+  // The notes of a pedal are cut to stay short: a click shows the whole text
+  box.addEventListener('click', (e) => {
+    const n = e.target.closest('.pr-notes');
+    if (n) { n.classList.toggle('open'); fitPractice(); }
+  });
+});
 
 // Separator inside a setlist: big pause screen showing what comes next
 function renderPracticeBreak(entry) {
@@ -6574,30 +6941,39 @@ function renderPracticeBreak(entry) {
   prReady = false; prPlayerState = -1; prUpdatePlayBtn();
   document.getElementById('pr-title').textContent = entry.label;
   document.getElementById('pr-artist').textContent = 'Pausa';
-  document.getElementById('pr-pos').textContent = practicePositionText();
+  document.getElementById('pr-pos').innerHTML = practicePositionHTML();
   document.getElementById('pr-note').hidden = true;
+  document.getElementById('pr-changes').hidden = true;
+  document.getElementById('pr-band').hidden = true;
   document.getElementById('pr-edit').disabled = true;
-  const next = practiceQueue.slice(prIndex + 1).find(e => typeof e === 'string');
-  const nx = next ? splitSongKey(next) : null;
+  const nextIndex = practiceQueue.findIndex((e, i) => i > prIndex && typeof e === 'string');
+  const nx = nextIndex > 0 ? splitSongKey(practiceQueue[nextIndex]) : null;
+  // The pause is the moment to leave the pedals ready for the next song
+  const changes = nx ? practiceChanges(nextIndex) : null;
   document.getElementById('pr-pedals').innerHTML = `<div class="pr-break">
     <div class="pr-break-k">Pausa</div>
     <div class="pr-break-label">${escapeHTML(entry.label)}</div>
     <div class="pr-break-next">${nx ? `Sigue: <strong>${escapeHTML(nx.song)}</strong> · ${escapeHTML(nx.artist)}` : 'Fin del repertorio'}</div>
+    ${changes ? `<div class="pr-changes">${changesHTML(changes)}</div>` : ''}
   </div>`;
-  document.getElementById('practice').scrollTop = 0;
   setPracticeNav('pr-prev', practiceQueue[prIndex - 1], 'Inicio de la lista', 'Anterior');
   setPracticeNav('pr-next', practiceQueue[prIndex + 1], 'Fin de la lista', 'Siguiente');
   const yt = document.getElementById('pr-yt');
   yt.removeAttribute('href'); yt.setAttribute('aria-disabled', 'true');
-  document.getElementById('pr-player').innerHTML = `<div class="pr-empty">Pausa</div>`;
+  document.getElementById('pr-player').innerHTML = '';
   prSetControls(false);
-  prSetHint(nx ? '→ para continuar' : '');
+  setPracticeVideo(false);
+  prSetHint('');
 }
 
 function prSetPlayerState(state) {
   const was = prPlayerState;
   prPlayerState = state;
   prUpdatePlayBtn();
+  if ((state === 1 || state === 3) && !prStarted) {
+    prStarted = true;
+    if (/toca el video/.test(document.getElementById('pr-hint').textContent)) prSetHint('Espacio: reproducir / pausa');
+  }
   if (state === 0 && was !== 0) prOnEnded();
 }
 
@@ -6616,13 +6992,38 @@ function prOnEnded() {
 }
 
 function prSetControls(enabled) {
+  const canAdd = !enabled && !isPracticeBreak(practiceQueue[prIndex]);
   document.getElementById('pr-play').disabled = !enabled;
+  document.getElementById('pr-play').hidden = canAdd;
+  document.getElementById('pr-add').hidden = !canAdd;
+  document.getElementById('pr-fold').hidden = !enabled;
   document.getElementById('pr-restart').disabled = !enabled;
+  document.getElementById('practice').classList.toggle('no-video', !enabled);
+}
+
+// The video opens when it plays: folded, its space is for the pedals
+function setPracticeVideo(open) {
+  document.getElementById('practice').classList.toggle('video-open', open);
+  const b = document.getElementById('pr-fold');
+  b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  b.title = open ? 'Plegar el video' : 'Ver el video';
+  b.setAttribute('aria-label', b.title);
+  fitPractice();
+}
+function togglePracticeVideo() {
+  const open = document.getElementById('practice').classList.contains('video-open');
+  if (open && (prPlayerState === 1 || prPlayerState === 3)) prTogglePlay(); // YouTube can't play hidden
+  setPracticeVideo(!open);
+}
+function addPracticeBacking() {
+  openRenameModal(practiceQueue[prIndex]);
+  setTimeout(() => document.getElementById('rename-backing')?.focus(), 120);
 }
 function prUpdatePlayBtn() {
   const b = document.getElementById('pr-play');
   const playing = prPlayerState === 1 || prPlayerState === 3;
   b.innerHTML = (playing ? PAUSE_SVG : PLAY_SVG) + `<span>${playing ? 'Pausa' : 'Reproducir'}</span>`;
+  b.setAttribute('aria-label', (playing ? 'Pausar' : 'Reproducir') + ' el backing track');
   b.setAttribute('aria-pressed', playing ? 'true' : 'false');
 }
 function prSetHint(text, warn) {
@@ -6638,15 +7039,13 @@ function prLoadPlayer(url) {
   prUrl = url;
   const box = document.getElementById('pr-player');
   clearTimeout(prFailTimer);
+  clearTimeout(prStartTimer);
   prReady = false; prPlayerState = -1; prUpdatePlayBtn();
   prSetHint('Espacio: reproducir / pausa');
   const id = ytIdFromUrl(url);
-  if (!id) {
-    box.innerHTML = `<div class="pr-empty">Sin backing track<button type="button" class="btn" onclick="openRenameModal(practiceQueue[prIndex]); setTimeout(() => document.getElementById('rename-backing')?.focus(), 120)">+ Agregar link</button></div>`;
-    prSetControls(false);
-    return;
-  }
-  prSetControls(true);
+  prSetControls(!!id);
+  setPracticeVideo(!!id && autoplay);
+  if (!id) { box.innerHTML = ''; return; }
   box.innerHTML = `<iframe id="pr-iframe" title="Backing track en YouTube"
     src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?enablejsapi=1&playsinline=1&rel=0${autoplay ? '&autoplay=1' : ''}${/^https?:$/.test(location.protocol) ? '&origin=' + encodeURIComponent(location.origin) : ''}"
     allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
@@ -6664,9 +7063,21 @@ function prCmd(func, args = []) {
   if (!f) return;
   try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*'); } catch {}
 }
+let prStarted = false, prStartTimer = null; // did YouTube confirm that it is playing?
 function prTogglePlay() {
   if (!document.getElementById('pr-iframe')) return;
   const playing = prPlayerState === 1 || prPlayerState === 3;
+  clearTimeout(prStartTimer);
+  if (!playing) {
+    setPracticeVideo(true);
+    // Phones may not let the page start a video: then it has to be tapped
+    prStarted = false;
+    prStartTimer = setTimeout(() => {
+      if (!practiceOpen || prStarted || prPlayerState !== 1) return;
+      prPlayerState = -1; prUpdatePlayBtn();
+      if (prReady) prSetHint('Si no empieza, toca el video.', true);
+    }, 4000);
+  }
   prCmd(playing ? 'pauseVideo' : 'playVideo');
   prPlayerState = playing ? 2 : 1;
   prUpdatePlayBtn();
@@ -6927,9 +7338,9 @@ function deleteSong() {
     </button>
     <div class="pr-titles">
       <div class="pr-title" id="pr-title"></div>
-      <div class="pr-sub"><span id="pr-artist"></span><span id="pr-pos"></span><span id="pr-note" class="pr-note" hidden></span></div>
+      <div class="pr-sub"><span id="pr-artist"></span><span id="pr-pos"></span></div>
     </div>
-    <div class="font-size-ctrl pr-size" role="group" aria-label="Tamaño de los pedales en Práctica" title="Tamaño de los pedales en Práctica (teclas + y −)">
+    <div class="font-size-ctrl pr-size" role="group" aria-label="Tamaño de los pedales en Práctica" title="Tamaño de los pedales: al 100 % caben todos en la pantalla (teclas + y −)">
       <span class="fs-label" id="pr-fs-label" aria-live="polite">100 %</span>
       <button type="button" class="btn-icon" id="pr-fs-dec" onclick="changePracticeSize(-1)" aria-label="Pedales más pequeños">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -6943,19 +7354,29 @@ function deleteSong() {
       <span class="pr-hide-sm">Editar</span>
     </button>
   </div>
+  <div class="pr-band" id="pr-band" hidden>
+    <div class="pr-note" id="pr-note" hidden></div>
+    <div class="pr-changes" id="pr-changes" role="group" aria-label="Qué cambia desde la canción anterior" hidden></div>
+  </div>
   <div class="pr-pedals" id="pr-pedals"></div>
   <div class="pr-dock">
     <button type="button" class="pr-nav prev" id="pr-prev" onclick="practiceStep(-1)">
-      <span class="pr-nav-k">‹ Anterior · ←</span><span class="pr-nav-song"></span><span class="pr-nav-artist"></span>
+      <span class="pr-nav-k">‹ Anterior<span class="pr-hide-sm"> · ←</span></span><span class="pr-nav-song"></span><span class="pr-nav-artist"></span>
     </button>
     <div class="pr-player" id="pr-player"></div>
     <div class="pr-controls">
-      <button type="button" class="btn btn-primary pr-play" id="pr-play" onclick="prTogglePlay()">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20"/></svg><span>Reproducir</span>
-      </button>
+      <div class="pr-main">
+        <button type="button" class="btn btn-primary pr-play" id="pr-play" onclick="prTogglePlay()">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20"/></svg><span>Reproducir</span>
+        </button>
+        <button type="button" class="btn btn-dashed pr-play" id="pr-add" onclick="addPracticeBacking()" hidden>+ Agregar backing track</button>
+        <button type="button" class="btn-icon pr-fold" id="pr-fold" onclick="togglePracticeVideo()" aria-controls="pr-player" aria-expanded="false" aria-label="Ver el video" title="Ver el video">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 15 12 9 18 15"/></svg>
+        </button>
+      </div>
       <div class="pr-row">
         <button type="button" class="btn" id="pr-restart" onclick="prCmd('seekTo', [0, true])" aria-label="Volver al inicio del backing track">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>Inicio
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg><span class="pr-hide-sm">Inicio</span>
         </button>
         <a class="btn" id="pr-yt" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
       </div>
@@ -6963,7 +7384,7 @@ function deleteSong() {
       <div class="pr-hint" id="pr-hint">Espacio: reproducir / pausa</div>
     </div>
     <button type="button" class="pr-nav next" id="pr-next" onclick="practiceStep(1)">
-      <span class="pr-nav-k">→ · Siguiente ›</span><span class="pr-nav-song"></span><span class="pr-nav-artist"></span>
+      <span class="pr-nav-k"><span class="pr-hide-sm">→ · </span>Siguiente ›</span><span class="pr-nav-song"></span><span class="pr-nav-artist"></span>
     </button>
   </div>
 </div>

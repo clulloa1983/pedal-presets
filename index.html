@@ -1168,6 +1168,21 @@
     box-shadow: 0 20px 60px oklch(0 0 0 / 0.6);
     animation: modalIn .2s ease;
   }
+  #modal .modal { max-width: 640px; }
+  #modal .modal-header h2 { margin: 0; }
+  @media (max-width: 480px) {
+    .modal-overlay { padding: 10px; }
+    .modal .modal-header, .modal .modal-body, .modal .modal-footer { padding-inline: 16px; }
+  }
+  @media (max-width: 340px) { .modal-footer .btn { padding-inline: 12px; } }
+  /* Phone lying on its side: what matters is the content */
+  @media (max-height: 500px) {
+    .modal-overlay { padding: 6px; }
+    .modal { max-height: 100%; }
+    .modal .modal-header { padding-block: 10px; } .modal .modal-body { padding-block: 12px; } .modal .modal-footer { padding-block: 8px; }
+    #modal .modal-header { display: flex; align-items: center; gap: 18px; }
+    #song-lock-display { flex: 1; min-width: 0; } #song-lock-display .song-locked { margin: 0; padding: 4px 12px; }
+  }
   @keyframes modalIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
 
   .modal-header {
@@ -1186,7 +1201,7 @@
     background: var(--surface-2);
     border: 1px solid var(--hairline);
     border-radius: 8px;
-    margin-bottom: 14px;
+    margin-top: 14px;
   }
   .song-locked-icon {
     width: 28px; height: 28px; display: grid; place-items: center;
@@ -1246,6 +1261,9 @@
   }
   .form-textarea { resize: vertical; min-height: 56px; line-height: 1.5; }
   .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #song-fields { margin-bottom: 20px; }
+  /* With smaller text, iPhone zooms the page in when a field is touched */
+  @media (pointer: coarse) { input[type="text"], input[type="url"], select, textarea { font-size: 16px !important; } }
   .song-info { display: grid; grid-template-columns: 68px 1fr 1.3fr; gap: 10px; margin-top: 10px; }
   .no-pedals { margin: 4px 0 16px; font-size: 14px; color: var(--fg-muted); text-align: center; }
   .form-hint {
@@ -1467,7 +1485,7 @@
     flex-shrink: 0;
   }
   .pedal-picker-search-wrap svg {
-    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    position: absolute; z-index: 1; left: 10px; top: calc(50% - 3px); transform: translateY(-50%);
     width: 13px; height: 13px;
     color: var(--fg-dim);
     pointer-events: none;
@@ -1516,6 +1534,7 @@
     background: linear-gradient(180deg, oklch(0.24 0.013 250), oklch(0.21 0.013 250));
     border-bottom: 1px solid var(--hairline);
   }
+  .pedal-block-head[hidden] { display: none; }
   .pedal-block-index {
     width: 22px; height: 22px;
     display: grid; place-items: center;
@@ -1556,60 +1575,21 @@
     background: oklch(0.68 0.20 25 / 0.1);
     border-color: oklch(0.68 0.20 25 / 0.35);
   }
-  .pedal-block-body { padding: 14px; }
-
-  /* Better section title for knob-editor (visually separates from select) */
-  .knob-editor {
-    background: oklch(0.14 0.012 250 / 0.6);
-    border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 12px;
-    margin-bottom: 12px;
+  /* The pedal is drawn, and its knobs, switches and footswitch are the controls */
+  .pedal-block-body { display: grid; grid-template: "pedal pick" auto "pedal notes" 1fr / 236px minmax(0, 1fr); column-gap: 18px; padding: 16px; }
+  .pedal-block-body > .form-group { min-width: 0; }
+  .pb-pedal { grid-area: pedal; --knob-font-scale: 1; }
+  .pb-notes { display: flex; flex-direction: column; grid-area: notes; margin: 0; }
+  .pb-notes .form-textarea { flex: 1; }
+  .pb-hint { display: none; margin: 8px 0 0; }
+  .pedal-block:first-child .pb-hint { display: block; }
+  @media (max-width: 640px) {
+    .pedal-block-body { grid-template: "pick" "pedal" "notes" / minmax(0, 1fr); }
+    .pb-pedal { width: 100%; max-width: 300px; margin: 0 auto 16px; --knob-scale: 1.15; }
+    /* The drawing below already says the rest */
+    .pedal-picker-trigger .pedal-picker-brand, .pedal-picker-trigger .pedal-picker-sub > :not(:first-child) { display: none; }
   }
-  .knob-editor-title {
-    display: flex; align-items: center; gap: 6px;
-    font-family: var(--font-mono); font-size: 9.5px;
-    letter-spacing: 0.14em; text-transform: uppercase;
-    color: var(--fg-muted); margin-bottom: 12px;
-    font-weight: 600;
-  }
-  .knob-editor-title::before {
-    content: ""; width: 5px; height: 5px; border-radius: 50%;
-    background: var(--pb-accent, var(--accent));
-    box-shadow: 0 0 5px var(--pb-accent, var(--accent));
-  }
-  .slider-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-  .slider-row:last-child { margin-bottom: 0; }
-  .slider-row-label {
-    font-family: var(--font-mono); font-size: 11px; color: var(--fg-muted);
-    width: 90px; flex-shrink: 0; letter-spacing: 0.04em; text-transform: uppercase;
-    font-weight: 500;
-  }
-  .slider-row input[type="range"] {
-    flex: 1; min-width: 0; /* its natural width pushed the value out of narrow screens */
-    -webkit-appearance: none; appearance: none;
-    height: 4px; background: var(--surface-3); border-radius: 2px;
-    outline: none; cursor: pointer;
-  }
-  .slider-row input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none; appearance: none;
-    width: 16px; height: 16px; border-radius: 50%;
-    background: var(--accent);
-    border: 2px solid oklch(0.16 0.01 250);
-    box-shadow: 0 1px 4px oklch(0 0 0 / 0.5);
-    cursor: pointer;
-  }
-  .slider-row input[type="range"]::-moz-range-thumb {
-    width: 16px; height: 16px; border-radius: 50%;
-    background: var(--accent); border: 2px solid oklch(0.16 0.01 250);
-    box-shadow: 0 1px 4px oklch(0 0 0 / 0.5); cursor: pointer;
-  }
-  .slider-row-val {
-    font-family: var(--font-mono); font-size: 11px; font-weight: 600;
-    color: var(--accent);
-    width: 44px; text-align: right; flex-shrink: 0;
-    font-variant-numeric: tabular-nums;
-  }
+  @media (max-width: 360px) { .pb-pedal { --knob-scale: 1; --fs-lcd-value: 17px; --fs-lcd-label: 9px; } }
 
   .add-pedal-btn {
     width: 100%;
@@ -1962,7 +1942,9 @@
   .knobs.k2:not([style*="grid-template-columns"]), .knobs.k4:not([style*="grid-template-columns"]) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   /* On phones the screen may be narrower than 3 big knobs: let them wrap only when they don't fit */
   @media (max-width: 720px) {
-    .knobs:not(.k1):not([style*="grid-template-columns"]) { grid-template-columns: repeat(auto-fit, minmax(calc(62px * var(--knob-scale) * var(--knob-font-scale)), 1fr)) !important; }
+    .knobs.k2:not([style*="grid-template-columns"]), .knobs.k4:not([style*="grid-template-columns"]) { grid-template-columns: repeat(auto-fit, minmax(max(34%, calc(62px * var(--knob-scale) * var(--knob-font-scale))), 1fr)) !important; }
+    .knobs.k3:not([style*="grid-template-columns"]) { display: flex; flex-wrap: wrap; justify-content: center; }
+    .knobs.k3:not([style*="grid-template-columns"]) > .knob { flex: 1 0 calc(62px * var(--knob-scale) * var(--knob-font-scale)); max-width: 50%; }
   }
   .knob-lcd {
     display: flex; flex-direction: column; align-items: center; gap: 1px;
@@ -2288,6 +2270,7 @@
     .pr-head .btn { height: 40px; }
     .pr-titles { display: flex; align-items: baseline; gap: 14px; }
     .pr-title { flex-shrink: 0; max-width: 60%; font-size: 20px; white-space: nowrap; display: block; }
+    .pr-hide-sm { display: none; }
     .pr-head { flex-wrap: nowrap; }
     .pr-data:not(.big) { order: 0; flex: none; gap: 14px; }
     .pr-data:not(.big) .pr-datum { font-size: 15px; }
@@ -2745,6 +2728,8 @@
           <div class="song-locked-tag" id="lock-song-tag">+ pedal</div>
         </div>
       </div>
+    </div>
+    <div class="modal-body">
       <div id="song-fields">
         <div class="form-row">
           <div class="form-group" style="margin-bottom:0">
@@ -2772,8 +2757,6 @@
           <div class="form-hint" id="f-backing-hint">Link de YouTube (youtu.be, youtube.com/watch, /shorts, music.youtube.com)</div>
         </div>
       </div>
-    </div>
-    <div class="modal-body">
       <div id="pedal-blocks"></div>
       <p class="no-pedals" id="no-pedals" hidden>La canción se guarda sin pedales. Puedes agregarlos después.</p>
       <div id="add-pedal-row">
@@ -3215,8 +3198,8 @@ function updateSwitchVisual(switchEl, newVal) {
   switchEl.setAttribute('aria-valuenow', newVal);
   switchEl.setAttribute('aria-valuetext', opts[newVal]);
   // Persist
-  const preset = presets.find(p => p.id === switchEl.dataset.presetId);
-  if (preset) { preset.switchVal = newVal; save(); }
+  const preset = findPedal(switchEl.dataset.presetId);
+  if (preset) { preset.switchVal = newVal; savePedal(preset); }
   return newVal;
 }
 
@@ -3309,7 +3292,7 @@ document.addEventListener('focusin', (e) => {
 //  MOD TOGGLE — clickable LED for pedals with hasMod
 // =============================================
 function toggleMod(btn) {
-  const preset = presets.find(p => p.id === btn.dataset.presetId);
+  const preset = findPedal(btn.dataset.presetId);
   if (!preset) return;
   const newOn = !preset.mod;
   preset.mod = newOn;
@@ -3318,7 +3301,7 @@ function toggleMod(btn) {
   btn.setAttribute('aria-label', `Modulación ${newOn ? 'activada' : 'desactivada'}`);
   const led = btn.querySelector('.mod-led');
   if (led) led.classList.toggle('on', newOn);
-  save();
+  savePedal(preset);
   // Tooltip feedback
   const tt = document.getElementById('knob-tooltip');
   if (tt) {
@@ -3375,10 +3358,10 @@ function hideKnobTooltip() {
 }
 
 function persistKnob(target, pct) {
-  const preset = presets.find(p => p.id === target.dataset.presetId);
+  const preset = findPedal(target.dataset.presetId);
   if (!preset) return;
   preset.knobs[parseInt(target.dataset.knobIdx)] = Math.round(pct);
-  save();
+  savePedal(preset);
 }
 
 function setKnobValue(target, pct, persist = true) {
@@ -3440,11 +3423,11 @@ document.addEventListener('pointermove', (e) => {
 function endKnobDrag() {
   if (!knobDrag) return;
   knobDrag.svg.classList.remove('active');
-  const preset = presets.find(p => p.id === knobDrag.presetId);
+  const preset = findPedal(knobDrag.presetId);
   if (preset) {
     const pct = parseFloat(knobDrag.svg.dataset.pct);
     preset.knobs[knobDrag.knobIdx] = Math.round(pct);
-    save();
+    savePedal(preset);
   }
   setTimeout(hideKnobTooltip, 400);
   knobDrag = null;
@@ -3616,7 +3599,7 @@ function keNudge(dir) {
 }
 
 function knobUndoToast(presetId, idx, key, name, from, to) {
-  if (Math.abs(from - to) < 0.5) return;
+  if (Math.abs(from - to) < 0.5 || drafts.has(presetId)) return; // a form has its own "Cancelar"
   const f = formatKnobValue(from, key, idx), tt = formatKnobValue(to, key, idx);
   if (f === tt) return;
   showToast(`${name}: ${f} → ${tt}`, false, () => {
@@ -4280,23 +4263,16 @@ let editingId = null;
 let lockedSong = null;
 let pedalBlockCounter = 0;
 
-function generatePedalOptions() {
-  const groups = {};
-  Object.entries(PEDALS).forEach(([key, p]) => {
-    const badge = (p.badge || p.sub || '').toLowerCase();
-    let group = 'Otros';
-    if (badge.includes('delay') || badge.includes('reverb')) group = 'Delay / Reverb';
-    else if (badge.includes('phaser') || badge.includes('chorus')) group = 'Modulación';
-    else if (badge.includes('overdrive') || badge.includes('distortion') || badge.includes('fuzz')) group = 'Overdrive / Distortion / Fuzz';
-    else if (badge.includes('compressor')) group = 'Dinámica';
-    if (!groups[group]) groups[group] = [];
-    groups[group].push({ key, label: `${p.brand} ${p.model} — ${p.badge || p.sub}` });
-  });
-  return Object.entries(groups).map(([g, items]) =>
-    `<optgroup label="${g}">${items.map(i => `<option value="${i.key}">${i.label}</option>`).join('')}</optgroup>`
-  ).join('');
+// The pedals of the form are drawn, and moved, like the ones of the list, but nothing is saved until the form is
+const drafts = new Map(); // id → { pedalKey, knobs, mod, switchVal, bypassed }
+const draftId = (bid) => `draft:${bid}`; // the ids of the presets can't have a ":"
+const findPedal = (id) => drafts.get(id) || presets.find(p => p.id === id);
+function savePedal(pedal) { if (presets.includes(pedal)) save(); }
+// A pedal with everything in the middle
+function newDraft(pedalKey) {
+  const { knobs, knobValues } = PEDALS[pedalKey];
+  return { pedalKey, knobs: knobs.map((_, i) => knobValues?.[i] ? snapPctToLabel(50, knobValues[i]) : 50), mod: false, switchVal: switchPos({ pedalKey }) ?? undefined };
 }
-const PEDAL_OPTIONS = generatePedalOptions();
 
 // =============================================
 //  PEDAL PICKER — custom rich-content dropdown
@@ -4392,28 +4368,24 @@ function pedalPickerItemHTML(pedalKey, selected) {
   </button>`;
 }
 
-function pedalPickerHTML(bid, pedalKey) {
-  const groups = groupedPedals();
-  const listHTML = Object.entries(groups).map(([gname, keys]) => `
+function pedalPickerListHTML(pedalKey) {
+  return Object.entries(groupedPedals()).map(([gname, keys]) => `
     <div class="pedal-picker-group" data-group>${escapeHTML(gname)}</div>
     ${keys.map(k => pedalPickerItemHTML(k, k === pedalKey)).join('')}
   `).join('');
+}
+
+// Its button is filled by drawBlock, and its list when it opens
+function pedalPickerHTML(bid) {
   return `<div class="pedal-picker" data-picker-id="${bid}">
-    <button type="button" class="pedal-picker-trigger" id="pb-${bid}-trigger"
-            aria-haspopup="listbox" aria-expanded="false"
-            aria-label="Pedal seleccionado: ${escapeAttr(PEDALS[pedalKey].brand + ' ' + PEDALS[pedalKey].model)}. Clic o Enter para cambiar.">
-      ${pedalPickerTriggerInner(pedalKey)}
-    </button>
+    <button type="button" class="pedal-picker-trigger" id="pb-${bid}-trigger" aria-haspopup="listbox" aria-expanded="false"></button>
     <div class="pedal-picker-popup" role="listbox" aria-label="Selecciona un pedal">
       <div class="pedal-picker-search-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input type="text" class="pedal-picker-search" placeholder="Buscar pedal..." aria-label="Buscar pedal por nombre o tipo">
       </div>
-      <div class="pedal-picker-list" id="pb-${bid}-list">
-        ${listHTML}
-      </div>
+      <div class="pedal-picker-list" id="pb-${bid}-list"></div>
     </div>
-    <select class="form-select" id="pb-${bid}-sel" onchange="onBlockPedalChange(${bid})" style="display:none" aria-hidden="true">${PEDAL_OPTIONS}</select>
   </div>`;
 }
 
@@ -4450,6 +4422,7 @@ function positionPedalPickerPopup(picker) {
 function openPedalPicker(picker) {
   // Close any other open picker first
   document.querySelectorAll('.pedal-picker.open').forEach(p => { if (p !== picker) closePedalPicker(p); });
+  picker.querySelector('.pedal-picker-list').innerHTML = pedalPickerListHTML(drafts.get(draftId(picker.dataset.pickerId)).pedalKey);
   picker.classList.add('open');
   const trig = picker.querySelector('.pedal-picker-trigger');
   trig.setAttribute('aria-expanded', 'true');
@@ -4523,22 +4496,11 @@ function filterPedalPicker(picker, q) {
 }
 
 function selectPedalInPicker(picker, key) {
-  const bid = picker.dataset.pickerId;
-  const hidden = document.getElementById(`pb-${bid}-sel`);
-  if (!hidden) return;
-  hidden.value = key;
-  // Refresh trigger preview
-  const trig = picker.querySelector('.pedal-picker-trigger');
-  trig.innerHTML = pedalPickerTriggerInner(key);
-  trig.setAttribute('aria-label', `Pedal seleccionado: ${PEDALS[key].brand} ${PEDALS[key].model}. Clic o Enter para cambiar.`);
-  // Update item selected state
-  picker.querySelectorAll('.pedal-picker-item').forEach(it => {
-    const isSel = it.dataset.pedalKey === key;
-    it.classList.toggle('selected', isSel);
-    it.setAttribute('aria-selected', isSel ? 'true' : 'false');
-  });
-  // Trigger the existing handler to rebuild knobs/mod/switch
-  hidden.dispatchEvent(new Event('change'));
+  const bid = picker.dataset.pickerId, id = draftId(bid), old = drafts.get(id);
+  if (key !== old.pedalKey) {
+    drafts.set(id, { ...newDraft(key), ...(old.bypassed && { bypassed: true }) });
+    drawBlock(bid);
+  }
   closePedalPicker(picker, true);
 }
 
@@ -4616,46 +4578,33 @@ function duplicatePreset(id) {
   showToast('Preset duplicado');
 }
 
-function pedalBlockHTML(bid, pedalKey, knobVals, modOn, notes, showRemove, switchVal) {
-  const p = PEDALS[pedalKey] || PEDALS['MXR Carbon Copy'];
-  const key = Object.keys(PEDALS).find(k => PEDALS[k] === p);
-  const knobsHTML = p.knobs.map((k,i) => {
-    const v = knobVals?.[i] ?? 50;
-    const labels = p.knobValues?.[i] || null;
-    const step = labels ? Math.round(100 / (labels.length - 1)) : 1;
-    const labelsAttr = labels ? `data-labels="${labels.join('|')}"` : '';
-    const fmtCall = labels
-      ? `pctToLabel(+this.value, this.dataset.labels.split('|'))`
-      : `pctToClock(+this.value)`;
-    return `<div class="slider-row">
-      <span class="slider-row-label">${k}</span>
-      <input type="range" min="0" max="100" step="${step}" value="${v}" id="pb-${bid}-k${i}" ${labelsAttr}
-        oninput="document.getElementById('pb-${bid}-kv${i}').textContent = ${fmtCall}">
-      <span class="slider-row-val" id="pb-${bid}-kv${i}">${formatKnobValue(v, key, i)}</span>
-    </div>`;
-  }).join('');
-  const modHTML = p.hasMod ? `
-    <div class="slider-row" style="margin-top:6px">
-      <span class="slider-row-label" style="color:var(--accent)">MOD</span>
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;color:var(--fg-muted);flex:1">
-        <input type="checkbox" id="pb-${bid}-mod" ${modOn?'checked':''} style="accent-color:var(--accent)"> Modulación activada
-      </label>
-    </div>` : '';
-  const switchHTML = p.switchOptions ? `
-    <div class="slider-row" style="margin-top:6px">
-      <span class="slider-row-label" style="color:var(--accent)">${p.switchLabel || 'MODE'}</span>
-      <select id="pb-${bid}-switch" class="form-select" style="flex:1;height:30px;padding:0 8px;font-size:12px">
-        ${p.switchOptions.map((lbl,si) => `<option value="${si}" ${(switchVal ?? (p.switchOptions.length === 2 ? 0 : 1))===si?'selected':''}>${lbl}</option>`).join('')}
-      </select>
-    </div>` : '';
-  return `<div class="pedal-block" id="pedal-block-${bid}" style="--pb-accent:${pedalAccentFor(pedalKey)}">
+// Adds a pedal to the form
+function appendBlock(draft, { notes = '', removable = true } = {}) {
+  const bid = ++pedalBlockCounter;
+  drafts.set(draftId(bid), draft);
+  document.getElementById('pedal-blocks').insertAdjacentHTML('beforeend', pedalBlockHTML(bid, notes, removable));
+  drawBlock(bid);
+  renumberBlocks();
+  return bid;
+}
+function drawBlock(bid) {
+  const id = draftId(bid), { pedalKey, knobs, mod, switchVal, bypassed } = drafts.get(id), { brand, model } = PEDALS[pedalKey];
+  const block = document.getElementById(`pedal-block-${bid}`), trigger = document.getElementById(`pb-${bid}-trigger`);
+  block.style.setProperty('--pb-accent', pedalAccentFor(pedalKey));
+  document.getElementById(`pb-${bid}-type`).textContent = pedalTypeLabel(pedalKey);
+  trigger.innerHTML = pedalPickerTriggerInner(pedalKey);
+  trigger.setAttribute('aria-label', `Pedal: ${brand} ${model}. Clic o Enter para cambiarlo.`);
+  document.getElementById(`pb-${bid}-pedal`).innerHTML = renderPedal(id, pedalKey, knobs, mod, true, switchVal, bypassed);
+}
+function pedalBlockHTML(bid, notes, removable) {
+  return `<div class="pedal-block" id="pedal-block-${bid}">
     <div class="pedal-block-head">
       <span class="pedal-block-index" id="pb-${bid}-idx">1</span>
       <div class="pedal-block-meta">
         <span class="pedal-block-num" id="pb-${bid}-num">Pedal</span>
-        <span class="pedal-block-type" id="pb-${bid}-type">${pedalTypeLabel(pedalKey)}</span>
+        <span class="pedal-block-type" id="pb-${bid}-type"></span>
       </div>
-      ${showRemove ? `<button type="button" class="pedal-block-remove" onclick="removePedalBlock(${bid})" aria-label="Quitar pedal">
+      ${removable ? `<button type="button" class="pedal-block-remove" onclick="removePedalBlock(${bid})" aria-label="Quitar pedal">
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         Quitar
       </button>` : ''}
@@ -4663,17 +4612,13 @@ function pedalBlockHTML(bid, pedalKey, knobVals, modOn, notes, showRemove, switc
     <div class="pedal-block-body">
       <div class="form-group">
         <label class="form-label" for="pb-${bid}-trigger">Pedal</label>
-        ${pedalPickerHTML(bid, pedalKey || 'MXR Carbon Copy')}
+        ${pedalPickerHTML(bid)}
+        <p class="form-hint pb-hint">Mueve las perillas y los switches en el dibujo. La pisada lo enciende o lo deja en bypass.</p>
       </div>
-      <div class="knob-editor">
-        <div class="knob-editor-title">Posición de knobs</div>
-        <div id="pb-${bid}-knobs">${knobsHTML}</div>
-        <div id="pb-${bid}-mod-row">${modHTML}</div>
-        <div id="pb-${bid}-switch-row">${switchHTML}</div>
-      </div>
-      <div class="form-group" style="margin-bottom:0">
+      <div class="pb-pedal" id="pb-${bid}-pedal" role="group" aria-label="Ajustes del pedal"></div>
+      <div class="form-group pb-notes">
         <label class="form-label" for="pb-${bid}-notes">Notas (opcional)</label>
-        <textarea class="form-textarea" id="pb-${bid}-notes" placeholder="Técnica, momento de la canción, trucos...">${escapeHTML(notes||'')}</textarea>
+        <textarea class="form-textarea" id="pb-${bid}-notes" placeholder="Técnica, momento de la canción, trucos...">${escapeHTML(notes)}</textarea>
       </div>
     </div>
   </div>`;
@@ -4698,84 +4643,25 @@ function pedalTypeLabel(pedalKey) {
   return (p?.badge || p?.sub || '').toUpperCase();
 }
 
-function onBlockPedalChange(bid) {
-  const sel = document.getElementById(`pb-${bid}-sel`);
-  const p = PEDALS[sel.value];
-  const key = sel.value;
-  // Update the pedal-block accent + type label
-  const block = document.getElementById(`pedal-block-${bid}`);
-  if (block) {
-    block.style.setProperty('--pb-accent', pedalAccentFor(key));
-    const typeEl = block.querySelector('[id$="-type"]');
-    if (typeEl) typeEl.textContent = pedalTypeLabel(key);
-  }
-  document.getElementById(`pb-${bid}-knobs`).innerHTML = p.knobs.map((k,i) => {
-    const labels = p.knobValues?.[i] || null;
-    const step = labels ? Math.round(100 / (labels.length - 1)) : 1;
-    const labelsAttr = labels ? `data-labels="${labels.join('|')}"` : '';
-    const fmtCall = labels
-      ? `pctToLabel(+this.value, this.dataset.labels.split('|'))`
-      : `pctToClock(+this.value)`;
-    const initVal = labels ? snapPctToLabel(50, labels) : 50;
-    return `
-    <div class="slider-row">
-      <span class="slider-row-label">${k}</span>
-      <input type="range" min="0" max="100" step="${step}" value="${initVal}" id="pb-${bid}-k${i}" ${labelsAttr}
-        oninput="document.getElementById('pb-${bid}-kv${i}').textContent = ${fmtCall}">
-      <span class="slider-row-val" id="pb-${bid}-kv${i}">${formatKnobValue(initVal, key, i)}</span>
-    </div>`;
-  }).join('');
-  const modRow = document.getElementById(`pb-${bid}-mod-row`);
-  modRow.innerHTML = p.hasMod ? `
-    <div class="slider-row" style="margin-top:6px">
-      <span class="slider-row-label" style="color:var(--accent)">MOD</span>
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;color:var(--fg-muted);flex:1">
-        <input type="checkbox" id="pb-${bid}-mod" style="accent-color:var(--accent)"> Modulación activada
-      </label>
-    </div>` : '';
-  const switchRow = document.getElementById(`pb-${bid}-switch-row`);
-  switchRow.innerHTML = p.switchOptions ? `
-    <div class="slider-row" style="margin-top:6px">
-      <span class="slider-row-label" style="color:var(--accent)">${p.switchLabel || 'MODE'}</span>
-      <select id="pb-${bid}-switch" class="form-select" style="flex:1;height:30px;padding:0 8px;font-size:12px">
-        ${p.switchOptions.map((lbl,si) => `<option value="${si}" ${si===(p.switchOptions.length===2?0:1)?'selected':''}>${lbl}</option>`).join('')}
-      </select>
-    </div>` : '';
-  renumberBlocks();
+// The first pedal that isn't in the song yet
+function nextPedal(used) {
+  const keys = Object.keys(PEDALS);
+  return keys.find(k => !used.includes(k)) || keys[0];
 }
-
-function addPedalBlock(pedalKey, knobVals, modOn, notes, switchVal) {
-  const isUserInitiated = pedalKey === undefined;
-  const bid = ++pedalBlockCounter;
-  const container = document.getElementById('pedal-blocks');
-  const wrap = document.createElement('div');
-  wrap.innerHTML = pedalBlockHTML(bid, pedalKey || 'MXR Carbon Copy', knobVals, modOn, notes, true, switchVal);
-  const newBlock = wrap.firstElementChild;
-  container.appendChild(newBlock);
-  if (pedalKey) document.getElementById(`pb-${bid}-sel`).value = pedalKey;
-  renumberBlocks();
-
-  // Auto-scroll modal body to bring the new block into view + flash highlight
-  // when triggered by the user (no pedalKey passed in).
-  const blockCount = container.querySelectorAll('.pedal-block').length;
-  if (isUserInitiated && blockCount > 1) {
-    const modalBody = document.querySelector('#modal .modal-body');
-    if (modalBody) {
-      requestAnimationFrame(() => {
-        const bodyRect = modalBody.getBoundingClientRect();
-        const blockRect = newBlock.getBoundingClientRect();
-        const target = modalBody.scrollTop + (blockRect.top - bodyRect.top) - 12;
-        modalBody.scrollTo({ top: target, behavior: 'smooth' });
-        newBlock.classList.add('pedal-block-new');
-        setTimeout(() => newBlock.classList.remove('pedal-block-new'), 1400);
-        // Move focus into the new block (the select) for keyboard users
-        const sel = document.getElementById(`pb-${bid}-sel`);
-        if (sel) sel.focus({ preventScroll: true });
-      });
-    }
-  }
+// Button "Agregar otro pedal"
+function addPedalBlock() {
+  const bid = appendBlock(newDraft(nextPedal([...(lockedSong ? songPresets(songKey(lockedSong.song, lockedSong.artist)) : []), ...drafts.values()].map(p => p.pedalKey))));
+  const block = document.getElementById(`pedal-block-${bid}`), body = block.closest('.modal-body');
+  // Bring it into view, and leave the focus on it for who uses the keyboard
+  requestAnimationFrame(() => {
+    body.scrollTo({ top: body.scrollTop + block.getBoundingClientRect().top - body.getBoundingClientRect().top - 12, behavior: 'smooth' });
+    block.classList.add('pedal-block-new');
+    setTimeout(() => block.classList.remove('pedal-block-new'), 1400);
+    document.getElementById(`pb-${bid}-trigger`).focus({ preventScroll: true });
+  });
 }
 function removePedalBlock(bid) {
+  drafts.delete(draftId(bid));
   document.getElementById(`pedal-block-${bid}`)?.remove();
   renumberBlocks();
   document.querySelector('.add-pedal-btn').focus();
@@ -4789,6 +4675,7 @@ function renumberBlocks() {
     if (idx) idx.textContent = i + 1;
     const rem = b.querySelector('.pedal-block-remove');
     if (rem) rem.style.display = blocks.length > 1 || !lockedSong ? '' : 'none'; // a new song can do without pedals
+    b.querySelector('.pedal-block-head').hidden = blocks.length === 1 && !!lockedSong; // nothing to count, nothing to remove
   });
   document.getElementById('no-pedals').hidden = blocks.length > 0;
   document.getElementById('add-pedal-label').textContent = blocks.length ? 'Agregar otro pedal' : 'Agregar un pedal';
@@ -4796,15 +4683,7 @@ function renumberBlocks() {
 function readPedalBlocks() {
   return [...document.querySelectorAll('.pedal-block')].map(b => {
     const bid = b.id.replace('pedal-block-','');
-    const pedalKey = document.getElementById(`pb-${bid}-sel`)?.value || 'MXR Carbon Copy';
-    const p = PEDALS[pedalKey];
-    const knobs = p.knobs.map((_,i) => parseInt(document.getElementById(`pb-${bid}-k${i}`)?.value ?? 50));
-    const modEl = document.getElementById(`pb-${bid}-mod`);
-    const mod = modEl ? modEl.checked : false;
-    const switchEl = document.getElementById(`pb-${bid}-switch`);
-    const switchVal = switchEl ? parseInt(switchEl.value) : undefined;
-    const notes = document.getElementById(`pb-${bid}-notes`)?.value.trim() || '';
-    return { pedalKey, knobs, mod, switchVal, notes };
+    return { ...drafts.get(draftId(bid)), notes: document.getElementById(`pb-${bid}-notes`).value.trim() };
   });
 }
 
@@ -4834,22 +4713,20 @@ function openModal(id) {
   document.getElementById('f-backing').value = '';
   fillSongInfo('f');
   document.getElementById('artist-suggestions').innerHTML = getArtists().map(a => `<option value="${escapeAttr(a)}">`).join('');
-
-  const container = document.getElementById('pedal-blocks');
-  container.innerHTML = '';
-  pedalBlockCounter = 0;
-  if (preset) {
-    const bid = ++pedalBlockCounter;
-    container.innerHTML = pedalBlockHTML(bid, preset.pedalKey, preset.knobs, preset.mod, preset.notes, false, preset.switchVal);
-    document.getElementById(`pb-${bid}-sel`).value = preset.pedalKey;
-    document.getElementById('add-pedal-row').style.display = 'none';
-  } else {
-    addPedalBlock();
-    document.getElementById('add-pedal-row').style.display = 'block';
-  }
-  document.getElementById('modal').classList.add('open');
-  document.getElementById('modal-delete-btn').style.display = editingId ? '' : 'none';
+  const { pedalKey, knobs, mod, switchVal, bypassed, notes } = preset || {};
+  showPedalForm(preset ? { pedalKey, knobs: [...knobs], mod: !!mod, switchVal, ...(bypassed && { bypassed }) } : newDraft(nextPedal([])), notes);
+}
+// The window with one pedal: the one that is being edited, or the first of the ones to add
+function showPedalForm(draft, notes) {
   const overlay = document.getElementById('modal');
+  document.getElementById('pedal-blocks').innerHTML = '';
+  drafts.clear();
+  pedalBlockCounter = 0;
+  appendBlock(draft, { notes, removable: !editingId });
+  document.getElementById('add-pedal-row').style.display = editingId ? 'none' : 'block';
+  document.getElementById('modal-delete-btn').style.display = editingId ? '' : 'none';
+  overlay.classList.add('open');
+  overlay.querySelector('.modal-body').scrollTop = 0;
   askBeforeClosing(overlay, readSongForm, closeModal);
   trapModalFocus(overlay);
 }
@@ -4880,24 +4757,13 @@ function openVariantModal(song, artist) {
   lockedSong = { song, artist };
   document.getElementById('modal-title').textContent = 'Añadir pedal a canción';
   setModalSongLock(song, artist, '+ pedal');
-  const container = document.getElementById('pedal-blocks');
-  container.innerHTML = '';
-  pedalBlockCounter = 0;
-  const keys = Object.keys(PEDALS);
-  const used = presets.filter(p => p.song===song && p.artist===artist).map(p => p.pedalKey);
-  const next = keys.find(k => !used.includes(k)) || keys[0];
-  addPedalBlock(next);
-  document.getElementById('add-pedal-row').style.display = 'block';
-  document.getElementById('modal').classList.add('open');
-  document.getElementById('modal-delete-btn').style.display = 'none';
-  const overlay = document.getElementById('modal');
-  askBeforeClosing(overlay, readSongForm, closeModal);
-  trapModalFocus(overlay);
+  showPedalForm(newDraft(nextPedal(songPresets(songKey(song, artist)).map(p => p.pedalKey))));
 }
 function closeModal() {
   const overlay = document.getElementById('modal');
   overlay.classList.remove('open');
   releaseModalFocus(overlay);
+  drafts.clear();
   editingId = null; lockedSong = null;
 }
 function savePreset() {
@@ -4926,12 +4792,12 @@ function savePreset() {
   // If the pedal being edited was deleted meanwhile in another tab, it is saved as a new one
   const idx = editingId ? presets.findIndex(x => x.id === editingId) : -1;
   if (idx >= 0) {
-    const b = blocks[0];
-    presets[idx] = { ...presets[idx], pedalKey: b.pedalKey, knobs: b.knobs, mod: b.mod, switchVal: b.switchVal, notes: b.notes };
+    const { bypassed, ...old } = presets[idx];
+    presets[idx] = { ...old, ...blocks[0] };
     done = 'Preset actualizado';
   } else {
     blocks.forEach(b => {
-      presets.push(withBackingUrl({ id: newPresetId(), song, artist, pedalKey: b.pedalKey, knobs: b.knobs, mod: b.mod, switchVal: b.switchVal, notes: b.notes }, backingUrl));
+      presets.push(withBackingUrl({ id: newPresetId(), song, artist, ...b }, backingUrl));
     });
   }
   save();
@@ -5538,6 +5404,7 @@ function trapModalFocus(overlayEl, firstField) {
   }, 30);
   const handler = (e) => {
     if (!overlayEl.classList.contains('open')) return;
+    if (!keEl().hidden && KE.mode === 'sheet' && overlayEl !== keEl()) return; // the panel of a knob is on top
     if (e.key === 'Escape') {
       if (e.defaultPrevented) return; // it already closed something inside (e.g. the pedal list)
       e.preventDefault();
@@ -8088,10 +7955,10 @@ document.addEventListener('click', (e) => {
   if (!pedal) return;
   const isBypassed = pedal.classList.toggle('bypassed');
   if (fs.tagName === 'BUTTON') fs.setAttribute('aria-pressed', isBypassed ? 'false' : 'true');
-  const preset = presets.find(p => p.id === pedal.dataset.presetId);
+  const preset = findPedal(pedal.dataset.presetId);
   if (preset) {
     if (isBypassed) preset.bypassed = true; else delete preset.bypassed;
-    save();
+    savePedal(preset);
     document.querySelectorAll(`[data-state-for="${CSS.escape(preset.id)}"]`).forEach(s => {
       s.textContent = isBypassed ? 'Bypass' : 'Encendido';
       s.classList.toggle('off', isBypassed);

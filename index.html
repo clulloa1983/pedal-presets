@@ -1246,6 +1246,8 @@
   }
   .form-textarea { resize: vertical; min-height: 56px; line-height: 1.5; }
   .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .song-info { display: grid; grid-template-columns: 68px 1fr 1.3fr; gap: 10px; margin-top: 10px; }
+  .no-pedals { margin: 4px 0 16px; font-size: 14px; color: var(--fg-muted); text-align: center; }
   .form-hint {
     font-family: var(--font-mono); font-size: 10px;
     color: var(--fg-dim); letter-spacing: 0.02em;
@@ -2018,6 +2020,10 @@
   .group:not(.collapsed) .group-title { font-size: 22px; }
   .group-artist { font-size: 13px; }
   .group-artist .group-count { color: var(--fg-dim); }
+  .group-track { margin-left: 7px; color: var(--accent); }
+  .group-data { display: flex; flex-wrap: wrap; font: 500 12px/1.5 var(--font-mono); color: oklch(0.82 0.05 80); }
+  .group-data span:not(:last-child)::after { content: "·"; margin: 0 6px; color: var(--fg-dim); }
+  .minis-none { font-size: 13px; color: var(--fg-dim); }
   .group-meta { gap: 8px; }
   .btn-practice { font-weight: 700; padding: 0 16px 0 12px; background: transparent; border-color: var(--nav-next-border); color: var(--accent); box-shadow: none; }
   .btn-practice:hover { background: var(--accent-dim); border-color: var(--accent); }
@@ -2082,6 +2088,14 @@
   .pr-size { flex-shrink: 0; }
   .pr-size .fs-label { min-width: 48px; text-align: center; }
   .pr-size .btn-icon:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .pr-data { display: flex; gap: 26px; flex-shrink: 0; }
+  .pr-data:empty { display: none; }
+  .pr-datum { font-size: 21px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+  .pr-datum-k { display: block; font: 500 11px var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-muted); }
+  .pr-data.big { flex-wrap: wrap; justify-content: center; gap: 22px 56px; }
+  .pr-data.big .pr-datum { font-size: clamp(32px, 6vw, 60px); line-height: 1.15; white-space: normal; overflow-wrap: anywhere; }
+  .pr-data.big .pr-datum-k { font-size: 14px; }
 
   /* Note of the setlist + what changes from the previous songs */
   .pr-band { flex-shrink: 0; max-height: 34vh; overflow-y: auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; padding: 10px var(--pr-x); background: oklch(0.17 0.012 250); border-bottom: 1px solid var(--hairline); font-size: 17px; line-height: 1.4; }
@@ -2230,6 +2244,11 @@
     .pr-title { font-size: 22px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
     .pr-sub { gap: 7px; font-size: 13px; }
     #pr-pos:not(:empty)::before { content: "· "; }
+    /* The data of the song, in a line of its own under the name */
+    .pr-head { flex-wrap: wrap; row-gap: 5px; }
+    .pr-data:not(.big) { order: 1; flex-basis: 100%; flex-wrap: wrap; justify-content: center; gap: 0 18px; }
+    .pr-data:not(.big) .pr-datum { font-size: 16px; white-space: normal; }
+    .pr-data:not(.big) .pr-datum-k { display: inline; margin-right: 3px; }
     .pr-band { display: block; padding: 0; font-size: 15px; }
     .pr-note { padding: 8px 16px; font-size: 17px; background: oklch(0.20 0.035 210); }
     .pr-note::before { content: none; }
@@ -2269,6 +2288,13 @@
     .pr-head .btn { height: 40px; }
     .pr-titles { display: flex; align-items: baseline; gap: 14px; }
     .pr-title { flex-shrink: 0; max-width: 60%; font-size: 20px; white-space: nowrap; display: block; }
+    .pr-head { flex-wrap: nowrap; }
+    .pr-data:not(.big) { order: 0; flex: none; gap: 14px; }
+    .pr-data:not(.big) .pr-datum { font-size: 15px; }
+    .pr-data:not(.big) .pr-datum-k { display: none; }
+    .pr-datum.bpm::after { content: " BPM"; font-size: 0.75em; }
+    .pr-data.big .pr-datum { font-size: 30px; } .pr-data.big .pr-datum::after { content: none; }
+    .pr-break { gap: 8px; }
     .pr-band { display: flex; gap: 0 22px; padding: 4px 14px; font-size: 14px; }
     .pr-note, .pr-band .pr-changes { padding: 0; font-size: 14px; background: none; }
     .pr-pedals { padding: 8px 14px; }
@@ -2731,6 +2757,14 @@
             <datalist id="artist-suggestions"></datalist>
           </div>
         </div>
+        <div class="song-info">
+          <div><label class="form-label" for="f-bpm">BPM</label><input class="form-input" type="text" id="f-bpm" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="120"></div>
+          <div><label class="form-label" for="f-tone">Tono</label><input class="form-input" type="text" id="f-tone" maxlength="24" autocomplete="off" placeholder="La menor"></div>
+          <div><label class="form-label" for="f-tuning">Afinación</label><input class="form-input" type="text" id="f-tuning" maxlength="24" autocomplete="off" placeholder="Drop D" list="tuning-suggestions"></div>
+          <datalist id="tuning-suggestions">
+            <option value="Estándar"><option value="Medio tono abajo"><option value="Un tono abajo"><option value="Drop D"><option value="Drop C"><option value="Open G"><option value="Open D"><option value="DADGAD">
+          </datalist>
+        </div>
         <div class="form-group" style="margin:10px 0 0">
           <label class="form-label" for="f-backing">Backing track (opcional)</label>
           <input class="form-input" type="url" id="f-backing" inputmode="url" autocomplete="off" spellcheck="false"
@@ -2741,10 +2775,11 @@
     </div>
     <div class="modal-body">
       <div id="pedal-blocks"></div>
+      <p class="no-pedals" id="no-pedals" hidden>La canción se guarda sin pedales. Puedes agregarlos después.</p>
       <div id="add-pedal-row">
         <button class="add-pedal-btn" onclick="addPedalBlock()">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          Agregar otro pedal
+          <span id="add-pedal-label">Agregar otro pedal</span>
         </button>
       </div>
     </div>
@@ -3747,16 +3782,20 @@ function highlight(text, q) {
   }
   return out + escapeHTML(text.slice(from));
 }
+// By its name, its artist or the beginning of its key or tuning ("drop d")
+function songMatches(key) {
+  const { song, artist } = splitSongKey(key), d = songData.get(key);
+  return [song, artist].some(t => fold(t).includes(searchFold))
+    || (searchFold.length > 2 && [d?.tone, d?.tuning].some(t => fold(t).startsWith(searchFold)));
+}
 function matchesSearch(p) {
-  if (!searchFold) return true;
   const pd = PEDALS[p.pedalKey] || {};
-  return [p.song, p.artist, `${pd.brand || ''} ${pd.model || ''}`, pd.sub, pd.badge].some(t => fold(t).includes(searchFold));
+  return songMatches(songKey(p.song, p.artist)) || [`${pd.brand || ''} ${pd.model || ''}`, pd.sub, pd.badge].some(t => fold(t).includes(searchFold));
 }
-function filteredByArtist(list) {
-  return activeArtist ? list.filter(p => p.artist === activeArtist) : list;
-}
-function filteredPresets() {
-  return filteredByArtist(presets).filter(matchesSearch);
+// The songs to show, with their pedals that match
+function filteredSongs() {
+  return [...songList()].filter(([k, list]) => (!activeArtist || splitSongKey(k).artist === activeArtist) && (songMatches(k) || list.some(matchesSearch)))
+    .map(([key, list]) => ({ key, ...splitSongKey(key), presets: list.filter(matchesSearch) }));
 }
 function onSortChange(v) {
   currentSort = v;
@@ -3811,16 +3850,11 @@ function syncCollapseToggle() {
 
 // Artist filter
 function getArtists() {
-  return [...new Set(presets.map(p => p.artist))].sort((a,b) => a.localeCompare(b));
+  return [...new Set([...songList().keys()].map(k => splitSongKey(k).artist))].sort((a,b) => a.localeCompare(b));
 }
 function getArtistCounts() {
-  const counts = {};
-  presets.forEach(p => {
-    if (!counts[p.artist]) counts[p.artist] = new Set();
-    counts[p.artist].add(p.song);
-  });
   const out = {};
-  Object.keys(counts).forEach(a => out[a] = counts[a].size);
+  songList().forEach((_, k) => { const { artist } = splitSongKey(k); out[artist] = (out[artist] || 0) + 1; });
   return out;
 }
 function renderArtistFilter() {
@@ -3919,44 +3953,39 @@ function updateStatus(shown) {
 // =============================================
 //  RENDER VIEWS
 // =============================================
-function renderGroupView() {
-  const fp = filteredPresets();
-  if (!fp.length) return '';
-  const groups = {};
-  const groupOrder = [];
-  fp.forEach(p => {
-    const k = songKey(p.song, p.artist);
-    if (!groups[k]) { groups[k] = { song: p.song, artist: p.artist, presets: [] }; groupOrder.push(k); }
-    groups[k].presets.push(p);
-  });
-
-  const sortedKeys = [...groupOrder];
+function renderGroupView(songs) {
   switch (currentSort) {
-    case 'added-desc': sortedKeys.reverse(); break;
-    case 'song-asc': sortedKeys.sort((a,b) => groups[a].song.localeCompare(groups[b].song)); break;
-    case 'song-desc': sortedKeys.sort((a,b) => groups[b].song.localeCompare(groups[a].song)); break;
-    case 'artist-asc': sortedKeys.sort((a,b) => groups[a].artist.localeCompare(groups[b].artist) || groups[a].song.localeCompare(groups[b].song)); break;
-    case 'pedals-desc': sortedKeys.sort((a,b) => groups[b].presets.length - groups[a].presets.length || groups[a].song.localeCompare(groups[b].song)); break;
+    case 'added-desc': songs.reverse(); break;
+    case 'song-asc': songs.sort((a,b) => a.song.localeCompare(b.song)); break;
+    case 'song-desc': songs.sort((a,b) => b.song.localeCompare(a.song)); break;
+    case 'artist-asc': songs.sort((a,b) => a.artist.localeCompare(b.artist) || a.song.localeCompare(b.song)); break;
+    case 'pedals-desc': songs.sort((a,b) => b.presets.length - a.presets.length || a.song.localeCompare(b.song)); break;
   }
+  return `<div class="groups">${songs.map(g => renderSongGroup(g, g.key)).join('')}</div>`;
+}
 
-  return `<div class="groups">${sortedKeys.map(k => renderSongGroup(groups[k], k)).join('')}</div>`;
+// What is known of a song, in words: ["120 BPM", "en La menor", "Drop D"]
+function songInfo(key) {
+  const { bpm, tone, tuning } = songData.get(key) || {};
+  return [bpm && `${bpm} BPM`, tone && `en ${tone}`, tuning].filter(Boolean);
 }
 
 // One song (group header + pedals). In a setlist, `extra` adds its position number and note.
 function renderSongGroup(g, k, extra = {}) {
-  const isCollapsed = collapsedKeys.has(k);
-  const backingUrl = getSongBackingUrl(g.song, g.artist);
+  const isCollapsed = collapsedKeys.has(k), info = songInfo(k), n = g.presets.length;
+  const hasTrack = isValidBackingUrl(getSongBackingUrl(g.song, g.artist));
   return `
     <div class="group${isCollapsed ? ' collapsed' : ''}" data-key="${escapeAttr(k)}">
       <div class="group-head" data-action="toggle-group" role="button" tabindex="0" aria-expanded="${isCollapsed ? 'false' : 'true'}"
            aria-label="${escapeAttr(`${extra.num ? extra.num + '. ' : ''}${g.song} — ${g.artist}`)}: ${isCollapsed ? 'expandir' : 'colapsar'}">
         <div class="group-title-wrap">
           <div class="group-title">${extra.num ? `<span class="sl-num" aria-hidden="true">${extra.num}</span>` : ''}${highlight(g.song, searchQuery)}</div>
-          <div class="group-artist">${highlight(g.artist, searchQuery)}<span class="group-count"> · ${g.presets.length} pedal${g.presets.length!==1?'es':''}</span></div>
+          <div class="group-artist">${highlight(g.artist, searchQuery)}<span class="group-count"> · ${n ? `${n} pedal${n!==1?'es':''}` : 'sin pedales'}</span>${hasTrack ? '<span class="group-track" title="Con backing track" role="img" aria-label="Con backing track">♪</span>' : ''}</div>
+          ${info.length ? `<div class="group-data">${info.map(t => `<span>${highlight(t, searchQuery)}</span>`).join('')}</div>` : ''}
         </div>
         <div class="minis">${isCollapsed ? minisHTML(k) : ''}</div>
         <div class="group-meta">
-          ${isValidBackingUrl(backingUrl) ? '' : `<button type="button" class="btn btn-dashed" data-action="add-backing" title="Agregar link de YouTube">+ Backing track</button>`}
+          ${hasTrack ? '' : `<button type="button" class="btn btn-dashed" data-action="add-backing" title="Agregar link de YouTube">+ Backing track</button>`}
           <button type="button" class="btn btn-practice" data-action="practice-song" aria-label="${escapeAttr('Practicar ' + g.song)}" title="Practicar">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20"/></svg>
             <span>Practicar</span>
@@ -4005,6 +4034,7 @@ function miniPedalHTML(p, other) {
 // All the pedals of a song. If the search found it by one of them, the others are dimmed
 function minisHTML(key) {
   const list = songPresets(key), hits = list.filter(matchesSearch);
+  if (!list.length) return '<span class="minis-none">Sin pedales</span>';
   return list.map(p => miniPedalHTML(p, hits.length && !hits.includes(p))).join('');
 }
 // They are drawn when the song is folded: while it was open its settings may have changed
@@ -4067,7 +4097,7 @@ function toggleGroup(headEl) {
 function updateGlobalStats() {
   const el = document.getElementById('global-stats');
   if (!el) return;
-  const songs = new Set(presets.map(p => songKey(p.song, p.artist))).size;
+  const songs = songList().size;
   el.textContent = `· ${songs} ${songsWord(songs)}`;
 }
 
@@ -4078,7 +4108,7 @@ function renderAll() {
   const empty = document.getElementById('empty');
   const c = document.getElementById('view-container');
 
-  if (!presets.length) {
+  if (!songList().size) {
     updateStatus(0);
     c.innerHTML = '';
     empty.style.display = 'block';
@@ -4095,21 +4125,20 @@ function renderAll() {
     return;
   }
 
-  const fp = filteredPresets();
-  const songCount = new Set(fp.map(p => songKey(p.song, p.artist))).size;
-  updateStatus(songCount);
-  if (!fp.length) {
+  const songs = filteredSongs();
+  updateStatus(songs.length);
+  if (!songs.length) {
     c.innerHTML = `<div class="empty">
       <div class="empty-icon">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       </div>
       <h3>Sin resultados</h3>
-      <p>No encontramos presets para "${escapeHTML(searchQuery)}".</p>
-      <p style="margin-top:8px;font-size:12px;color:var(--fg-dim)">Prueba buscar por tipo de pedal (delay, chorus, fuzz), artista, o nombre de canción.</p>
+      <p>No encontramos canciones para "${escapeHTML(searchQuery)}".</p>
+      <p style="margin-top:8px;font-size:12px;color:var(--fg-dim)">Prueba buscar por nombre, artista, tipo de pedal (delay, chorus, fuzz) o afinación (drop d).</p>
     </div>`;
     return;
   }
-  c.innerHTML = renderGroupView();
+  c.innerHTML = renderGroupView(songs);
   syncCollapseToggle();
 }
 
@@ -4121,7 +4150,7 @@ function escapeHTML(s) {
 }
 function escapeAttr(s) { return escapeHTML(s); }
 
-// Songs are derived from presets: a song is identified by "song|||artist"
+// Songs are derived from presets (see songList): a song is identified by "song|||artist"
 const SONG_KEY_SEP = '|||';
 function songKey(song, artist) { return song + SONG_KEY_SEP + artist; }
 function splitSongKey(key) {
@@ -4155,17 +4184,19 @@ function isValidBackingUrl(value) {
   return false;
 }
 
-// The link is stored on every preset of the song; the first non-empty one wins
+// The first link on the presets of the song is the one that counts. Without pedals, the one in songData
 function getSongBackingUrl(song, artist) {
-  const p = presets.find(x => x.song === song && x.artist === artist && x.backingUrl);
-  return p ? p.backingUrl : '';
+  const key = songKey(song, artist), list = songPresets(key);
+  return (list.length ? list.find(p => p.backingUrl) : songData.get(key))?.backingUrl || '';
 }
 function withBackingUrl(preset, url) {
   const { backingUrl, ...rest } = preset;
   return url ? { ...rest, backingUrl: url } : rest;
 }
 function setSongBackingUrl(song, artist, url) {
+  const key = songKey(song, artist), d = songData.get(key);
   presets = presets.map(p => (p.song === song && p.artist === artist) ? withBackingUrl(p, url) : p);
+  if (d) setSongData(key, withBackingUrl(d, url));
 }
 
 function backingLinkHTML(url) {
@@ -4183,10 +4214,10 @@ function backingLinkHTML(url) {
 const SAFE_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
 // Returns { preset, droppedUrl } or { preset: null, reason }
+function cleanName(s) { return (typeof s === 'string' ? s : '').split(SONG_KEY_SEP).join(' ').trim(); }
 function normalizePreset(raw, usedIds) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { preset: null, reason: 'formato' };
-  const clean = s => (typeof s === 'string' ? s : '').split(SONG_KEY_SEP).join(' ').trim();
-  const song = clean(raw.song), artist = clean(raw.artist);
+  const song = cleanName(raw.song), artist = cleanName(raw.artist);
   if (!song || !artist) return { preset: null, reason: 'sin canción o artista' };
   const pd = PEDALS[raw.pedalKey];
   if (!pd) return { preset: null, reason: 'pedal desconocido' };
@@ -4747,6 +4778,7 @@ function addPedalBlock(pedalKey, knobVals, modOn, notes, switchVal) {
 function removePedalBlock(bid) {
   document.getElementById(`pedal-block-${bid}`)?.remove();
   renumberBlocks();
+  document.querySelector('.add-pedal-btn').focus();
 }
 function renumberBlocks() {
   const blocks = document.querySelectorAll('.pedal-block');
@@ -4756,8 +4788,10 @@ function renumberBlocks() {
     const idx = b.querySelector('[id$="-idx"]');
     if (idx) idx.textContent = i + 1;
     const rem = b.querySelector('.pedal-block-remove');
-    if (rem) rem.style.display = blocks.length > 1 ? '' : 'none';
+    if (rem) rem.style.display = blocks.length > 1 || !lockedSong ? '' : 'none'; // a new song can do without pedals
   });
+  document.getElementById('no-pedals').hidden = blocks.length > 0;
+  document.getElementById('add-pedal-label').textContent = blocks.length ? 'Agregar otro pedal' : 'Agregar un pedal';
 }
 function readPedalBlocks() {
   return [...document.querySelectorAll('.pedal-block')].map(b => {
@@ -4798,6 +4832,7 @@ function openModal(id) {
   document.getElementById('f-song').value = '';
   document.getElementById('f-artist').value = '';
   document.getElementById('f-backing').value = '';
+  fillSongInfo('f');
   document.getElementById('artist-suggestions').innerHTML = getArtists().map(a => `<option value="${escapeAttr(a)}">`).join('');
 
   const container = document.getElementById('pedal-blocks');
@@ -4820,7 +4855,25 @@ function openModal(id) {
 }
 // Everything typed in the form, to know if it changed
 function readSongForm() {
-  return JSON.stringify([...['f-song', 'f-artist', 'f-backing'].map(id => document.getElementById(id).value), readPedalBlocks()]);
+  return JSON.stringify([...['song', 'artist', 'backing', ...INFO_FIELDS].map(f => document.getElementById('f-' + f).value), readPedalBlocks()]);
+}
+
+// BPM, key and tuning in the forms of a song: the new one ("f-…") and the one that edits it ("rename-…")
+const INFO_FIELDS = ['bpm', 'tone', 'tuning'];
+function fillSongInfo(form, info = {}) {
+  INFO_FIELDS.forEach(f => { document.getElementById(`${form}-${f}`).value = info[f] || ''; });
+}
+// What was typed, or null (and why) if it can't be saved
+function readSongInfo(form) {
+  const typed = Object.fromEntries(INFO_FIELDS.map(f => [f, document.getElementById(`${form}-${f}`).value.trim()])), info = cleanSongInfo(typed);
+  if (!typed.bpm || info.bpm) return info;
+  showToast(`BPM: escribe un número entero entre ${BPM_MIN} y ${BPM_MAX}`, true);
+  document.getElementById(`${form}-bpm`).focus();
+  return null;
+}
+function setSongInfo(key, info) {
+  const { bpm, tone, tuning, ...d } = songData.get(key) || {};
+  setSongData(key, { ...d, ...cleanSongInfo(info) });
 }
 function openVariantModal(song, artist) {
   editingId = null;
@@ -4849,6 +4902,8 @@ function closeModal() {
 }
 function savePreset() {
   let song, artist, backingUrl;
+  const blocks = readPedalBlocks(), n = blocks.length, fromForm = !lockedSong;
+  let done = `${n} pedal${n!==1?'es':''} guardado${n!==1?'s':''}`;
   if (lockedSong) {
     song = lockedSong.song; artist = lockedSong.artist;
     backingUrl = getSongBackingUrl(song, artist);
@@ -4857,42 +4912,58 @@ function savePreset() {
     artist = document.getElementById('f-artist').value.trim();
     if (!song || !artist) { showToast('Completa canción y artista', true); return; }
     if (song.includes(SONG_KEY_SEP) || artist.includes(SONG_KEY_SEP)) { showToast(`El nombre no puede contener "${SONG_KEY_SEP}"`, true); return; }
-    const typed = document.getElementById('f-backing').value.trim();
+    const typed = document.getElementById('f-backing').value.trim(), info = readSongInfo('f');
+    if (!info) return;
     if (typed && !isValidBackingUrl(typed)) { showToast('Backing track: pega un link válido de YouTube', true); return; }
-    // An existing song keeps its link unless a new one is typed
+    const key = songKey(song, artist), isNew = !songKeysSet().has(key), hasInfo = Object.keys(info).length > 0;
+    if (!isNew && !n && !typed && !hasInfo) { showToast('Ya tienes esa canción', true); return; }
+    // An existing song keeps its link and its data unless new ones are typed
     backingUrl = typed || getSongBackingUrl(song, artist);
     if (typed) setSongBackingUrl(song, artist, typed);
+    if (hasInfo) setSongInfo(key, { ...songData.get(key), ...info });
+    if (!n) { if (isNew) setSongData(key, withBackingUrl({ ...songData.get(key) }, backingUrl)); done = isNew ? 'Canción guardada' : 'Canción actualizada'; }
   }
-  const blocks = readPedalBlocks();
-  if (!blocks.length) { showToast('Agrega al menos un pedal', true); return; }
   // If the pedal being edited was deleted meanwhile in another tab, it is saved as a new one
   const idx = editingId ? presets.findIndex(x => x.id === editingId) : -1;
   if (idx >= 0) {
     const b = blocks[0];
     presets[idx] = { ...presets[idx], pedalKey: b.pedalKey, knobs: b.knobs, mod: b.mod, switchVal: b.switchVal, notes: b.notes };
-    showToast('Preset actualizado');
+    done = 'Preset actualizado';
   } else {
     blocks.forEach(b => {
       presets.push(withBackingUrl({ id: newPresetId(), song, artist, pedalKey: b.pedalKey, knobs: b.knobs, mod: b.mod, switchVal: b.switchVal, notes: b.notes }, backingUrl));
     });
-    showToast(`${blocks.length} pedal${blocks.length!==1?'es':''} guardado${blocks.length!==1?'s':''}`);
   }
-  save(); closeModal(); renderAll();
+  save();
+  const key = songKey(song, artist), sl = fromForm && getActiveSetlist();
+  // Created while looking at a setlist: it is for that setlist
+  if (sl && !setlistHasSong(sl, key)) {
+    sl.items.push({ type: 'song', key });
+    saveSetlists();
+    done = `Canción agregada a "${sl.name}"`;
+  }
+  closeModal(); renderAll(); refreshPractice();
+  if (fromForm) revealSong(key);
+  showToast(done);
+}
+
+// Deletes a pedal. Without the last one, the song keeps its place, its data and its link
+function removePreset(idx) {
+  const snapshot = presets[idx];
+  presets.splice(idx, 1);
+  save(); renderAll();
+  showToast(songPresets(songKey(snapshot.song, snapshot.artist)).length ? 'Preset eliminado' : `"${snapshot.song}" queda sin pedales`, false, () => {
+    presets.splice(Math.min(idx, presets.length), 0, snapshot);
+    save(); renderAll();
+    showToast('Eliminación deshecha');
+  });
 }
 
 function confirmDelete(btn) {
   const id = btn.getAttribute('data-id');
   if (btn.dataset.confirming === '1') {
     const idx = presets.findIndex(p => p.id === id);
-    if (idx < 0) return;
-    const snapshot = presets[idx];
-    presets.splice(idx, 1);
-    save(); renderAll();
-    showToast('Preset eliminado', false, () => {
-      presets.splice(idx, 0, snapshot);
-      save(); renderAll();
-      showToast('Eliminación deshecha');
-    });
+    if (idx >= 0) removePreset(idx);
     return;
   }
   btn.dataset.confirming = '1';
@@ -4915,14 +4986,8 @@ function deleteCurrentPreset() {
   if (!editingId) return;
   const idx = presets.findIndex(p => p.id === editingId);
   if (idx < 0) return;
-  const snapshot = presets[idx];
-  presets.splice(idx, 1);
-  save(); closeModal(); renderAll();
-  showToast('Preset eliminado', false, () => {
-    presets.splice(idx, 0, snapshot);
-    save(); renderAll();
-    showToast('Eliminación deshecha');
-  });
+  closeModal();
+  removePreset(idx);
 }
 
 // =============================================
@@ -4933,7 +4998,7 @@ function exportJSON() {
   const data = { version: EXPORT_VERSION, exportedAt: now.toISOString(), device: deviceId(), presets, setlists, songs: songsToSave(), deleted };
   const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-');
   const file = new File([JSON.stringify(data, null, 2)], `pedal-presets-${day}.json`, { type: 'application/json' });
-  const done = () => showToast(`Exportados ${presets.length} preset${presets.length!==1?'s':''}`);
+  const n = songList().size, done = () => showToast(`${n} ${songsWord(n)} en el archivo`);
   const download = () => {
     const url = URL.createObjectURL(file);
     const a = document.createElement('a');
@@ -4955,7 +5020,7 @@ function exportJSON() {
 let importData = null;     // normalized presets ready to import
 let importStats = null;    // { dropped, droppedUrls }
 let importSetlistsRaw = null; // setlists found in the file (v7+)
-let importSongs = null;    // dates of its songs
+let importSongs = null;    // data of its songs (see songData)
 let importDeleted = null;  // what was deleted on the device of the file
 let importDate = 0;        // when the file was exported
 let importIsOurs = false, importHasDevice = false; // exported by this same device · the file says by which one
@@ -4982,7 +5047,15 @@ function closeImportModal() {
   releaseModalFocus(overlay);
   importData = null; importStats = null; importSetlistsRaw = null; importPlan = null;
 }
-const planCount = (part) => part.presets.length + part.setlists.length + part.songs.length;
+// The presets of a part of the plan, and the songs in it that have no pedals
+const planPedals = (part) => part.presets.filter(p => !p.isSong);
+const planBare = (part) => {
+  const keys = (list) => new Set(list.map(p => songKey(p.song, p.artist))), withPedals = keys(planPedals(part));
+  return [...keys(part.presets)].filter(k => !withPedals.has(k));
+};
+const planCount = (part) => planPedals(part).length + planBare(part).length + part.setlists.length + part.songs.length;
+const bareText = (n) => `${n} ${songsWord(n)} sin pedales`;
+const inWords = (list) => list.length > 1 ? `${list.slice(0, -1).join(', ')} y ${list.at(-1)}` : list[0] || ''; // "a, b y c"
 function setImportMode(m) {
   importMode = m;
   document.getElementById('mode-merge').classList.toggle('active', m==='merge');
@@ -4999,10 +5072,10 @@ function setImportChoice(c) {
     b.setAttribute('aria-pressed', b.dataset.diff === c ? 'true' : 'false');
   });
 }
-function planText({ presets: p, songs, setlists: s }) {
-  const parts = [p.length && `${p.length} preset${p.length !== 1 ? 's' : ''}`, songs.length && `los datos de ${songs.length} ${songsWord(songs.length)}`,
-    s.length && `${s.length} repertorio${s.length !== 1 ? 's' : ''}`].filter(Boolean);
-  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} y ${parts.at(-1)}` : parts[0] || '';
+function planText(part) {
+  const p = planPedals(part).length, bare = planBare(part).length, { songs, setlists: s } = part;
+  return inWords([p && `${p} preset${p !== 1 ? 's' : ''}`, bare && bareText(bare), songs.length && `los datos de ${songs.length} ${songsWord(songs.length)}`,
+    s.length && `${s.length} repertorio${s.length !== 1 ? 's' : ''}`].filter(Boolean));
 }
 const planOne = (part) => planCount(part) === 1 && !part.songs.length; // "los datos de 1 canción" is plural
 const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -5052,29 +5125,38 @@ function planImport() {
   const lost = new Set(); // songs deleted at some moment on one of the devices
   const lists = () => ({ presets: [], setlists: [], songs: [] });
   const plan = { newer: lists(), older: lists(), ask: lists(), goneThere: lists(), goneHere: lists(), orders: [],
-    diffs: { presets: new Map(), setlists: new Map(), songs: new Map() }, names: new Map(), twins: [], same: [] };
+    diffs: { presets: new Map(), setlists: new Map(), songs: new Map() }, names: new Map(), twins: [] };
   const compare = (kind, m, f) => {
     const d = compareParts(kind, m, f, lost);
     for (const who of ['newer', 'older', 'ask']) if (d[who].length && !plan[who][kind].includes(f)) plan[who][kind].push(f);
     return { ...d, mine: m.id };
   };
-  const compareLists = (kind, mine, file) => {
-    const here = new Map(mine.map(x => [x.id, x])), inFile = new Set(file.map(x => x.id));
-    file.forEach(f => {
-      if (here.has(f.id)) plan.diffs[kind].set(f.id, compare(kind, here.get(f.id), f));
-      else if (deleted[kind][f.id] >= lastChange(f)) plan.goneHere[kind].push(f);
-    });
-    mine.forEach(m => { if (!inFile.has(m.id) && importDeleted[kind][m.id] > lastChange(m)) plan.goneThere[kind].push(m); });
+  // The things of a list that were deleted on the other side after their last change. A song that was deleted whole
+  // stays whole if anything of it changed later
+  const goneIn = (list, bin) => {
+    const key = (x) => songKey(x.song, x.artist), last = new Map(), whole = new Map();
+    list.forEach(x => { if (x.song) last.set(key(x), Math.max(last.get(key(x)) || 0, lastChange(x))); if (x.isSong && bin[x.id]) whole.set(key(x), bin[x.id]); });
+    const gone = list.filter(x => bin[x.id] >= (x.song && whole.get(key(x)) === bin[x.id] ? last.get(key(x)) : lastChange(x)));
+    const stay = new Set(list.filter(x => x.song && !x.isSong && !gone.includes(x)).map(key));
+    return gone.filter(x => !x.isSong || !stay.has(key(x)));
   };
-  const mine = presets.map(p => normalizePreset(p, new Set()).preset);
-  compareLists('presets', mine, importData);
+  const compareLists = (kind, mine, theirs) => {
+    const here = new Map(mine.map(x => [x.id, x])), inFile = new Set(theirs.map(x => x.id));
+    theirs.forEach(f => {
+      if (here.has(f.id)) plan.diffs[kind].set(f.id, compare(kind, here.get(f.id), f));
+    });
+    plan.goneHere[kind].push(...goneIn(theirs, deleted[kind]).filter(f => !here.has(f.id)));
+    plan.goneThere[kind].push(...goneIn(mine, importDeleted[kind]).filter(m => !inFile.has(m.id)));
+  };
+  const mine = withSongs(presets.map(p => normalizePreset(p, new Set()).preset)), file = withSongs(importData, importSongs);
+  compareLists('presets', mine, file);
 
   // The songs of the file and the ones here: the same pedals, although the name is another one, or the same name
-  const mySongs = songOrders(mine), fileSongs = songOrders(importData);
-  const here = new Map(mine.map(p => [p.id, p])), byId = new Map(importData.map(p => [p.id, p]));
-  const records = new Map(songRecords(mine).map(s => [s.id, s])), names = new Map(), joined = new Map();
+  const mySongs = songOrders(mine), fileSongs = songOrders(file);
+  const here = new Map(mine.map(p => [p.id, p])), byId = new Map(file.map(p => [p.id, p]));
+  const records = new Map(songRecords().map(s => [s.id, s])), names = new Map(), joined = new Map();
   mySongs.forEach((ids, key) => { if (ids.some(id => importDeleted.presets[id])) lost.add(key); });
-  songRecords(importData, importSongs).forEach(f => {
+  songRecords(importSongs).forEach(f => {
     const ids = fileSongs.get(f.id);
     const found = ids.filter(id => here.has(id)).map(id => songKey(here.get(id).song, here.get(id).artist));
     const key = !found.length || found.includes(f.id) ? f.id : found[0], ours = mySongs.get(key);
@@ -5088,7 +5170,7 @@ function planImport() {
     plan.diffs.songs.set(f.id, compare('songs', records.get(key), f));
     // More than one here if they were joined there
     new Set(found).forEach(k => {
-      const d = compare('songs', { ...records.get(k), backingUrl: f.backingUrl }, f);
+      const { id, song, artist, at } = records.get(k), d = compare('songs', { ...f, id, song, artist, at }, f);
       plan.names.set(k + '\n' + f.id, Object.keys(d).find(who => d[who].includes('name')));
     });
     if (found.length) {
@@ -5100,11 +5182,13 @@ function planImport() {
     }
     // Created separately on each device, if neither knew the pedals of the other: adding them would repeat the song
     if (ours.some(id => byId.has(id) || importDeleted.presets[id]) || ids.some(id => deleted.presets[id])) return;
-    const a = ours.map(id => here.get(id)), b = ids.map(id => byId.get(id)), last = (list) => Math.max(...list.map(lastChange));
-    const text = (list) => list.map(p => allText('presets', p)).join();
-    if (text(a) === text(b)) { plan.same.push(...b); return; }
-    plan[last(a) === last(b) ? 'ask' : last(b) > last(a) ? 'newer' : 'older'].presets.push(...b);
-    plan.twins.push({ mine: ours, theirs: ids });
+    const [a, b] = [ours.map(id => here.get(id)), ids.map(id => byId.get(id))].map(list => list.filter(p => !p.isSong));
+    if (!a.length || !b.length) return; // only one of them has pedals: there is nothing to choose
+    const last = (list) => Math.max(...list.map(lastChange)), text = (list) => list.map(p => allText('presets', p)).join();
+    const same = text(a) === text(b); // nothing to tell, but both devices have to end up with the same ids
+    const who = same ? (ids.join() < ours.join() ? 'newer' : 'older') : last(a) === last(b) ? 'ask' : last(b) > last(a) ? 'newer' : 'older';
+    if (!same) plan[who].presets.push(...b);
+    plan.twins.push({ mine: ours, theirs: ids, who, same });
   });
 
   const keys = new Set([...mySongs.keys(), ...names.values()]);
@@ -5140,23 +5224,22 @@ function combineWithFile(plan, use, now) {
       ...file.filter(x => !here.has(x.id) && !skip.has(x.id)).map(dated)];
   };
 
-  const choices = choose('presets'), here = new Set(ids(presets)), inFile = new Set(ids(importData)), swapped = new Set();
-  plan.same.forEach(p => choices.skip.add(p.id));
-  plan.twins.forEach(({ mine, theirs }) => {
-    const isIn = (who) => plan[who].presets.some(p => p.id === theirs[0]);
-    const asked = isIn('ask'), older = isIn('older'), useTheirs = asked ? use.askFile : older ? use.older : true;
+  const mine = withSongs(), file = withSongs(importData, importSongs);
+  const choices = choose('presets'), here = new Set(ids(mine)), inFile = new Set(ids(file)), swapped = new Set();
+  plan.twins.forEach(({ mine, theirs, who, same }) => {
+    const useTheirs = who === 'newer' || (!same && (who === 'ask' ? use.askFile : use.older));
     if (useTheirs) { mine.forEach(id => choices.drop.add(id)); theirs.forEach(id => swapped.add(id)); }
     else theirs.forEach(id => choices.skip.add(id));
-    if (asked || (older && useTheirs)) (useTheirs ? theirs : mine).forEach(id => choices.byHand.add(id));
+    if (who === 'ask' || (who === 'older' && useTheirs)) (useTheirs ? theirs : mine).forEach(id => choices.byHand.add(id));
   });
-  const list = joinLists('presets', presets, importData, choices);
-  const byId = new Map(list.map(p => [p.id, p])), mySongs = songOrders(presets), fileSongs = songOrders(importData);
+  const list = joinLists('presets', mine, file, choices);
+  const byId = new Map(list.map(p => [p.id, p])), mySongs = songOrders(mine), fileSongs = songOrders(file);
   const left = (songIds) => (songIds || []).filter(id => byId.has(id));
   const keyNow = (id) => { const p = byId.get(id); return p && songKey(p.song, p.artist); };
   const nowCalled = (songIds, key) => { const found = left(songIds).map(keyNow); return found.includes(key) ? key : found[0]; };
 
   // Name of each song: the last one it was given, here or there
-  importData.forEach(f => {
+  file.forEach(f => {
     const p = here.has(f.id) && byId.get(f.id), who = p && plan.names.get(keyNow(f.id) + '\n' + songKey(f.song, f.artist));
     if (who === 'newer' || (who === 'ask' && use.askFile) || (who === 'older' && use.older)) Object.assign(p, { song: f.song, artist: f.artist });
   });
@@ -5169,22 +5252,27 @@ function combineWithFile(plan, use, now) {
   });
   follow(mySongs, inFile); follow(fileSongs, here);
 
-  // Data of each song. Its link goes on all of its pedals
+  // Data of each song. Its link goes on all of its pedals, and it has the ids that ended up in it
   const songs = new Map(), records = new Map(songRecords().map(s => [s.id, s]));
   records.forEach((m, key) => {
     const k = nowCalled(mySongs.get(key), key), other = songs.get(k); // two of ours can be one in the file
     if (k) songs.set(k, { ...(k === key || !other ? m : other), at: { ...(k === key || !other ? m : other).at, order: Math.max(m.at?.order || 0, other?.at?.order || 0, 1) } });
   });
-  songRecords(importData, importSongs).forEach(f => {
+  songRecords(importSongs).forEach(f => {
     const d = plan.diffs.songs.get(f.id), k = nowCalled(fileSongs.get(f.id), f.id) || (d && nowCalled(mySongs.get(d.mine), d.mine));
     if (k) songs.set(k, d ? merge('songs', songs.get(k) || records.get(d.mine), f) : songs.get(k) || f);
   });
   list.forEach(p => { const url = songs.get(keyNow(p.id))?.backingUrl; if (url) p.backingUrl = url; else delete p.backingUrl; });
+  songs.forEach((r, key) => {
+    const { id, song, artist, ...d } = r, own = list.filter(p => p.isSong && keyNow(p.id) === key).map(p => p.id);
+    // If the user decided that it stays, that is its last change
+    songs.set(key, { ...d, ids: own, ...(own.some(id => choices.byHand.has(id)) && { at: { ...d.at, name: now } }) });
+  });
 
   // Order of the pedals: the one of the file if it was changed later there. If not, ours,
   // with each new pedal after the one it follows in the file
   const theirOrder = new Map(), taken = new Set(plan.orders.map(key => nowCalled(fileSongs.get(key), key)));
-  importData.forEach(({ id }) => { const k = keyNow(id); if (k) theirOrder.set(k, [...(theirOrder.get(k) || []), id]); });
+  file.forEach(({ id }) => { const k = keyNow(id); if (k) theirOrder.set(k, [...(theirOrder.get(k) || []), id]); });
   theirOrder.forEach((theirs, key) => {
     const slots = list.flatMap((p, i) => keyNow(p.id) === key ? [i] : []), all = slots.map(i => list[i].id), ours = all.filter(id => here.has(id));
     const [base, rest] = !ours.length || taken.has(key) ? [theirs, all] : [ours, theirs], order = [...base];
@@ -5201,9 +5289,11 @@ function combineWithFile(plan, use, now) {
   const myLists = renameKeys(setlists, names(mySongs)).map(s => normalizeSetlist(s, keys, new Set()).setlist);
   const fileLists = renameKeys(importSetlistsRaw, names(fileSongs)).map(s => normalizeSetlist(s, keys, usedIds).setlist).filter(Boolean);
   const newLists = joinLists('setlists', myLists, fileLists, choose('setlists')), hereLists = new Set(ids(setlists));
+  const pedals = list.filter(p => !p.isSong);
   return {
-    presets: list, setlists: newLists, songData: new Map([...songs].map(([key, r]) => [key, r.at ? { at: r.at } : {}])),
-    nPresets: list.filter(p => !here.has(p.id) && !swapped.has(p.id)).length, nSetlists: newLists.filter(s => !hereLists.has(s.id)).length,
+    presets: pedals, setlists: newLists, songData: songs,
+    nPresets: pedals.filter(p => !here.has(p.id) && !swapped.has(p.id)).length, nSetlists: newLists.filter(s => !hereLists.has(s.id)).length,
+    nBare: [...songList(pedals, songs)].filter(([k, p]) => !p.length && !songs.get(k).ids.some(id => here.has(id))).length,
   };
 }
 
@@ -5232,29 +5322,23 @@ function readImportFile(file) {
 function readImportText(text) {
   let parsed;
   try { parsed = JSON.parse(text); } catch { showToast('Archivo JSON inválido', true); return; }
-  const items = extractImportItems(parsed);
-  if (!items || !items.length) { showToast('No se encontraron presets', true); return; }
-  const result = normalizePresetList(items);
-  if (!result.presets.length) { showToast('Ningún preset del archivo es válido', true); return; }
+  const items = extractImportItems(parsed), result = normalizePresetList(items), songs = normalizeSongs(parsed?.songs, result.presets);
+  const inFile = songList(result.presets, songs);
+  if (!inFile.size) { showToast(items?.length ? 'Ningún preset del archivo es válido' : 'No se encontraron canciones', true); return; }
   importData = result.presets;
   importStats = { dropped: result.dropped, droppedUrls: result.droppedUrls };
   importSetlistsRaw = extractImportSetlists(parsed);
-  importSongs = normalizeSongs(parsed.songs);
+  importSongs = songs;
   importDeleted = normalizeDeleted(parsed.deleted);
   importDate = Date.parse(parsed.exportedAt) || 0;
   importHasDevice = !!parsed.device;
   importIsOurs = importHasDevice && parsed.device === deviceId();
-  const groups = {};
-  importData.forEach(p => {
-    const k = p.song + ' — ' + p.artist;
-    if (!groups[k]) groups[k] = [];
-    groups[k].push(PEDALS[p.pedalKey].model);
-  });
-  const list = Object.entries(groups).map(([k,ps]) =>
-    `<div style="margin-bottom:6px"><span style="color:var(--fg)">${escapeHTML(k)}</span><br>
-       <span style="font-size:11px;color:var(--accent)">${ps.map(escapeHTML).join(', ')}</span></div>`
-  ).join('');
-  const nSongs = Object.keys(groups).length;
+  const list = [...inFile].map(([key, pedals]) => {
+    const { song, artist } = splitSongKey(key), what = pedals.map(p => escapeHTML(PEDALS[p.pedalKey].model)).join(', ');
+    return `<div style="margin-bottom:6px"><span style="color:var(--fg)">${escapeHTML(`${song} — ${artist}`)}</span><br>
+       <span style="font-size:11px;color:${what ? 'var(--accent)' : 'var(--fg-dim)'}">${what || 'Sin pedales'}</span></div>`;
+  }).join('');
+  const nSongs = inFile.size;
   const warnings = [];
   if (importStats.dropped) warnings.push(`${importStats.dropped} preset(s) inválidos se omitirán`);
   if (importStats.droppedUrls) warnings.push(`${importStats.droppedUrls} link(s) de backing track inválidos se omitirán`);
@@ -5310,33 +5394,34 @@ function confirmImport() {
   const use = { askFile: importChoice === 'file', older: checked('import-older'), removeGone: checked('import-gone-there'), recover: checked('import-gone-here') };
   const before = { presets, setlists, songData, deleted, active: activeSetlistId };
   const keepAll = () => keepingDates(() => { saveDeleted(); save(); saveSetlists(); }); // the dates are already the right ones
-  let count, slCount = 0;
+  let count, slCount = 0, bareCount = 0;
   if (mode === 'replace') {
     presets = importData.map(p => ({ ...p }));
-    unifySongBackingUrls(songKeysSet());
     songData = importSongs;
+    unifySongBackingUrls(songKeysSet());
     if (importSetlistsRaw?.length) {
       setlists = normalizeSetlistList(importSetlistsRaw, songKeysSet()).setlists;
       slCount = setlists.length;
     }
     count = presets.length;
+    bareCount = [...songList().values()].filter(list => !list.length).length;
     deleted = importDeleted;
   } else {
     const r = combineWithFile(plan, use, Date.now());
     ({ presets, setlists, songData } = r);
-    count = r.nPresets; slCount = r.nSetlists;
+    count = r.nPresets; slCount = r.nSetlists; bareCount = r.nBare;
     deleted = joinDeleted(deleted, importDeleted);
   }
   // Nothing that is here now counts as deleted
-  presets.forEach(p => { delete deleted.presets[p.id]; });
+  withSongs(presets, completeSongs()).forEach(p => { delete deleted.presets[p.id]; });
   setlists.forEach(s => { delete deleted.setlists[s.id]; });
   if (activeSetlistId && !getSetlist(activeSetlistId)) setActiveSetlist(null);
   keepAll();
   renderAll(); closeImportModal();
 
   const parts = [];
-  const added = `${mode==='replace'?'Reemplazados':'Importados'} ${count} preset${count!==1?'s':''}` + (slCount ? ` y ${slCount} repertorio${slCount!==1?'s':''}` : '');
-  if (mode === 'replace' || count || slCount) parts.push(added);
+  const added = [`${count} preset${count!==1?'s':''}`, bareCount && bareText(bareCount), slCount && `${slCount} repertorio${slCount!==1?'s':''}`].filter(Boolean);
+  if (mode === 'replace' || count || slCount || bareCount) parts.push(`${mode==='replace'?'Reemplazados':'Importados'} ${inWords(added)}`);
   if (mode === 'merge') {
     if (asked && use.askFile) parts.push(`${planText(plan.ask)} con los ajustes del archivo`);
     const updated = Object.fromEntries(Object.entries(plan.newer).map(([kind, list]) => [kind, [...new Set([...list, ...(use.older ? plan.older[kind] : [])])]]));
@@ -5439,15 +5524,17 @@ function getFocusable(root) {
   )].filter(el => el.offsetParent !== null || el === document.activeElement);
 }
 
-function trapModalFocus(overlayEl) {
+function trapModalFocus(overlayEl, firstField) {
   const dlg = overlayEl.querySelector('[role="dialog"]') || overlayEl;
   const opener = document.activeElement;
   modalState.byId[overlayEl.id] = { opener };
   syncBackGuard();
-  // Focus first focusable, unless a field was already chosen (slow phones take longer to get here)
+  // Unless a field was already chosen: slow phones take longer to get here, and what is being typed would go to another one
   setTimeout(() => {
-    const focusables = getFocusable(dlg);
-    if (focusables.length && !dlg.contains(document.activeElement)) focusables[0].focus();
+    if (dlg.contains(document.activeElement)) return;
+    const field = document.getElementById(firstField);
+    (field || getFocusable(dlg)[0])?.focus();
+    field?.select();
   }, 30);
   const handler = (e) => {
     if (!overlayEl.classList.contains('open')) return;
@@ -5611,13 +5698,16 @@ let practiceOpen = false; // declared here because save() runs while the page lo
 const PARTS = {
   presets: { set: ['pedalKey', 'knobs', 'mod', 'switchVal', 'bypassed'], notes: ['notes'] },
   setlists: { name: ['name'], items: ['items'] },
-  songs: { name: ['song', 'artist'], link: ['backingUrl'] }, // and `order`, the one of its pedals
+  songs: { name: ['song', 'artist'], link: ['backingUrl'], bpm: ['bpm'], tone: ['tone'], tuning: ['tuning'] }, // and `order`, the one of its pedals
 };
 const DELETED_KEY = 'pedal_deleted_v1';
 const DELETED_DAYS = 400;
 const SONGS_KEY = 'pedal_songs_v1';
 let deleted = null;        // { presets: { id: date }, setlists: { id: date } }
-let songData = new Map();  // song key → { at }. Its link is on its presets
+// Song key → { ids, backingUrl, bpm, tone, tuning, at }, in the order in which the songs were added. Every song is here, also
+// without pedals; its presets carry its name and its link too, because the first versions only had presets.
+// With its ids another device recognizes a song that was renamed. It has several if others were joined to it
+let songData = new Map();
 let songsRaw = null;
 let keepDates = false;     // true while changing things that the user didn't change
 const savedAs = { presets: null, setlists: null, songs: null }; // what was saved: id → { text, at }
@@ -5654,7 +5744,7 @@ function trackChanges(kind, list) {
       if (was?.text[part] === text[part]) { if (!at[part] && was.at?.[part]) at[part] = was.at[part]; }
       else if (!was && kind === 'songs' && text[part] === NOTHING) continue; // a new song without this data
       // What an "undo" puts back has its own date, other than the saved one: it keeps it
-      else if (!at[part] || (was ? at[part] === was.at?.[part] : !wasDeleted)) at[part] = now;
+      else if (!at[part] || (was ? at[part] === was.at?.[part] : !wasDeleted && kind !== 'songs')) at[part] = now;
     }
     if (Object.keys(at).length) x.at = at;
     if (dating && wasDeleted) { delete deleted[kind][x.id]; bin = true; }
@@ -5665,25 +5755,36 @@ function trackChanges(kind, list) {
   savedAs[kind] = after;
 }
 
-// Song key → the ids of its presets, in order
+// Every song: song key → its presets
+function songList(list = presets, data = songData) {
+  const songs = new Map([...data.keys()].map(k => [k, []]));
+  list.forEach(p => { const k = songKey(p.song, p.artist); if (!songs.has(k)) songs.set(k, []); songs.get(k).push(p); });
+  return songs;
+}
+// The data of every song, also of the ones that so far were only on their presets
+function completeSongs(list = presets, data = songData) {
+  return new Map([...songList(list, data)].map(([key, own]) => {
+    const { ids, backingUrl, ...d } = data.get(key) || {}, url = own.length ? own.find(p => p.backingUrl)?.backingUrl : backingUrl;
+    // From its first pedal: two devices with the same songs since before this have to give them the same ids
+    return [key, { ids: ids?.length ? ids : [own.length ? `s_${own[0].id}`.slice(0, 64) : newPresetId()], ...(url && { backingUrl: url }), ...d }];
+  }));
+}
+// All that has an id and belongs to a song: one item for each id of the song itself, and its presets
+const withSongs = (list = presets, data = songData) => [
+  ...[...data].flatMap(([key, d]) => d.ids.map(id => ({ id, ...splitSongKey(key), knobs: [], isSong: true, at: { set: lastChange(d) } })))
+    .sort((a, b) => a.id < b.id ? -1 : 1),
+  ...list,
+];
+// Song key → the ids of the song and of its presets, in order
 function songOrders(list) {
   const out = new Map();
   list.forEach(p => { const k = songKey(p.song, p.artist); if (!out.has(k)) out.set(k, []); out.get(k).push(p.id); });
   return out;
 }
-// One record per song: { id (its key), song, artist, backingUrl, at }
-function songRecords(list = presets, data = songData) {
-  const out = new Map();
-  list.forEach(p => {
-    const id = songKey(p.song, p.artist);
-    if (!out.has(id)) out.set(id, { id, song: p.song, artist: p.artist, ...data.get(id) });
-    const r = out.get(id);
-    if (!r.backingUrl && p.backingUrl) r.backingUrl = p.backingUrl;
-  });
-  return [...out.values()];
-}
+// The songs as a list of { id (its key), song, artist, … }
+const songRecords = (data = songData) => [...data].map(([id, d]) => ({ id, ...splitSongKey(id), ...d }));
 function trackSongs() {
-  const order = songOrders(presets), records = songRecords();
+  const order = songOrders(withSongs()), records = songRecords();
   if (savedAs.songs && !keepDates) records.forEach(r => {
     const ids = order.get(r.id), was = savedOrder.get(r.id);
     const from = [...savedOrder.keys()].find(k => k !== r.id && !order.has(k) && savedOrder.get(k).some(id => ids.includes(id)));
@@ -5692,33 +5793,56 @@ function trackSongs() {
       if (both.join() !== ids.filter(id => both.includes(id)).join()) r.at = { ...r.at, order: Date.now() };
       if (from) r.at = { ...r.at, name: Date.now(), order: Date.now() }; // another song was joined to this one
     } else if (from) {
-      // Renamed: it brings its dates along
-      const { at } = songData.get(from) || {};
-      if (at) r.at = at;
-      savedAs.songs.set(r.id, savedAs.songs.get(from));
+      savedAs.songs.set(r.id, savedAs.songs.get(from)); // renamed
     }
   });
   trackChanges('songs', records);
-  songData = new Map(records.map(r => [r.id, r.at ? { at: r.at } : {}]));
+  songData = new Map(records.map(({ id, song, artist, ...d }) => [id, d]));
   savedOrder = order;
 }
 // Takes what is loaded now as saved, without dating anything
 function rememberSaved() {
   savedAs.presets = savedAs.setlists = savedAs.songs = null;
-  trackChanges('presets', presets); trackChanges('setlists', setlists); trackSongs();
+  songData = completeSongs();
+  trackChanges('presets', withSongs()); trackChanges('setlists', setlists); trackSongs();
 }
 
-function normalizeSongs(raw) {
-  const out = new Map();
+const BPM_MIN = 20, BPM_MAX = 400, SONG_TEXT_MAX = 24;
+// The valid data of a song: { bpm, tone, tuning }, without the ones that are missing
+function cleanSongInfo(raw) {
+  const text = (v) => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, SONG_TEXT_MAX) : '';
+  const bpm = Number(raw?.bpm), tone = text(raw?.tone), tuning = text(raw?.tuning);
+  return { ...(Number.isInteger(bpm) && bpm >= BPM_MIN && bpm <= BPM_MAX && { bpm }), ...(tone && { tone }), ...(tuning && { tuning }) };
+}
+// The data of the songs of these presets, and of the ones that were saved without any
+function normalizeSongs(raw, list = presets) {
+  const out = new Map(), used = new Set(list.map(p => p.id)), withPedals = new Set(list.map(p => songKey(p.song, p.artist)));
   (Array.isArray(raw) ? raw : []).forEach(s => {
-    if (s && typeof s.song === 'string' && typeof s.artist === 'string') out.set(songKey(s.song, s.artist), cleanDates('songs', s.at));
+    const song = cleanName(s?.song), artist = cleanName(s?.artist), key = songKey(song, artist);
+    // A song that lost its pedals without being `empty` was deleted by a version of the app that only knew the presets
+    if (!song || !artist || out.has(key) || !(withPedals.has(key) || s.empty === true)) return;
+    const ids = (Array.isArray(s.ids) ? s.ids : []).filter(id => typeof id === 'string' && SAFE_ID_RE.test(id) && !used.has(id) && used.add(id));
+    out.set(key, { ids, ...(isValidBackingUrl(s.backingUrl) && { backingUrl: s.backingUrl.trim() }), ...cleanSongInfo(s), ...cleanDates('songs', s.at) });
   });
-  return out;
+  return completeSongs(list, out);
 }
 function loadSongs() {
-  try { songsRaw = localStorage.getItem(SONGS_KEY); return normalizeSongs(JSON.parse(songsRaw)); } catch { return new Map(); }
+  let raw = null;
+  try { raw = localStorage.getItem(SONGS_KEY); } catch {}
+  songsRaw = raw;
+  let parsed = null;
+  try { parsed = JSON.parse(raw); } catch { try { localStorage.setItem(SONGS_KEY + '_backup', raw); } catch {} }
+  return normalizeSongs(parsed);
 }
-const songsToSave = () => songRecords().filter(r => r.at).map(({ id, ...r }) => r);
+const songsToSave = () => [...songList()].map(([key, list]) => ({ ...splitSongKey(key), ...songData.get(key), ...(!list.length && { empty: true }) }));
+// Every change makes another Map, so that the "undo" of the toasts can keep the previous one
+function setSongData(key, data) { songData = new Map(songData).set(key, data); }
+// Puts the data of some songs back as it was in `before`, each one in its place
+function restoreSongData(before, keys) {
+  const now = songData;
+  songData = new Map([...before].filter(([k]) => now.has(k) || keys.includes(k)).map(([k, d]) => [k, keys.includes(k) ? d : now.get(k)]));
+  now.forEach((d, k) => { if (!songData.has(k) && !keys.includes(k)) songData.set(k, d); });
+}
 function saveSongs() {
   const raw = JSON.stringify(songsToSave());
   localStorage.setItem(SONGS_KEY, raw);
@@ -5757,7 +5881,8 @@ function saveDeleted() {
 
 function save() {
   try {
-    trackChanges('presets', presets);
+    songData = completeSongs();
+    trackChanges('presets', withSongs());
     trackSongs();
     saveSongs();
     const raw = JSON.stringify(presets);
@@ -5789,8 +5914,8 @@ function syncFromStorage() {
   if (!Array.isArray(parsed)) return;
   presets = normalizePresetList(parsed).presets;
   presetsRaw = p;
-  setlists = loadSetlists();
   songData = loadSongs();
+  setlists = loadSetlists();
   deleted = loadDeleted();
   rememberSaved();
   reorderMode = null;
@@ -5896,7 +6021,7 @@ const SL_NAME_MAX = 60, SL_NOTE_MAX = 120, SL_LABEL_MAX = 60;
 let setlists = [];
 let activeSetlistId = null;
 
-function songKeysSet() { return new Set(presets.map(p => songKey(p.song, p.artist))); }
+function songKeysSet() { return new Set(songList().keys()); }
 
 function normalizeSetlist(raw, keys, usedIds) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { setlist: null, droppedItems: 0 };
@@ -6062,12 +6187,7 @@ function renderViewBar() {
 }
 
 function renderSetlistView(sl) {
-  const groups = {};
-  presets.forEach(p => {
-    const k = songKey(p.song, p.artist);
-    if (!groups[k]) groups[k] = { song: p.song, artist: p.artist, presets: [] };
-    groups[k].presets.push(p);
-  });
+  const songs = songList();
   let n = 0, shown = 0;
   const parts = [];
   sl.items.forEach(it => {
@@ -6075,12 +6195,12 @@ function renderSetlistView(sl) {
       if (!searchQuery) parts.push(`<div class="sl-break" role="separator" aria-label="${escapeAttr(it.label)}"><span>${escapeHTML(it.label)}</span></div>`);
       return;
     }
-    const g = groups[it.key];
-    if (!g) return;
+    const list = songs.get(it.key);
+    if (!list) return;
     n++;
-    if (searchQuery && !g.presets.some(matchesSearch)) return;
+    if (!songMatches(it.key) && !list.some(matchesSearch)) return;
     shown++;
-    parts.push(renderSongGroup(g, it.key, { num: n, note: it.note }));
+    parts.push(renderSongGroup({ ...splitSongKey(it.key), presets: list }, it.key, { num: n, note: it.note }));
   });
   let html;
   if (!n) {
@@ -6271,8 +6391,7 @@ function openSetlistEditor(id) {
   setSetlistPicker(!slDraft.items.length);
   slModal.classList.add('open');
   askBeforeClosing(slModal, () => JSON.stringify([document.getElementById('sl-name').value, slDraft.items, [...slPicked]]), closeSetlistEditor);
-  trapModalFocus(slModal);
-  setTimeout(() => document.getElementById(sl ? 'sl-name' : 'sl-name').focus(), 40);
+  trapModalFocus(slModal, 'sl-name');
 }
 
 function closeSetlistEditor() {
@@ -6587,7 +6706,7 @@ function openPrintView(id) {
       <span class="pv-num">${n}.</span>
       <div>
         <div class="pv-name">${escapeHTML(song)}</div>
-        <div class="pv-artist">${escapeHTML(artist)}</div>
+        <div class="pv-artist">${[artist, ...songInfo(it.key)].map(escapeHTML).join(' · ')}</div>
         ${it.note ? `<div class="pv-note">${escapeHTML(it.note)}</div>` : ''}
       </div>
     </div>`;
@@ -6635,6 +6754,7 @@ document.addEventListener('change', (e) => {
 
 const LIST_KEY = 'pedal_list_v8';
 let presets = loadPresets();
+songData = loadSongs();
 try {
   const sort = localStorage.getItem(SORT_KEY), select = document.getElementById('sort-select');
   if (sort) { select.value = sort; if (select.value) currentSort = sort; else select.value = currentSort; }
@@ -6646,7 +6766,6 @@ try {
 } catch {}
 setlists = loadSetlists();
 activeSetlistId = loadActiveSetlistId();
-songData = loadSongs();
 deleted = loadDeleted();
 rememberSaved();
 save();
@@ -6678,8 +6797,7 @@ document.addEventListener('click', (e) => {
   else if (action === 'fullscreen-song') { e.preventDefault(); e.stopPropagation(); openPractice(groupKey); }
   else if (action === 'practice-song') { e.preventDefault(); e.stopPropagation(); openPractice(groupKey); }
   else if (action === 'add-backing') {
-    e.preventDefault(); e.stopPropagation(); openRenameModal(groupKey);
-    setTimeout(() => document.getElementById('rename-backing')?.focus(), 120);
+    e.preventDefault(); e.stopPropagation(); openRenameModal(groupKey, false, 'rename-backing');
   }
   else if (action === 'toggle-group') { toggleGroup(el); }
 });
@@ -6712,7 +6830,7 @@ function openSongMenu(btn) {
   const activeSl = getActiveSetlist();
   songMenu._key = key; songMenu._btn = btn;
   songMenu.innerHTML = `
-    <button type="button" role="menuitem" data-menu="edit">Editar canción y backing track</button>
+    <button type="button" role="menuitem" data-menu="edit">Editar canción y sus datos…</button>
     ${isValidBackingUrl(url) ? `<a role="menuitem" data-menu="youtube" href="${escapeAttr(url)}" target="_blank" rel="noopener noreferrer">Abrir backing en YouTube ↗</a>` : ''}
     <button type="button" role="menuitem" data-menu="add">Añadir pedal</button>
     <button type="button" role="menuitem" data-menu="duplicate">Duplicar canción…</button>
@@ -7120,7 +7238,7 @@ function renderPracticeSong(keepVideo = false) {
   if (isPracticeBreak(key)) { renderPracticeBreak(key); return; }
   const { song, artist } = splitSongKey(key);
   const list = songPresets(key);
-  if (!list.length) { closePractice(); return; }
+  if (!songKeysSet().has(key)) { closePractice(); return; }
   document.getElementById('pr-edit').disabled = false;
   document.getElementById('pr-title').textContent = song;
   document.getElementById('pr-artist').textContent = artist;
@@ -7129,8 +7247,14 @@ function renderPracticeSong(keepVideo = false) {
   const noteEl = document.getElementById('pr-note');
   noteEl.textContent = note;
   noteEl.hidden = !note;
+  // Without pedals there is room for its data in big
+  document.getElementById('pr-data').innerHTML = list.length ? songDataHTML(key) : '';
   const grid = document.getElementById('pr-pedals');
-  grid.innerHTML = '<div class="pr-board">' + list.map(p => {
+  grid.innerHTML = !list.length ? `<div class="pr-break">
+    <div class="pr-break-k">Sin pedales</div>
+    <div class="pr-data big">${songDataHTML(key)}</div>
+    <button type="button" class="btn btn-dashed" onclick="openVariantModal(splitSongKey(practiceQueue[prIndex]).song, splitSongKey(practiceQueue[prIndex]).artist)">+ Añadir pedal</button>
+  </div>` : '<div class="pr-board">' + list.map(p => {
     const pd = PEDALS[p.pedalKey] || {};
     const off = !!p.bypassed;
     return `<div class="pr-pedal" data-id="${escapeAttr(p.id)}">
@@ -7149,6 +7273,12 @@ function renderPracticeSong(keepVideo = false) {
   else { yt.removeAttribute('href'); yt.setAttribute('aria-disabled', 'true'); }
   if (!keepVideo || url !== prUrl) prLoadPlayer(url); // it also fits the pedals
   else fitPractice();
+}
+
+function songDataHTML(key) {
+  const d = songData.get(key) || {};
+  return [['bpm', 'BPM'], ['tone', 'Tono'], ['tuning', 'Afinación']].filter(([f]) => d[f])
+    .map(([f, label]) => `<div class="pr-datum ${f}"><span class="pr-datum-k">${label}</span> ${escapeHTML(d[f])}</div>`).join('');
 }
 
 // Position line: "Bar Sábado · Canción 3 de 12" (on phones only "3 de 12"; on a separator, only the setlist name)
@@ -7174,19 +7304,29 @@ function switchPos(p) {
   return n ? (p.switchVal ?? (n === 2 ? 0 : 1)) : null;
 }
 
+// How to tune the guitar for the last of these songs, or nothing if it already is
+function tuningChange(songs) {
+  const id = (t) => /^((afinacion|mi|e) )?(estandar|standard|normal)$|^eadgbe$/.test(fold(t)) ? '' : fold(t);
+  const tunings = songs.map(key => songData.get(key)?.tuning), tuning = tunings.pop();
+  let now = '', name = ''; // '' is the usual tuning, and null that it can be any: after another one came a song that says none
+  tunings.forEach(t => { if (t) { now = id(t); name = t; } else if (now) now = null; });
+  if (tuning) return id(tuning) === now ? '' : `<b>${escapeHTML(tuning)}</b>`;
+  return now ? `si hace falta: la anterior va en <b>${escapeHTML(name)}</b>` : '';
+}
+
 function practiceChanges(index = prIndex) {
   if (!practiceSetlistId || typeof practiceQueue[index] !== 'string') return null;
+  const songs = practiceQueue.slice(0, index + 1).filter(e => typeof e === 'string');
+  if (songs.length < 2) return null; // first song: nothing to compare with
   const last = new Map();
-  let on = null; // pedals that the previous song left on
-  for (const key of practiceQueue.slice(0, index)) {
-    const list = typeof key === 'string' ? songPresets(key) : [];
-    if (!list.length) continue;
+  let on; // pedals that the previous song left on: none, if it has no pedals
+  songs.slice(0, -1).forEach(key => {
+    const list = songPresets(key);
     on = unitsOn(list);
     list.forEach((p, i) => last.set(pedalUnit(list, i), p));
-  }
-  if (!on) return null; // first song: nothing to compare with
-  const list = songPresets(practiceQueue[index]), nowOn = unitsOn(list);
-  const c = { on: nowOn.filter(u => !on.includes(u)), off: on.filter(u => !nowOn.includes(u)), fresh: new Set(), knobs: 0, total: 0, switches: 0, before: new Map() };
+  });
+  const list = songPresets(songs.at(-1)), nowOn = unitsOn(list);
+  const c = { tune: tuningChange(songs), on: nowOn.filter(u => !on.includes(u)), off: on.filter(u => !nowOn.includes(u)), fresh: new Set(), knobs: 0, total: 0, switches: 0, before: new Map() };
   list.forEach((p, i) => {
     const prev = last.get(pedalUnit(list, i));
     if (!prev) { c.fresh.add(pedalUnit(list, i)); return; }
@@ -7203,6 +7343,7 @@ function changesHTML(c) {
   const names = (units) => [...new Set(units.map(u => pedalShort(u.slice(0, u.lastIndexOf('#')))))].map(n => `<b>${escapeHTML(n)}</b>`).join(', ');
   const count = (n, one, many) => `<b>${n} ${n === 1 ? one : many}</b>`;
   const groups = [];
+  if (c.tune) groups.push(['move', 'Afina', c.tune]);
   // The first time that the setlist uses a pedal there is nothing to compare it with: all of it has to be set
   const fresh = c.on.filter(u => c.fresh.has(u)), known = c.on.filter(u => !c.fresh.has(u));
   if (known.length) groups.push(['on', 'Enciende', names(known)]);
@@ -7213,7 +7354,7 @@ function changesHTML(c) {
   if (c.switches) moves.push(count(c.switches, 'selector', 'selectores'));
   if (moves.length) groups.push(['move', 'Mueve', moves.join(' y ')]);
   if (!groups.length) groups.push(['same', 'Sin cambios', 'deja todo como está']);
-  return groups.map(([cls, label, text]) => `<span class="pr-chg ${cls}"><span class="pr-chg-k">${label}</span>${text}</span>`).join('');
+  return groups.map(([cls, label, text]) => `<span class="pr-chg ${cls}"><span class="pr-chg-k">${label}</span> ${text}</span>`).join('');
 }
 
 // Shows what to touch for the song on screen: the band on top, and an arrow around each knob to turn
@@ -7391,6 +7532,7 @@ function renderPracticeBreak(entry) {
   document.getElementById('pr-title').textContent = entry.label;
   document.getElementById('pr-artist').textContent = 'Pausa';
   document.getElementById('pr-pos').innerHTML = practicePositionHTML();
+  document.getElementById('pr-data').innerHTML = '';
   document.getElementById('pr-note').hidden = true;
   document.getElementById('pr-changes').hidden = true;
   document.getElementById('pr-band').hidden = true;
@@ -7465,10 +7607,7 @@ function togglePracticeVideo() {
   if (open && (prPlayerState === 1 || prPlayerState === 3)) prTogglePlay(); // YouTube can't play hidden
   setPracticeVideo(!open);
 }
-function addPracticeBacking() {
-  openRenameModal(practiceQueue[prIndex]);
-  setTimeout(() => document.getElementById('rename-backing')?.focus(), 120);
-}
+function addPracticeBacking() { openRenameModal(practiceQueue[prIndex], false, 'rename-backing'); }
 function prUpdatePlayBtn() {
   const b = document.getElementById('pr-play');
   const playing = prPlayerState === 1 || prPlayerState === 3;
@@ -7607,25 +7746,25 @@ function refreshPractice() {
 let renamingKey = null;
 let copying = false; // the form is for the copy of a song
 
-function openRenameModal(groupKey, copy = false) {
+function openRenameModal(groupKey, copy = false, firstField = 'rename-song') {
   const { song, artist } = splitSongKey(groupKey);
   renamingKey = groupKey;
   copying = copy;
   document.getElementById('rename-song').value = song;
   document.getElementById('rename-artist').value = artist;
   document.getElementById('rename-backing').value = copy ? '' : getSongBackingUrl(song, artist);
+  fillSongInfo('rename', songData.get(groupKey));
   const n = songPresets(groupKey).length, hint = document.getElementById('rename-copy-hint');
   document.getElementById('rename-modal-title').textContent = copy ? 'Duplicar canción' : 'Editar canción';
-  hint.textContent = `Se copia${n === 1 ? ' su pedal' : `n sus ${n} pedales`} con los mismos ajustes. Escribe el nombre de la canción nueva.`;
+  hint.textContent = `${!n ? 'Se copian sus datos' : `Se copia${n === 1 ? ' su pedal' : `n sus ${n} pedales`} con los mismos ajustes`}. Escribe el nombre de la canción nueva.`;
   hint.hidden = !copy;
   document.querySelector('#rename-modal .btn-danger').style.display = copy ? 'none' : '';
   document.getElementById('rename-backing-hint').textContent = copy ? 'Link de YouTube (opcional).' : 'Link de YouTube. Déjalo vacío para quitarlo.';
   document.getElementById('rename-save').textContent = copy ? 'Duplicar' : 'Guardar';
   const overlay = document.getElementById('rename-modal');
   overlay.classList.add('open');
-  askBeforeClosing(overlay, () => JSON.stringify(['rename-song', 'rename-artist', 'rename-backing'].map(id => document.getElementById(id).value)), closeRenameModal);
-  trapModalFocus(overlay);
-  setTimeout(() => document.getElementById('rename-song').select(), 50);
+  askBeforeClosing(overlay, () => JSON.stringify(['song', 'artist', 'backing', ...INFO_FIELDS].map(f => document.getElementById('rename-' + f).value)), closeRenameModal);
+  trapModalFocus(overlay, firstField);
 }
 
 function closeRenameModal() {
@@ -7649,7 +7788,27 @@ function readRenameForm() {
   if (newSong.includes(SONG_KEY_SEP) || newArtist.includes(SONG_KEY_SEP)) { showToast(`El nombre no puede contener "${SONG_KEY_SEP}"`, true); return null; }
   const backing = document.getElementById('rename-backing').value.trim();
   if (backing && !isValidBackingUrl(backing)) { showToast('Backing track: pega un link válido de YouTube', true); return null; }
-  return { newSong, newArtist, backing };
+  const info = readSongInfo('rename');
+  return info && { newSong, newArtist, backing, info };
+}
+
+// Gives a song another name. If there is one with it already, their pedals end up together and the data of that one stays
+function moveSong(oldKey, newKey) {
+  if (oldKey === newKey) return;
+  const { song, artist } = splitSongKey(newKey), joining = songKeysSet().has(newKey), from = songData.get(oldKey), to = songData.get(newKey);
+  const data = { ...from, ...to, ids: [...(to?.ids || []), ...(from?.ids || [])] };
+  presets = presets.map(p => songKey(p.song, p.artist) === oldKey ? { ...p, song, artist } : p);
+  songData = new Map([...songData].filter(([k]) => !joining || k !== oldKey).map(([k, d]) => k === (joining ? newKey : oldKey) ? [newKey, data] : [k, d]));
+}
+// Deletes a song with its pedals. Returns how to put it back in its place
+function dropSong(key) {
+  const before = songData, gone = presets.map((p, i) => [i, p]).filter(([, p]) => songKey(p.song, p.artist) === key);
+  presets = presets.filter(p => songKey(p.song, p.artist) !== key);
+  songData = new Map([...songData].filter(([k]) => k !== key));
+  return () => {
+    gone.forEach(([i, p]) => presets.splice(Math.min(i, presets.length), 0, p));
+    restoreSongData(before, [key]);
+  };
 }
 
 // A new song with the pedals of another one. In a setlist it goes right after the original
@@ -7666,15 +7825,16 @@ function saveCopy() {
   const copies = songPresets(from).map(({ at, ...p }) =>
     withBackingUrl({ ...p, id: newPresetId(), song: form.newSong, artist: form.newArtist, knobs: [...p.knobs] }, form.backing));
   presets.push(...copies);
+  setSongInfo(key, form.info);
+  setSongBackingUrl(form.newSong, form.newArtist, form.backing);
   save();
   if (sl) {
     sl.items.splice(sl.items.findIndex(it => it.key === from) + 1, 0, { type: 'song', key });
     saveSetlists();
   }
   closeRenameModal(); renderAll(); revealSong(key);
-  showToast(sl ? `Canción duplicada y agregada a "${sl.name}"` : 'Canción duplicada: ahora ajusta sus pedales', false, () => {
-    const ids = new Set(copies.map(p => p.id));
-    presets = presets.filter(p => !ids.has(p.id));
+  showToast(sl ? `Canción duplicada y agregada a "${sl.name}"` : `Canción duplicada${copies.length ? ': ahora ajusta sus pedales' : ''}`, false, () => {
+    dropSong(key);
     removeSongFromSetlists(key);
     save(); renderAll();
     showToast('Duplicado deshecho');
@@ -7693,7 +7853,7 @@ function revealSong(key) {
 function saveRename(join = false) {
   const form = renamingKey && readRenameForm();
   if (!form) return;
-  const { newSong, newArtist, backing } = form;
+  const { newSong, newArtist, backing, info } = form;
   const oldKey = renamingKey, newKey = songKey(newSong, newArtist);
   const { song: oldSong, artist: oldArtist } = splitSongKey(oldKey);
   const joining = newKey !== oldKey && songKeysSet().has(newKey);
@@ -7704,20 +7864,18 @@ function saveRename(join = false) {
     });
     return;
   }
-  // When joining, the song that was already there keeps its link unless another one was typed here
-  const typedLink = backing && backing !== getSongBackingUrl(oldSong, oldArtist);
-  const link = joining && !typedLink ? getSongBackingUrl(newSong, newArtist) || backing : backing;
-  // To undo a join: the song each pedal belonged to, the setlists and the place in Práctica
-  const before = new Map(presets.filter(p => [oldKey, newKey].includes(songKey(p.song, p.artist))).map(p => [p.id, p]));
+  // When joining, the song that was already there keeps its link and its data, unless others were typed here
+  const keep = (typed, was, there) => joining && (!typed || typed === was) ? there || typed : typed;
+  const link = keep(backing, getSongBackingUrl(oldSong, oldArtist), getSongBackingUrl(newSong, newArtist));
+  const data = Object.fromEntries(INFO_FIELDS.map(f => [f, keep(info[f], songData.get(oldKey)?.[f], songData.get(newKey)?.[f])]));
+  // To undo a join: the song each pedal belonged to, the data of both, the setlists and the place in Práctica
+  const before = new Map(presets.filter(p => [oldKey, newKey].includes(songKey(p.song, p.artist))).map(p => [p.id, p])), beforeData = songData;
   const beforeSetlists = JSON.parse(JSON.stringify(setlists));
   const wasCollapsed = collapsedKeys.has(oldKey);
   const practice = practiceSnapshot();
 
-  presets = presets.map(p =>
-    p.song === oldSong && p.artist === oldArtist
-      ? { ...p, song: newSong, artist: newArtist }
-      : p
-  );
+  moveSong(oldKey, newKey);
+  setSongInfo(newKey, data);
   setSongBackingUrl(newSong, newArtist, link);
   renameSongInSetlists(oldKey, newKey);
   // Keep the collapsed state under the new key (a join keeps the one of the song that was already there)
@@ -7733,6 +7891,7 @@ function saveRename(join = false) {
       const b = before.get(p.id);
       return b ? withBackingUrl({ ...p, song: b.song, artist: b.artist }, b.backingUrl) : p;
     });
+    restoreSongData(beforeData, [oldKey, newKey]);
     setlists = beforeSetlists;
     if (wasCollapsed) { collapsedKeys.add(oldKey); saveCollapsedSet(collapsedKeys); }
     save(); keepingDates(saveSetlists); renderAll(); restorePractice(practice);
@@ -7757,15 +7916,9 @@ function deleteSong() {
     }, 3500);
     return;
   }
-  // Confirmed: collect & remove (with undo)
-  const indices = [];
-  const snapshots = [];
-  presets.forEach((p, i) => {
-    if (p.song === song && p.artist === artist) { indices.push(i); snapshots.push(p); }
-  });
-  if (!indices.length) { closeRenameModal(); return; }
-  // Remove from highest index to lowest
-  [...indices].reverse().forEach(i => presets.splice(i, 1));
+  // Confirmed: remove (with undo)
+  if (!songKeysSet().has(renamingKey)) { closeRenameModal(); return; }
+  const putBack = dropSong(renamingKey);
   const collapsedSnap = collapsedKeys.has(renamingKey);
   collapsedKeys.delete(renamingKey);
   saveCollapsedSet(collapsedKeys);
@@ -7774,11 +7927,7 @@ function deleteSong() {
   const practice = practiceSnapshot();
   save(); closeRenameModal(); renderAll(); refreshPractice();
   showToast(`Canción "${song}" eliminada`, false, () => {
-    // Restore snapshots (backing track included) at their original positions
-    indices.forEach((origIdx, k) => {
-      const idx = Math.min(origIdx, presets.length);
-      presets.splice(idx, 0, snapshots[k]);
-    });
+    putBack();
     if (collapsedSnap) { collapsedKeys.add(keyToRestore); saveCollapsedSet(collapsedKeys); }
     restoreSongInSetlists(setlistRemoved);
     save(); renderAll(); restorePractice(practice);
@@ -7802,6 +7951,11 @@ function deleteSong() {
       <div class="form-group" style="margin-bottom:0">
         <label class="form-label" for="rename-artist">Artista</label>
         <input class="form-input" type="text" id="rename-artist" placeholder="Nombre del artista">
+      </div>
+      <div class="song-info" style="margin-top:14px">
+        <div><label class="form-label" for="rename-bpm">BPM</label><input class="form-input" type="text" id="rename-bpm" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="120"></div>
+        <div><label class="form-label" for="rename-tone">Tono</label><input class="form-input" type="text" id="rename-tone" maxlength="24" autocomplete="off" placeholder="La menor"></div>
+        <div><label class="form-label" for="rename-tuning">Afinación</label><input class="form-input" type="text" id="rename-tuning" maxlength="24" autocomplete="off" placeholder="Drop D" list="tuning-suggestions"></div>
       </div>
       <div class="form-group" style="margin:14px 0 0">
         <label class="form-label" for="rename-backing">Backing track (opcional)</label>
@@ -7847,6 +8001,7 @@ function deleteSong() {
       <div class="pr-title" id="pr-title"></div>
       <div class="pr-sub"><span id="pr-artist"></span><span id="pr-pos"></span></div>
     </div>
+    <div class="pr-data" id="pr-data"></div>
     <div class="font-size-ctrl pr-size" role="group" aria-label="Tamaño de los pedales en Práctica" title="Tamaño de los pedales: al 100 % caben todos en la pantalla (teclas + y −)">
       <span class="fs-label" id="pr-fs-label" aria-live="polite">100 %</span>
       <button type="button" class="btn-icon" id="pr-fs-dec" onclick="changePracticeSize(-1)" aria-label="Pedales más pequeños">

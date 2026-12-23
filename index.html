@@ -1751,6 +1751,7 @@
   /* TOAST */
   .toast {
     position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(8px);
+    width: max-content; max-width: calc(100vw - 24px);
     background: var(--surface-3);
     border: 1px solid var(--hairline-strong);
     border-radius: 10px;
@@ -1765,7 +1766,7 @@
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   /* The toast itself never blocks clicks, but its "Deshacer" button must be clickable */
   .toast.show .toast-action { pointer-events: auto; }
-  .toast-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+  .toast-dot { flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 6px var(--accent); }
   .toast.error .toast-dot { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
 
   /* IMPORT */
@@ -1781,6 +1782,9 @@
     border-color: var(--accent);
     background: var(--accent-dim);
   }
+  .import-drop.done { padding: 10px 16px; }
+  .import-drop.done > * { display: none; }
+  .import-drop.done::after { content: 'Elegir otro archivo'; font-size: 13px; color: var(--fg-muted); }
   .import-drop-icon { color: var(--fg-muted); margin-bottom: 8px; }
   .import-drop-text { font-size: 13px; color: var(--fg-muted); line-height: 1.6; }
   .import-drop-text strong { color: var(--accent); font-weight: 600; }
@@ -1825,6 +1829,10 @@
   .install-steps svg { vertical-align: -3px; color: var(--accent); }
   .install-steps .btn { display: flex; margin-top: 8px; }
   .header-right > .btn[hidden] { display: none; }
+  .import-plan { display: grid; gap: 10px; padding: 12px 0; border-top: 1px solid var(--hairline); font-size: 14px; line-height: 1.5; color: var(--fg); }
+  .import-plan[hidden], .import-plan > [hidden] { display: none; }
+  .import-plan label { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+  .import-plan input { flex-shrink: 0; width: 18px; height: 18px; margin: 1.5px 0 0; accent-color: var(--accent); }
   .import-diff { padding-top: 12px; border-top: 1px solid var(--hairline); }
   .import-diff p { margin-bottom: 10px; font-size: 13px; line-height: 1.5; color: var(--fg); }
   .import-diff .import-mode { margin-bottom: 0; }
@@ -2640,7 +2648,7 @@
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         </div>
         <div class="import-drop-text">
-          <strong>Click o arrastra</strong> un archivo .json aquí<br>
+          <strong>Elige un archivo .json</strong> o arrástralo aquí<br>
           Exportado previamente desde Pedal Presets
         </div>
       </div>
@@ -2652,6 +2660,13 @@
       <div class="import-mode" id="import-mode-row" style="display:none">
         <button class="import-mode-btn active" id="mode-merge" onclick="setImportMode('merge')">+ Combinar</button>
         <button class="import-mode-btn" id="mode-replace" onclick="setImportMode('replace')">↺ Reemplazar</button>
+      </div>
+      <div class="import-plan" id="import-plan" hidden>
+        <p id="import-newer" hidden><span></span></p>
+        <p id="import-orders" hidden><span></span></p>
+        <label id="import-gone-there" hidden><input type="checkbox"><span></span></label>
+        <label id="import-gone-here" hidden><input type="checkbox"><span></span></label>
+        <label id="import-older" hidden><input type="checkbox"><span></span></label>
       </div>
       <div class="import-diff" id="import-diff-row" role="group" aria-labelledby="import-diff-text" hidden>
         <p id="import-diff-text"></p>
@@ -4266,6 +4281,7 @@ function normalizePreset(raw, usedIds) {
   }
   preset.notes = typeof raw.notes === 'string' ? raw.notes : '';
   if (raw.bypassed === true) preset.bypassed = true;
+  Object.assign(preset, cleanDates('presets', raw.at));
 
   let droppedUrl = false;
   if (raw.backingUrl != null && raw.backingUrl !== '') {
@@ -4983,29 +4999,43 @@ function deleteCurrentPreset() {
 //  IMPORT / EXPORT
 // =============================================
 function exportJSON() {
-  const data = { version: EXPORT_VERSION, exportedAt: new Date().toISOString(), presets, setlists };
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `pedal-presets-${new Date().toISOString().slice(0,10)}.json`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  // Revoking right away can cancel the download in some browsers
-  setTimeout(() => URL.revokeObjectURL(url), 1500);
-  showToast(`Exportados ${presets.length} preset${presets.length!==1?'s':''}`);
+  const now = new Date();
+  const data = { version: EXPORT_VERSION, exportedAt: now.toISOString(), device: deviceId(), presets, setlists, songs: songsToSave(), deleted };
+  const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+  const file = new File([JSON.stringify(data, null, 2)], `pedal-presets-${day}.json`, { type: 'application/json' });
+  const done = () => showToast(`Exportados ${presets.length} preset${presets.length!==1?'s':''}`);
+  const download = () => {
+    const url = URL.createObjectURL(file);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    // Revoking right away can cancel the download in some browsers
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    done();
+  };
+  // On iPhone and iPad the share sheet saves it in Files or sends it to another device
+  if (IS_IOS && navigator.canShare?.({ files: [file] })) {
+    navigator.share({ files: [file] }).then(done, (e) => { if (e.name !== 'AbortError') download(); });
+  } else download();
 }
 
 let importData = null;     // normalized presets ready to import
 let importStats = null;    // { dropped, droppedUrls }
 let importSetlistsRaw = null; // setlists found in the file (v7+)
-let importDiff = null;     // what is already here with other content: { presets, setlists } from the file
-let importChoice = null;   // which ones to keep when merging: 'file' | 'mine'
+let importSongs = null;    // dates of its songs
+let importDeleted = null;  // what was deleted on the device of the file
+let importDate = 0;        // when the file was exported
+let importIsOurs = false, importHasDevice = false; // exported by this same device · the file says by which one
+let importPlan = null;     // what combining will do with what is on both sides (see planImport)
+let importChoice = null;   // which ones to keep when there are no dates to decide: 'file' | 'mine'
 let importMode = 'merge';
 function openImportModal() {
-  importData = null; importStats = null; importSetlistsRaw = null; importDiff = null; importMode = 'merge';
+  importData = null; importStats = null; importSetlistsRaw = null; importPlan = null; importMode = 'merge';
   setImportChoice(null);
+  document.getElementById('import-drop').classList.remove('done');
   document.getElementById('import-preview').style.display = 'none';
   document.getElementById('import-mode-row').style.display = 'none';
   document.getElementById('import-confirm-btn').style.display = 'none';
@@ -5020,14 +5050,17 @@ function closeImportModal() {
   const overlay = document.getElementById('import-modal');
   overlay.classList.remove('open');
   releaseModalFocus(overlay);
-  importData = null; importStats = null; importSetlistsRaw = null; importDiff = null;
+  importData = null; importStats = null; importSetlistsRaw = null; importPlan = null;
 }
+const planCount = (part) => part.presets.length + part.setlists.length + part.songs.length;
 function setImportMode(m) {
   importMode = m;
   document.getElementById('mode-merge').classList.toggle('active', m==='merge');
   document.getElementById('mode-replace').classList.toggle('active', m==='replace');
   // "Reemplazar" uses everything from the file: nothing to choose
-  document.getElementById('import-diff-row').hidden = m === 'replace' || !importDiffCount();
+  const merge = m === 'merge' && importPlan;
+  document.getElementById('import-diff-row').hidden = !merge || !planCount(importPlan.ask);
+  document.getElementById('import-plan').hidden = !merge || ![...document.querySelectorAll('#import-plan > *')].some(el => !el.hidden);
 }
 function setImportChoice(c) {
   importChoice = c;
@@ -5036,27 +5069,214 @@ function setImportChoice(c) {
     b.setAttribute('aria-pressed', b.dataset.diff === c ? 'true' : 'false');
   });
 }
-const importDiffCount = () => importDiff ? importDiff.presets.length + importDiff.setlists.length : 0;
-function importCountText(nPresets, nSetlists) {
-  return [nPresets && `${nPresets} preset${nPresets !== 1 ? 's' : ''}`, nSetlists && `${nSetlists} repertorio${nSetlists !== 1 ? 's' : ''}`]
-    .filter(Boolean).join(' y ');
+function planText({ presets: p, songs, setlists: s }) {
+  const parts = [p.length && `${p.length} preset${p.length !== 1 ? 's' : ''}`, songs.length && `los datos de ${songs.length} ${songsWord(songs.length)}`,
+    s.length && `${s.length} repertorio${s.length !== 1 ? 's' : ''}`].filter(Boolean);
+  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} y ${parts.at(-1)}` : parts[0] || '';
+}
+const planOne = (part) => planCount(part) === 1 && !part.songs.length; // "los datos de 1 canción" is plural
+const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+function planNames(part) {
+  const names = [...new Set([...part.presets, ...part.songs].map(p => p.song).concat(part.setlists.map(s => s.name)))];
+  return names.slice(0, 4).join(', ') + (names.length > 4 ? ` y ${names.length - 4} más` : '');
 }
 
-// Same id, other content. A link missing in the file is not a difference: merging never deletes the one here.
-function presetDiffers(mine, theirs) {
-  const content = (p) => JSON.stringify([p.song, p.artist, p.pedalKey, p.knobs.map(k => Math.round(k)), p.mod, p.switchVal ?? null, p.notes, !!p.bypassed]);
-  return content(mine) !== content(theirs) || (!!theirs.backingUrl && theirs.backingUrl !== mine.backingUrl);
+// ---------- Combining a file with what is here ----------
+// Each part of each thing (see PARTS) stays as the last one who changed it left it. The plan says what that means:
+//   newer / older: things with something changed later in the file / here · ask: different, without dates to decide
+//   goneThere / goneHere: deleted on the other device / here after its last change
+//   orders: songs whose pedals were rearranged later in the file · diffs: which parts, by id
+//   names: who changed the name last, for each pair of songs with the same pedals and another name
+//   twins: the same song, created separately on each device · same: the ones that are also identical
+//   fill: setlists that only differ in songs deleted at some moment on one device; the most complete one stays
+function compareParts(kind, mine, theirs, lost) {
+  const out = { newer: [], older: [], ask: [], fill: [] };
+  for (const part in PARTS[kind]) {
+    const a = mine.at?.[part] || 0, b = theirs.at?.[part] || 0, was = partText(kind, part, mine), text = partText(kind, part, theirs);
+    if (was === text) continue;
+    // A link missing in a file without dates is not a change: combining never deletes the one here
+    if (kind === 'songs' && !b && text === NOTHING) continue;
+    if (part === 'items') {
+      const rest = (s) => partText(kind, part, { items: s.items.filter(it => !lost.has(it.key)) });
+      if ((a && a === b) || rest(mine) === rest(theirs)) {
+        const more = theirs.items.length - mine.items.length;
+        if (more > 0 || (!more && text > was)) out.fill.push(part);
+        continue;
+      }
+    }
+    out[a === b ? 'ask' : b > a ? 'newer' : 'older'].push(part);
+  }
+  return out;
 }
-function findImportDifferences() {
-  const mine = new Map(presets.map(p => [p.id, normalizePreset(p, new Set()).preset]));
-  const keys = new Set([...songKeysSet(), ...importData.map(p => songKey(p.song, p.artist))]);
-  const content = (s) => JSON.stringify([s.name, s.items]);
-  const mySetlists = new Map(normalizeSetlistList(setlists, keys).setlists.map(s => [s.id, content(s)]));
+// The same setlists, with their songs under other names (old key → new key). A song that would be twice stays once
+const renameKeys = (raw, names) => (Array.isArray(raw) ? raw : []).map(s => {
+  if (!s || !Array.isArray(s.items)) return s;
+  const own = new Set(s.items.map(it => it?.key));
+  return { ...s, items: s.items.flatMap(it => {
+    const to = names.get(it?.key);
+    return !to || to === it.key ? [it] : own.has(to) ? [] : [{ ...it, key: to }];
+  }) };
+});
+
+function planImport() {
+  const lost = new Set(); // songs deleted at some moment on one of the devices
+  const lists = () => ({ presets: [], setlists: [], songs: [] });
+  const plan = { newer: lists(), older: lists(), ask: lists(), goneThere: lists(), goneHere: lists(), orders: [],
+    diffs: { presets: new Map(), setlists: new Map(), songs: new Map() }, names: new Map(), twins: [], same: [] };
+  const compare = (kind, m, f) => {
+    const d = compareParts(kind, m, f, lost);
+    for (const who of ['newer', 'older', 'ask']) if (d[who].length && !plan[who][kind].includes(f)) plan[who][kind].push(f);
+    return { ...d, mine: m.id };
+  };
+  const compareLists = (kind, mine, file) => {
+    const here = new Map(mine.map(x => [x.id, x])), inFile = new Set(file.map(x => x.id));
+    file.forEach(f => {
+      if (here.has(f.id)) plan.diffs[kind].set(f.id, compare(kind, here.get(f.id), f));
+      else if (deleted[kind][f.id] >= lastChange(f)) plan.goneHere[kind].push(f);
+    });
+    mine.forEach(m => { if (!inFile.has(m.id) && importDeleted[kind][m.id] > lastChange(m)) plan.goneThere[kind].push(m); });
+  };
+  const mine = presets.map(p => normalizePreset(p, new Set()).preset);
+  compareLists('presets', mine, importData);
+
+  // The songs of the file and the ones here: the same pedals, although the name is another one, or the same name
+  const mySongs = songOrders(mine), fileSongs = songOrders(importData);
+  const here = new Map(mine.map(p => [p.id, p])), byId = new Map(importData.map(p => [p.id, p]));
+  const records = new Map(songRecords(mine).map(s => [s.id, s])), names = new Map(), joined = new Map();
+  mySongs.forEach((ids, key) => { if (ids.some(id => importDeleted.presets[id])) lost.add(key); });
+  songRecords(importData, importSongs).forEach(f => {
+    const ids = fileSongs.get(f.id);
+    const found = ids.filter(id => here.has(id)).map(id => songKey(here.get(id).song, here.get(id).artist));
+    const key = !found.length || found.includes(f.id) ? f.id : found[0], ours = mySongs.get(key);
+    names.set(f.id, key);
+    found.forEach(k => { if (k !== key) joined.set(k, key); });
+    if (ours) lost.delete(key);
+    else {
+      if (ids.some(id => deleted.presets[id])) lost.add(key);
+      return;
+    }
+    plan.diffs.songs.set(f.id, compare('songs', records.get(key), f));
+    // More than one here if they were joined there
+    new Set(found).forEach(k => {
+      const d = compare('songs', { ...records.get(k), backingUrl: f.backingUrl }, f);
+      plan.names.set(k + '\n' + f.id, Object.keys(d).find(who => d[who].includes('name')));
+    });
+    if (found.length) {
+      const both = ids.filter(id => here.has(id)), last = Math.max(...found.map(k => records.get(k).at?.order || 0)), theirs = f.at?.order || 0;
+      const a = mine.map(p => p.id).filter(id => both.includes(id)).join(), b = both.join();
+      // With the same date, both devices have to choose the same one: any rule will do
+      if (a !== b && (theirs > last || (theirs && theirs === last && b > a))) plan.orders.push(f.id);
+      return;
+    }
+    // Created separately on each device, if neither knew the pedals of the other: adding them would repeat the song
+    if (ours.some(id => byId.has(id) || importDeleted.presets[id]) || ids.some(id => deleted.presets[id])) return;
+    const a = ours.map(id => here.get(id)), b = ids.map(id => byId.get(id)), last = (list) => Math.max(...list.map(lastChange));
+    const text = (list) => list.map(p => allText('presets', p)).join();
+    if (text(a) === text(b)) { plan.same.push(...b); return; }
+    plan[last(a) === last(b) ? 'ask' : last(b) > last(a) ? 'newer' : 'older'].presets.push(...b);
+    plan.twins.push({ mine: ours, theirs: ids });
+  });
+
+  const keys = new Set([...mySongs.keys(), ...names.values()]);
+  compareLists('setlists', ...[renameKeys(setlists, joined), renameKeys(importSetlistsRaw, names)].map(list => normalizeSetlistList(list, keys).setlists));
+  return plan;
+}
+
+// What results from combining, with its dates. `use` has the choices made in the window
+function combineWithFile(plan, use, now) {
+  const merge = (kind, m, f) => {
+    const d = plan.diffs[kind].get(f.id), out = { ...m }, at = { ...m.at };
+    if (kind === 'presets') out.knobs = [...m.knobs];
+    for (const part of [...Object.keys(PARTS[kind]), 'order']) {
+      const asked = d.ask.includes(part), forced = use.older && d.older.includes(part), a = m.at?.[part] || 0, b = f.at?.[part] || 0;
+      if ((d.newer.includes(part) && b > a) || d.fill.includes(part) || forced || (asked && use.askFile)) {
+        (PARTS[kind][part] || []).forEach(k => { if (f[k] === undefined) delete out[k]; else out[k] = f[k]; });
+      }
+      // What the user chose is, from now on, the last change. A 1 means that it hasn't changed since the devices were combined
+      at[part] = asked || forced ? now : Math.max(a, b, 1);
+    }
+    out.at = at;
+    return out;
+  };
+  const ids = (list) => list.map(x => x.id);
+  const choose = (kind) => ({
+    drop: new Set(use.removeGone ? ids(plan.goneThere[kind]) : []), skip: new Set(use.recover ? [] : ids(plan.goneHere[kind])),
+    byHand: new Set([...(use.removeGone ? [] : ids(plan.goneThere[kind])), ...(use.recover ? ids(plan.goneHere[kind]) : [])]),
+  });
+  const joinLists = (kind, mine, file, { drop, skip, byHand }) => {
+    const inFile = new Map(file.map(x => [x.id, x])), here = new Set(ids(mine));
+    const dated = (x) => byHand.has(x.id) ? { ...x, at: Object.fromEntries(Object.keys(PARTS[kind]).map(part => [part, now])) } : { ...x };
+    return [...mine.filter(x => !drop.has(x.id)).map(x => inFile.has(x.id) ? merge(kind, x, inFile.get(x.id)) : dated(x)),
+      ...file.filter(x => !here.has(x.id) && !skip.has(x.id)).map(dated)];
+  };
+
+  const choices = choose('presets'), here = new Set(ids(presets)), inFile = new Set(ids(importData)), swapped = new Set();
+  plan.same.forEach(p => choices.skip.add(p.id));
+  plan.twins.forEach(({ mine, theirs }) => {
+    const isIn = (who) => plan[who].presets.some(p => p.id === theirs[0]);
+    const asked = isIn('ask'), older = isIn('older'), useTheirs = asked ? use.askFile : older ? use.older : true;
+    if (useTheirs) { mine.forEach(id => choices.drop.add(id)); theirs.forEach(id => swapped.add(id)); }
+    else theirs.forEach(id => choices.skip.add(id));
+    if (asked || (older && useTheirs)) (useTheirs ? theirs : mine).forEach(id => choices.byHand.add(id));
+  });
+  const list = joinLists('presets', presets, importData, choices);
+  const byId = new Map(list.map(p => [p.id, p])), mySongs = songOrders(presets), fileSongs = songOrders(importData);
+  const left = (songIds) => (songIds || []).filter(id => byId.has(id));
+  const keyNow = (id) => { const p = byId.get(id); return p && songKey(p.song, p.artist); };
+  const nowCalled = (songIds, key) => { const found = left(songIds).map(keyNow); return found.includes(key) ? key : found[0]; };
+
+  // Name of each song: the last one it was given, here or there
+  importData.forEach(f => {
+    const p = here.has(f.id) && byId.get(f.id), who = p && plan.names.get(keyNow(f.id) + '\n' + songKey(f.song, f.artist));
+    if (who === 'newer' || (who === 'ask' && use.askFile) || (who === 'older' && use.older)) Object.assign(p, { song: f.song, artist: f.artist });
+  });
+  // The pedals that only one of the devices has go along with the others of their song
+  const follow = (songs, known) => songs.forEach((songIds, key) => {
+    const both = left(songIds).filter(id => known.has(id));
+    if (!both.length || both.some(id => keyNow(id) === key)) return;
+    const { song, artist } = byId.get(both[0]);
+    left(songIds).forEach(id => { if (!known.has(id)) Object.assign(byId.get(id), { song, artist }); });
+  });
+  follow(mySongs, inFile); follow(fileSongs, here);
+
+  // Data of each song. Its link goes on all of its pedals
+  const songs = new Map(), records = new Map(songRecords().map(s => [s.id, s]));
+  records.forEach((m, key) => {
+    const k = nowCalled(mySongs.get(key), key), other = songs.get(k); // two of ours can be one in the file
+    if (k) songs.set(k, { ...(k === key || !other ? m : other), at: { ...(k === key || !other ? m : other).at, order: Math.max(m.at?.order || 0, other?.at?.order || 0, 1) } });
+  });
+  songRecords(importData, importSongs).forEach(f => {
+    const d = plan.diffs.songs.get(f.id), k = nowCalled(fileSongs.get(f.id), f.id) || (d && nowCalled(mySongs.get(d.mine), d.mine));
+    if (k) songs.set(k, d ? merge('songs', songs.get(k) || records.get(d.mine), f) : songs.get(k) || f);
+  });
+  list.forEach(p => { const url = songs.get(keyNow(p.id))?.backingUrl; if (url) p.backingUrl = url; else delete p.backingUrl; });
+
+  // Order of the pedals: the one of the file if it was changed later there. If not, ours,
+  // with each new pedal after the one it follows in the file
+  const theirOrder = new Map(), taken = new Set(plan.orders.map(key => nowCalled(fileSongs.get(key), key)));
+  importData.forEach(({ id }) => { const k = keyNow(id); if (k) theirOrder.set(k, [...(theirOrder.get(k) || []), id]); });
+  theirOrder.forEach((theirs, key) => {
+    const slots = list.flatMap((p, i) => keyNow(p.id) === key ? [i] : []), all = slots.map(i => list[i].id), ours = all.filter(id => here.has(id));
+    const [base, rest] = !ours.length || taken.has(key) ? [theirs, all] : [ours, theirs], order = [...base];
+    rest.forEach((id, i) => {
+      if (order.includes(id)) return;
+      const before = rest.slice(0, i).reverse().find(x => order.includes(x));
+      order.splice(before ? order.indexOf(before) + 1 : 0, 0, id);
+    });
+    slots.forEach((at, n) => { list[at] = byId.get(order[n]); });
+  });
+
+  const keys = new Set(list.map(p => keyNow(p.id))), usedIds = new Set();
+  const names = (songsOf) => new Map([...songsOf].map(([key, songIds]) => [key, nowCalled(songIds, key) || key]));
+  const myLists = renameKeys(setlists, names(mySongs)).map(s => normalizeSetlist(s, keys, new Set()).setlist);
+  const fileLists = renameKeys(importSetlistsRaw, names(fileSongs)).map(s => normalizeSetlist(s, keys, usedIds).setlist).filter(Boolean);
+  const newLists = joinLists('setlists', myLists, fileLists, choose('setlists')), hereLists = new Set(ids(setlists));
   return {
-    presets: importData.filter(p => mine.get(p.id) && presetDiffers(mine.get(p.id), p)),
-    setlists: normalizeSetlistList(importSetlistsRaw, keys).setlists.filter(s => mySetlists.has(s.id) && mySetlists.get(s.id) !== content(s)),
+    presets: list, setlists: newLists, songData: new Map([...songs].map(([key, r]) => [key, r.at ? { at: r.at } : {}])),
+    nPresets: list.filter(p => !here.has(p.id) && !swapped.has(p.id)).length, nSetlists: newLists.filter(s => !hereLists.has(s.id)).length,
   };
 }
+
 function handleFileDrop(e) {
   e.preventDefault();
   document.getElementById('import-drop').classList.remove('dragover');
@@ -5075,117 +5295,136 @@ function extractImportItems(parsed) {
 function readImportFile(file) {
   if (!file.name.toLowerCase().endsWith('.json')) { showToast('Solo se aceptan archivos .json', true); return; }
   const r = new FileReader();
-  r.onload = e => {
-    let parsed;
-    try { parsed = JSON.parse(e.target.result); } catch { showToast('Archivo JSON inválido', true); return; }
-    const items = extractImportItems(parsed);
-    if (!items || !items.length) { showToast('No se encontraron presets', true); return; }
-    const result = normalizePresetList(items);
-    if (!result.presets.length) { showToast('Ningún preset del archivo es válido', true); return; }
-    importData = result.presets;
-    importStats = { dropped: result.dropped, droppedUrls: result.droppedUrls };
-    importSetlistsRaw = extractImportSetlists(parsed);
-    const groups = {};
-    importData.forEach(p => {
-      const k = p.song + ' — ' + p.artist;
-      if (!groups[k]) groups[k] = [];
-      groups[k].push(PEDALS[p.pedalKey].model);
-    });
-    const list = Object.entries(groups).map(([k,ps]) =>
-      `<div style="margin-bottom:6px"><span style="color:var(--fg)">${escapeHTML(k)}</span><br>
-         <span style="font-size:11px;color:var(--accent)">${ps.map(escapeHTML).join(', ')}</span></div>`
-    ).join('');
-    const nSongs = Object.keys(groups).length;
-    const warnings = [];
-    if (importStats.dropped) warnings.push(`${importStats.dropped} preset(s) inválidos se omitirán`);
-    if (importStats.droppedUrls) warnings.push(`${importStats.droppedUrls} link(s) de backing track inválidos se omitirán`);
-    document.getElementById('import-preview-list').innerHTML =
-      `<div style="margin-bottom:8px;color:var(--accent);font-weight:600">${importData.length} preset${importData.length!==1?'s':''} en ${nSongs} ${songsWord(nSongs)}</div>`
-      + (warnings.length ? `<div style="margin-bottom:8px;color:var(--danger)">${warnings.map(escapeHTML).join('<br>')}</div>` : '')
-      + (importSetlistsRaw && importSetlistsRaw.length ? `<div style="margin-bottom:8px;color:var(--fg-muted)">Incluye ${importSetlistsRaw.length} repertorio${importSetlistsRaw.length !== 1 ? 's' : ''}</div>` : '')
-      + list;
-    importDiff = findImportDifferences();
-    setImportChoice(null);
-    const nDiff = importDiffCount();
-    if (nDiff) {
-      const names = [...new Set([...importDiff.presets.map(p => p.song), ...importDiff.setlists.map(s => s.name)])];
-      const some = names.slice(0, 4).join(', ') + (names.length > 4 ? ` y ${names.length - 4} más` : '');
-      document.getElementById('import-diff-text').textContent =
-        `${importCountText(importDiff.presets.length, importDiff.setlists.length)} que ya tienes ${nDiff !== 1 ? 'están distintos' : 'está distinto'} en el archivo (${some}). ¿Cuáles quieres usar?`;
-    }
-    document.getElementById('import-preview').style.display = 'block';
-    document.getElementById('import-mode-row').style.display = 'flex';
-    document.getElementById('import-confirm-btn').style.display = '';
-    setImportMode(importMode);
-  };
+  r.onload = e => readImportText(e.target.result);
   r.onerror = () => showToast('No se pudo leer el archivo', true);
   r.readAsText(file);
+}
+function readImportText(text) {
+  let parsed;
+  try { parsed = JSON.parse(text); } catch { showToast('Archivo JSON inválido', true); return; }
+  const items = extractImportItems(parsed);
+  if (!items || !items.length) { showToast('No se encontraron presets', true); return; }
+  const result = normalizePresetList(items);
+  if (!result.presets.length) { showToast('Ningún preset del archivo es válido', true); return; }
+  importData = result.presets;
+  importStats = { dropped: result.dropped, droppedUrls: result.droppedUrls };
+  importSetlistsRaw = extractImportSetlists(parsed);
+  importSongs = normalizeSongs(parsed.songs);
+  importDeleted = normalizeDeleted(parsed.deleted);
+  importDate = Date.parse(parsed.exportedAt) || 0;
+  importHasDevice = !!parsed.device;
+  importIsOurs = importHasDevice && parsed.device === deviceId();
+  const groups = {};
+  importData.forEach(p => {
+    const k = p.song + ' — ' + p.artist;
+    if (!groups[k]) groups[k] = [];
+    groups[k].push(PEDALS[p.pedalKey].model);
+  });
+  const list = Object.entries(groups).map(([k,ps]) =>
+    `<div style="margin-bottom:6px"><span style="color:var(--fg)">${escapeHTML(k)}</span><br>
+       <span style="font-size:11px;color:var(--accent)">${ps.map(escapeHTML).join(', ')}</span></div>`
+  ).join('');
+  const nSongs = Object.keys(groups).length;
+  const warnings = [];
+  if (importStats.dropped) warnings.push(`${importStats.dropped} preset(s) inválidos se omitirán`);
+  if (importStats.droppedUrls) warnings.push(`${importStats.droppedUrls} link(s) de backing track inválidos se omitirán`);
+  const exported = importDate ? new Date(importDate).toLocaleString('es', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '';
+  document.getElementById('import-preview-list').innerHTML =
+    `<div style="margin-bottom:8px;color:var(--accent);font-weight:600">${importData.length} preset${importData.length!==1?'s':''} en ${nSongs} ${songsWord(nSongs)}</div>`
+    + (exported ? `<div style="margin-bottom:8px;color:var(--fg-muted)">Exportado el ${escapeHTML(exported)}${importIsOurs ? ' en este equipo' : ''}</div>` : '')
+    + (warnings.length ? `<div style="margin-bottom:8px;color:var(--danger)">${warnings.map(escapeHTML).join('<br>')}</div>` : '')
+    + (importSetlistsRaw && importSetlistsRaw.length ? `<div style="margin-bottom:8px;color:var(--fg-muted)">Incluye ${importSetlistsRaw.length} repertorio${importSetlistsRaw.length !== 1 ? 's' : ''}</div>` : '')
+    + list;
+  importPlan = planImport();
+  setImportChoice(null);
+  showImportPlan();
+  document.getElementById('import-drop').classList.add('done');
+  document.getElementById('import-preview').style.display = 'block';
+  document.getElementById('import-mode-row').style.display = 'flex';
+  document.getElementById('import-confirm-btn').style.display = '';
+  setImportMode(importMode);
+}
+
+// Says in the window what combining will do, and lets the user change it
+function showImportPlan() {
+  const { newer, older, ask, goneThere, goneHere, orders } = importPlan;
+  const line = (id, show, text, checked) => {
+    const el = document.getElementById(id);
+    el.hidden = !show;
+    if (!show) return;
+    el.querySelector('span').textContent = text();
+    const box = el.querySelector('input');
+    if (box) box.checked = checked;
+  };
+  line('import-newer', planCount(newer), () => `Se actualiza${planOne(newer) ? '' : 'n'} ${planText(newer)} con la versión del archivo, que es más nueva (${planNames(newer)}).`);
+  line('import-orders', orders.length, () => `Se ordenan los pedales como en el archivo, que es más nuevo (${orders.map(k => splitSongKey(k).song).slice(0, 4).join(', ')}).`);
+  line('import-older', planCount(older), () => `Usar igual el archivo en ${planText(older)} que cambiaste aquí después (${planNames(older)}).`, false);
+  line('import-gone-there', planCount(goneThere), () => `Eliminar también aquí ${planText(goneThere)} que borraste en el otro equipo (${planNames(goneThere)}).`, true);
+  // The backup of this device is there to recover things; the file of another one just doesn't know they were deleted.
+  // Old files don't say where they come from: adding is the safe choice
+  line('import-gone-here', planCount(goneHere), () => `Recuperar ${planText(goneHere)} que borraste aquí (${planNames(goneHere)}).`, importIsOurs || !importHasDevice);
+  document.getElementById('import-diff-text').textContent = !planCount(ask) ? '' :
+    `${capital(planText(ask))} que ya tienes ${planOne(ask) ? 'está distinto' : 'están distintos'} en el archivo (${planNames(ask)}) y no se sabe cuál versión es más nueva. ¿Cuáles quieres usar?`;
 }
 
 function confirmImport() {
   if (!importData) return;
-  const before = presets;
-  const beforeSetlists = JSON.parse(JSON.stringify(setlists));
-  const beforeActive = activeSetlistId;
-  const mode = importMode;
-  const rawSetlists = importSetlistsRaw;
-  const nDiff = mode === 'merge' ? importDiffCount() : 0;
-  if (nDiff && !importChoice) {
+  const plan = importPlan, mode = importMode;
+  const asked = mode === 'merge' ? planCount(plan.ask) : 0;
+  if (asked && !importChoice) {
     showToast('Elige si usar los del archivo o dejar los tuyos', true);
     document.querySelector('#import-diff-row [data-diff]').focus();
     return;
   }
-  const useFile = nDiff > 0 && importChoice === 'file';
-  const diffText = nDiff ? importCountText(importDiff.presets.length, importDiff.setlists.length) : '';
-  const newerSetlists = useFile ? importDiff.setlists.map(s => s.id) : [];
-  let count;
+  const checked = (id) => { const el = document.getElementById(id); return !el.hidden && el.querySelector('input').checked; };
+  const use = { askFile: importChoice === 'file', older: checked('import-older'), removeGone: checked('import-gone-there'), recover: checked('import-gone-here') };
+  const before = { presets, setlists, songData, deleted, active: activeSetlistId };
+  const keepAll = () => keepingDates(() => { saveDeleted(); save(); saveSetlists(); }); // the dates are already the right ones
+  let count, slCount = 0;
   if (mode === 'replace') {
     presets = importData.map(p => ({ ...p }));
-    unifySongBackingUrls(new Set(presets.map(p => songKey(p.song, p.artist))));
+    unifySongBackingUrls(songKeysSet());
+    songData = importSongs;
+    if (importSetlistsRaw?.length) {
+      setlists = normalizeSetlistList(importSetlistsRaw, songKeysSet()).setlists;
+      slCount = setlists.length;
+    }
     count = presets.length;
+    deleted = importDeleted;
   } else {
-    // Local link wins over the imported one for songs that already exist
-    const localUrls = new Map();
-    presets.forEach(p => {
-      const k = songKey(p.song, p.artist);
-      if (p.backingUrl && !localUrls.has(k)) localUrls.set(k, p.backingUrl);
-    });
-    const ids = new Set(presets.map(p => p.id));
-    const newOnes = importData.filter(p => !ids.has(p.id));
-    const theirs = new Map((useFile ? importDiff.presets : []).map(p => [p.id, p]));
-    theirs.forEach(f => { if (f.backingUrl) localUrls.set(songKey(f.song, f.artist), f.backingUrl); });
-    const renamed = new Map(); // songs that have another name in the file: old key → new key
-    presets = [...presets.map(p => {
-      const f = theirs.get(p.id);
-      if (!f) return p;
-      const from = songKey(p.song, p.artist), to = songKey(f.song, f.artist);
-      if (from !== to) renamed.set(from, to);
-      return withBackingUrl(f, f.backingUrl || p.backingUrl);
-    }), ...newOnes];
-    unifySongBackingUrls(new Set([...newOnes, ...theirs.values()].map(p => songKey(p.song, p.artist))), localUrls);
-    // They keep their place in the setlists that only exist here
-    const keys = songKeysSet();
-    renamed.forEach((to, from) => { if (!keys.has(from)) renameSongInSetlists(from, to); });
-    count = newOnes.length;
+    const r = combineWithFile(plan, use, Date.now());
+    ({ presets, setlists, songData } = r);
+    count = r.nPresets; slCount = r.nSetlists;
+    deleted = joinDeleted(deleted, importDeleted);
   }
-  const slCount = mergeImportedSetlists(rawSetlists, mode, newerSetlists);
-  if (mode === 'merge' && !count && !slCount && !useFile) {
-    showToast(nDiff ? 'Sin cambios: se mantiene lo que tenías' : 'Todos los presets ya existían');
-    closeImportModal();
-    return;
+  // Nothing that is here now counts as deleted
+  presets.forEach(p => { delete deleted.presets[p.id]; });
+  setlists.forEach(s => { delete deleted.setlists[s.id]; });
+  if (activeSetlistId && !getSetlist(activeSetlistId)) setActiveSetlist(null);
+  keepAll();
+  renderAll(); closeImportModal();
+
+  const parts = [];
+  const added = `${mode==='replace'?'Reemplazados':'Importados'} ${count} preset${count!==1?'s':''}` + (slCount ? ` y ${slCount} repertorio${slCount!==1?'s':''}` : '');
+  if (mode === 'replace' || count || slCount) parts.push(added);
+  if (mode === 'merge') {
+    if (asked && use.askFile) parts.push(`${planText(plan.ask)} con los ajustes del archivo`);
+    const updated = Object.fromEntries(Object.entries(plan.newer).map(([kind, list]) => [kind, [...new Set([...list, ...(use.older ? plan.older[kind] : [])])]]));
+    if (planCount(updated)) parts.push(`${planText(updated)} actualizado${planOne(updated) ? '' : 's'}`);
+    if (plan.orders.length) parts.push(plan.orders.length === 1 ? '1 canción reordenada' : `${plan.orders.length} canciones reordenadas`);
+    if (use.removeGone && planCount(plan.goneThere)) parts.push(`${planText(plan.goneThere)} eliminado${planOne(plan.goneThere) ? '' : 's'}`);
+    if (!parts.length) {
+      const kept = asked || planCount(plan.older) || planCount(plan.goneHere) || planCount(plan.goneThere);
+      showToast(kept ? 'Sin cambios: se mantiene lo que tenías' : 'Todos los presets ya existían');
+      return;
+    }
+    if (asked && !use.askFile) parts.push(`${planText(plan.ask)} sin cambios`);
   }
-  save(); renderAll(); closeImportModal();
-  const added = `${mode==='replace'?'Reemplazados':'Importados'} ${count} preset${count!==1?'s':''}`
-    + (slCount ? ` y ${slCount} repertorio${slCount!==1?'s':''}` : '');
-  const msg = !nDiff ? added
-    : !useFile ? `${added} · ${diffText} sin cambios`
-    : count || slCount ? `${added} · ${diffText} con los ajustes del archivo`
-    : `${diffText} con los ajustes del archivo`;
-  showToast(msg, false, () => {
-    presets = before;
-    setlists = beforeSetlists;
-    setActiveSetlist(beforeActive);
-    save(); saveSetlists(); renderAll();
+  showToast(capital(parts.join(' · ')), false, () => {
+    ({ presets, setlists, songData, deleted } = before);
+    setActiveSetlist(before.active);
+    keepAll();
+    renderAll();
     showToast('Importación deshecha');
   });
 }
@@ -5406,8 +5645,7 @@ function syncBackGuard() {
     const have = backDepth(), need = openLayers().length;
     for (let i = have + 1; i <= need; i++) history.pushState({ layer: i }, '');
     if (need < have) {
-      // Right away, not later: the browser ignores the clicks that arrive while it is going back.
-      // It is never repeated: going back twice would leave the app
+      // It is never repeated while it is on its way: going back twice would leave the app
       ownBack = setTimeout(() => { ownBack = 0; }, 3000);
       history.go(need - have);
     }
@@ -5436,8 +5674,162 @@ const EXPORT_VERSION = 5;
 let presetsRaw = null, setlistsRaw = null;
 let practiceOpen = false; // declared here because save() runs while the page loads
 
+// ---------- When each thing was last changed, to combine what was done on two devices ----------
+// Presets, setlists and songs carry `at`: when each of their parts was last changed. It is set here, when saving,
+// by comparing with what was saved before: no other code has to remember it.
+// What is deleted leaves its id and the date in `deleted`.
+const PARTS = {
+  presets: { set: ['pedalKey', 'knobs', 'mod', 'switchVal', 'bypassed'], notes: ['notes'] },
+  setlists: { name: ['name'], items: ['items'] },
+  songs: { name: ['song', 'artist'], link: ['backingUrl'] }, // and `order`, the one of its pedals
+};
+const DELETED_KEY = 'pedal_deleted_v1';
+const DELETED_DAYS = 400;
+const SONGS_KEY = 'pedal_songs_v1';
+let deleted = null;        // { presets: { id: date }, setlists: { id: date } }
+let songData = new Map();  // song key → { at }. Its link is on its presets
+let songsRaw = null;
+let keepDates = false;     // true while changing things that the user didn't change
+const savedAs = { presets: null, setlists: null, songs: null }; // what was saved: id → { text, at }
+let savedOrder = new Map(); // and the pedals of each song, in order
+
+const plain = (v) => v === false || v === '' || v == null ? null
+  : Array.isArray(v) ? v.map(x => typeof x === 'number' ? Math.round(x) : [x.type, x.key || x.label, x.note || '']) : v;
+const NOTHING = '[null]';
+const partText = (kind, part, x) => JSON.stringify(PARTS[kind][part].map(k => plain(x[k])));
+const allText = (kind, x) => Object.keys(PARTS[kind]).map(part => partText(kind, part, x)).join();
+const lastChange = (x) => Math.max(0, ...Object.values(x.at || {}));
+const cleanDate = (v) => Number.isFinite(v) && v > 0 ? Math.min(v, Date.now()) : 0;
+// { at } with the valid dates, or {}
+function cleanDates(kind, raw) {
+  const at = {};
+  [...Object.keys(PARTS[kind]), 'order'].forEach(part => { const d = cleanDate(raw?.[part]); if (d) at[part] = d; });
+  return Object.keys(at).length ? { at } : {};
+}
+// For the changes that are a consequence of another one, such as the name of a song inside the setlists
+function keepingDates(fn) {
+  const was = keepDates;
+  keepDates = true;
+  try { return fn(); } finally { keepDates = was; }
+}
+
+function trackChanges(kind, list) {
+  const before = savedAs[kind], dating = before && !keepDates, now = Date.now();
+  let bin = false;
+  const after = new Map(list.map(x => {
+    const was = before?.get(x.id), wasDeleted = deleted[kind]?.[x.id], text = {}, at = { ...x.at };
+    for (const part in PARTS[kind]) {
+      text[part] = partText(kind, part, x);
+      if (!dating) continue;
+      if (was?.text[part] === text[part]) { if (!at[part] && was.at?.[part]) at[part] = was.at[part]; }
+      else if (!was && kind === 'songs' && text[part] === NOTHING) continue; // a new song without this data
+      // What an "undo" puts back has its own date, other than the saved one: it keeps it
+      else if (!at[part] || (was ? at[part] === was.at?.[part] : !wasDeleted)) at[part] = now;
+    }
+    if (Object.keys(at).length) x.at = at;
+    if (dating && wasDeleted) { delete deleted[kind][x.id]; bin = true; }
+    return [x.id, { text, at: x.at }];
+  }));
+  if (dating && deleted[kind]) before.forEach((_, id) => { if (!after.has(id)) { deleted[kind][id] = now; bin = true; } });
+  if (bin) saveDeleted();
+  savedAs[kind] = after;
+}
+
+// Song key → the ids of its presets, in order
+function songOrders(list) {
+  const out = new Map();
+  list.forEach(p => { const k = songKey(p.song, p.artist); if (!out.has(k)) out.set(k, []); out.get(k).push(p.id); });
+  return out;
+}
+// One record per song: { id (its key), song, artist, backingUrl, at }
+function songRecords(list = presets, data = songData) {
+  const out = new Map();
+  list.forEach(p => {
+    const id = songKey(p.song, p.artist);
+    if (!out.has(id)) out.set(id, { id, song: p.song, artist: p.artist, ...data.get(id) });
+    const r = out.get(id);
+    if (!r.backingUrl && p.backingUrl) r.backingUrl = p.backingUrl;
+  });
+  return [...out.values()];
+}
+function trackSongs() {
+  const order = songOrders(presets), records = songRecords();
+  if (savedAs.songs && !keepDates) records.forEach(r => {
+    const ids = order.get(r.id), was = savedOrder.get(r.id);
+    const from = [...savedOrder.keys()].find(k => k !== r.id && !order.has(k) && savedOrder.get(k).some(id => ids.includes(id)));
+    if (was) {
+      const both = was.filter(id => ids.includes(id));
+      if (both.join() !== ids.filter(id => both.includes(id)).join()) r.at = { ...r.at, order: Date.now() };
+      if (from) r.at = { ...r.at, name: Date.now(), order: Date.now() }; // another song was joined to this one
+    } else if (from) {
+      // Renamed: it brings its dates along
+      const { at } = songData.get(from) || {};
+      if (at) r.at = at;
+      savedAs.songs.set(r.id, savedAs.songs.get(from));
+    }
+  });
+  trackChanges('songs', records);
+  songData = new Map(records.map(r => [r.id, r.at ? { at: r.at } : {}]));
+  savedOrder = order;
+}
+// Takes what is loaded now as saved, without dating anything
+function rememberSaved() {
+  savedAs.presets = savedAs.setlists = savedAs.songs = null;
+  trackChanges('presets', presets); trackChanges('setlists', setlists); trackSongs();
+}
+
+function normalizeSongs(raw) {
+  const out = new Map();
+  (Array.isArray(raw) ? raw : []).forEach(s => {
+    if (s && typeof s.song === 'string' && typeof s.artist === 'string') out.set(songKey(s.song, s.artist), cleanDates('songs', s.at));
+  });
+  return out;
+}
+function loadSongs() {
+  try { songsRaw = localStorage.getItem(SONGS_KEY); return normalizeSongs(JSON.parse(songsRaw)); } catch { return new Map(); }
+}
+const songsToSave = () => songRecords().filter(r => r.at).map(({ id, ...r }) => r);
+function saveSongs() {
+  const raw = JSON.stringify(songsToSave());
+  localStorage.setItem(SONGS_KEY, raw);
+  songsRaw = raw;
+}
+
+// Random name of this browser. It travels in the exported file, to tell a backup of this device from the file of another one
+const DEVICE_KEY = 'pedal_device_v1';
+function deviceId() {
+  try {
+    let id = localStorage.getItem(DEVICE_KEY) || '';
+    if (!SAFE_ID_RE.test(id)) localStorage.setItem(DEVICE_KEY, id = newPresetId());
+    return id;
+  } catch { return ''; }
+}
+
+function normalizeDeleted(raw) {
+  const out = { presets: Object.create(null), setlists: Object.create(null) }, oldest = Date.now() - DELETED_DAYS * 864e5;
+  for (const kind in out) {
+    const src = raw && typeof raw === 'object' && raw[kind];
+    if (src && typeof src === 'object') Object.entries(src).forEach(([id, at]) => { if (SAFE_ID_RE.test(id) && cleanDate(at) > oldest) out[kind][id] = cleanDate(at); });
+  }
+  return out;
+}
+function joinDeleted(a, b) {
+  const out = normalizeDeleted(a);
+  for (const kind in out) Object.entries(b[kind]).forEach(([id, at]) => { out[kind][id] = Math.max(at, out[kind][id] || 0); });
+  return out;
+}
+function loadDeleted() {
+  try { return normalizeDeleted(JSON.parse(localStorage.getItem(DELETED_KEY))); } catch { return normalizeDeleted(null); }
+}
+function saveDeleted() {
+  try { localStorage.setItem(DELETED_KEY, JSON.stringify(deleted)); } catch {}
+}
+
 function save() {
   try {
+    trackChanges('presets', presets);
+    trackSongs();
+    saveSongs();
     const raw = JSON.stringify(presets);
     localStorage.setItem(STORAGE_KEY, raw);
     presetsRaw = raw;
@@ -5461,17 +5853,23 @@ function syncFromStorage() {
   let p, s, parsed;
   try {
     p = localStorage.getItem(STORAGE_KEY); s = localStorage.getItem(SETLISTS_KEY);
-    if (p === presetsRaw && s === setlistsRaw) return;
+    if (p === presetsRaw && s === setlistsRaw && localStorage.getItem(SONGS_KEY) === songsRaw) return;
     parsed = JSON.parse(p); JSON.parse(s);
   } catch { return; }
   if (!Array.isArray(parsed)) return;
   presets = normalizePresetList(parsed).presets;
   presetsRaw = p;
   setlists = loadSetlists();
+  songData = loadSongs();
+  deleted = loadDeleted();
+  rememberSaved();
   reorderMode = null;
   renderAll(); refreshPractice();
 }
-window.addEventListener('storage', (e) => { if (e.key === STORAGE_KEY || e.key === SETLISTS_KEY) syncFromStorage(); });
+window.addEventListener('storage', (e) => {
+  if (e.key === STORAGE_KEY || e.key === SETLISTS_KEY || e.key === SONGS_KEY) syncFromStorage();
+  else if (e.key === DELETED_KEY) deleted = loadDeleted();
+});
 // Phones freeze the tabs in the background and may not deliver that event: check again when coming back
 document.addEventListener('visibilitychange', () => { if (!document.hidden) syncFromStorage(); });
 window.addEventListener('pageshow', (e) => { if (e.persisted) syncFromStorage(); });
@@ -5592,7 +5990,7 @@ function normalizeSetlist(raw, keys, usedIds) {
     const note = (typeof it.note === 'string' ? it.note.trim() : '').slice(0, SL_NOTE_MAX);
     items.push(note ? { type: 'song', key, note } : { type: 'song', key });
   });
-  return { setlist: { id, name, items }, droppedItems };
+  return { setlist: { id, name, items, ...cleanDates('setlists', raw.at) }, droppedItems };
 }
 
 function normalizeSetlistList(list, keys, usedIds = new Set()) {
@@ -5623,6 +6021,7 @@ function loadSetlists() {
 
 function saveSetlists() {
   try {
+    trackChanges('setlists', setlists);
     const raw = JSON.stringify(setlists);
     localStorage.setItem(SETLISTS_KEY, raw);
     setlistsRaw = raw;
@@ -5663,7 +6062,7 @@ function renameSongInSetlists(oldKey, newKey) {
       return hasNew ? [] : [{ ...it, key: newKey }];
     });
   });
-  if (changed) saveSetlists();
+  if (changed) keepingDates(saveSetlists);
 }
 
 // Removes a song from every setlist and returns what is needed to undo it
@@ -5676,7 +6075,7 @@ function removeSongFromSetlists(key) {
       sl.items.splice(idx, 1);
     }
   });
-  if (removed.length) saveSetlists();
+  if (removed.length) keepingDates(saveSetlists);
   return removed;
 }
 function restoreSongInSetlists(removed) {
@@ -5684,7 +6083,7 @@ function restoreSongInSetlists(removed) {
     const sl = getSetlist(id);
     if (sl && !setlistHasSong(sl, item.key)) sl.items.splice(Math.min(idx, sl.items.length), 0, item);
   });
-  if (removed.length) saveSetlists();
+  if (removed.length) keepingDates(saveSetlists);
 }
 
 // Practice queue: song keys (strings) and pauses ({ type:'break', label })
@@ -6293,23 +6692,6 @@ function extractImportSetlists(parsed) {
   return parsed && typeof parsed === 'object' && !Array.isArray(parsed) && Array.isArray(parsed.setlists)
     ? parsed.setlists : null;
 }
-// Adds (merge) or replaces the imported setlists; returns how many were added.
-// When merging, the ones here listed in `newer` (ids) take the content of the file.
-function mergeImportedSetlists(rawList, mode, newer = []) {
-  if (!rawList || !rawList.length) return 0;
-  const keys = songKeysSet();
-  if (mode === 'replace') {
-    setlists = normalizeSetlistList(rawList, keys).setlists;
-    saveSetlists();
-    return setlists.length;
-  }
-  const existing = new Set(setlists.map(s => s.id));
-  const r = normalizeSetlistList(rawList.filter(s => !(s && existing.has(s.id))), keys, new Set(existing));
-  const theirs = new Map(normalizeSetlistList(rawList.filter(s => s && newer.includes(s.id)), keys).setlists.map(s => [s.id, s]));
-  setlists = [...setlists.map(s => theirs.get(s.id) || s), ...r.setlists];
-  saveSetlists();
-  return r.setlists.length;
-}
 
 // ---------- Practice: auto-advance preference ----------
 function prAutoAdvanceOn() {
@@ -6324,6 +6706,9 @@ document.addEventListener('change', (e) => {
 let presets = loadPresets();
 setlists = loadSetlists();
 activeSetlistId = loadActiveSetlistId();
+songData = loadSongs();
+deleted = loadDeleted();
+rememberSaved();
 save();
 renderAll();
 
@@ -7355,7 +7740,7 @@ function saveRename(join = false) {
     });
     setlists = beforeSetlists;
     if (wasCollapsed) { collapsedKeys.add(oldKey); saveCollapsedSet(collapsedKeys); }
-    save(); saveSetlists(); renderAll(); restorePractice(practice);
+    save(); keepingDates(saveSetlists); renderAll(); restorePractice(practice);
     showToast('Cambio deshecho');
   });
 }

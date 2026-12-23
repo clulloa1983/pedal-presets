@@ -4313,6 +4313,11 @@ function splitSongKey(key) {
   const i = key.indexOf(SONG_KEY_SEP);
   return { song: key.slice(0, i), artist: key.slice(i + SONG_KEY_SEP.length) };
 }
+// The song that is already called like this, or the same but for capitals, accents, spaces or the curly apostrophes of a phone
+function sameSong(key, except) {
+  const loose = (k) => fold(k).replace(/[\u2018\u2019\u00b4`]/g, "'").replace(/\s+/g, ' '), keys = [...songKeysSet()].filter(k => k !== except);
+  return keys.find(k => k === key) || keys.find(k => loose(k) === loose(key));
+}
 function songsWord(n) { return n === 1 ? 'canción' : 'canciones'; }
 function newPresetId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
@@ -4939,7 +4944,8 @@ function closeModal() {
   drafts.clear();
   editingId = null; lockedSong = null;
 }
-function savePreset() {
+// join: the user already agreed to put them in the song that is written almost the same
+function savePreset(join = false) {
   let song, artist, backingUrl;
   const blocks = readPedalBlocks(), n = blocks.length, fromForm = !lockedSong;
   let done = `${n} pedal${n!==1?'es':''} guardado${n!==1?'s':''}`;
@@ -4954,8 +4960,13 @@ function savePreset() {
     const typed = document.getElementById('f-backing').value.trim(), info = readSongInfo('f');
     if (!info) return;
     if (typed && !isValidBackingUrl(typed)) { showToast('Backing track: pega un link válido de YouTube', true); return; }
-    const key = songKey(song, artist), isNew = !songKeysSet().has(key), hasInfo = Object.keys(info).length > 0;
+    const typedKey = songKey(song, artist), found = sameSong(typedKey), key = found || typedKey, isNew = !found, hasInfo = Object.keys(info).length > 0;
     if (!isNew && !n && !typed && !hasInfo) { showToast('Ya tienes esa canción', true); return; }
+    ({ song, artist } = splitSongKey(key));
+    if (key !== typedKey && !join) {
+      askIn(document.getElementById('modal'), { text: `Ya tienes "${song}" de ${artist}. ¿Guardar esto en esa canción?`, no: 'Volver', yes: 'Guardar ahí', onYes: () => savePreset(true) });
+      return;
+    }
     // An existing song keeps its link and its data unless new ones are typed
     backingUrl = typed || getSongBackingUrl(song, artist);
     if (typed) setSongBackingUrl(song, artist, typed);
@@ -8094,7 +8105,7 @@ function saveCopy() {
   const form = renamingKey && readRenameForm();
   if (!form) return;
   const from = renamingKey, key = songKey(form.newSong, form.newArtist);
-  if (songKeysSet().has(key)) {
+  if (sameSong(key)) {
     showToast('Ya tienes esa canción: cambia el nombre o el artista', true);
     document.getElementById('rename-song').select();
     return;
@@ -8131,10 +8142,10 @@ function revealSong(key) {
 function saveRename(join = false) {
   const form = renamingKey && readRenameForm();
   if (!form) return;
-  const { newSong, newArtist, backing, info } = form;
-  const oldKey = renamingKey, newKey = songKey(newSong, newArtist);
+  const { backing, info } = form, oldKey = renamingKey, typedKey = songKey(form.newSong, form.newArtist);
+  const other = typedKey === oldKey ? undefined : sameSong(typedKey, oldKey), joining = !!other, newKey = other || typedKey;
+  const { song: newSong, artist: newArtist } = splitSongKey(newKey);
   const { song: oldSong, artist: oldArtist } = splitSongKey(oldKey);
-  const joining = newKey !== oldKey && songKeysSet().has(newKey);
   if (joining && !join) {
     askIn(document.getElementById('rename-modal'), {
       text: `"${newSong}" de ${newArtist} ya existe. ¿Juntar los pedales de las dos en una sola canción?`,

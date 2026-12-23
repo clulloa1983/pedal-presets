@@ -1362,6 +1362,7 @@
     color: var(--fg-muted); letter-spacing: 0.06em;
     line-height: 1.2;
   }
+  .pedal-picker-sub > span { flex-shrink: 0; white-space: nowrap; }
   .pedal-picker-sub-dot {
     width: 4px; height: 4px; border-radius: 50%;
     background: currentColor; opacity: 0.4;
@@ -1491,6 +1492,13 @@
     pointer-events: none;
   }
   .pedal-picker-search:focus { outline: none; border-color: var(--accent); }
+  .pedal-picker-section[hidden], .pedal-picker-row[hidden], .pedal-picker-empty[hidden] { display: none; }
+  .pedal-picker-row { display: flex; align-items: center; gap: 4px; }
+  .pedal-picker-row .pedal-picker-item { flex: 1; min-width: 0; }
+  .pedal-picker-edit { flex: none; }
+  .pedal-picker-edit svg, .pe-knob .btn-icon svg { width: 16px; height: 16px; }
+  .pedal-picker-new { flex: none; margin-top: 6px; padding: 10px; border: 1px dashed var(--hairline-strong); border-radius: 7px; background: transparent; color: var(--fg); font-size: 13px; font-weight: 500; }
+  .pedal-picker-new:hover { background: var(--surface-2); border-color: var(--accent); }
   .pedal-picker-empty {
     padding: 24px 12px; text-align: center;
     font-family: var(--font-mono); font-size: 11px;
@@ -1590,6 +1598,28 @@
     .pedal-picker-trigger .pedal-picker-brand, .pedal-picker-trigger .pedal-picker-sub > :not(:first-child) { display: none; }
   }
   @media (max-width: 360px) { .pb-pedal { --knob-scale: 1; --fs-lcd-value: 17px; --fs-lcd-label: 9px; } }
+
+  .pb-own { margin-top: 8px; padding: 4px 0; border: 0; background: none; color: var(--accent); font-size: 13px; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+  #pedal-modal .modal { max-width: 640px; }
+  #pedal-modal h2 { margin: 0; }
+  .pe-body { display: grid; grid-template-columns: 236px minmax(0, 1fr); align-items: start; column-gap: 22px; }
+  .pe-body > .pb-pedal { grid-area: auto; position: sticky; top: 0; }
+  .pe-used { margin-bottom: 14px; font-size: 13px; line-height: 1.45; color: var(--fg-muted); }
+  .pe-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pe-colors { margin: 14px 0; padding: 0; border: 0; min-width: 0; }
+  .pe-colors > div { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+  .pe-color { position: relative; aspect-ratio: 1; max-height: 40px; border-radius: 8px; background: var(--paint); box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.22); cursor: pointer; }
+  .pe-color input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .pe-color:has(:checked) { box-shadow: 0 0 0 2px var(--surface-1), 0 0 0 4px var(--accent); }
+  .pe-color:has(:focus-visible) { box-shadow: 0 0 0 2px var(--surface-1), 0 0 0 5px var(--fg); }
+  .pe-knob { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .pe-knob .form-input { flex: 1; min-width: 0; text-transform: uppercase; }
+  .pe-knob .form-input::placeholder, #pe-switch::placeholder { text-transform: none; }
+  .pe-knob .btn-icon { flex: none; }
+  .pe-knob .btn-icon[aria-disabled="true"] { opacity: 0.25; cursor: default; }
+  #pe-title:focus { outline: none; }
+  #pe-switch:not(:placeholder-shown) { text-transform: uppercase; }
+  @media (max-width: 640px) { .pe-body { grid-template-columns: minmax(0, 1fr); } .pe-body > .pb-pedal { position: static; } }
 
   .add-pedal-btn {
     width: 100%;
@@ -1940,6 +1970,9 @@
      (The Big Muff split layout sets its own columns inline.) */
   .knobs:not(.k1):not([style*="grid-template-columns"]) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; row-gap: 10px; }
   .knobs.k2:not([style*="grid-template-columns"]), .knobs.k4:not([style*="grid-template-columns"]) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  /* More than 4 (the user's own pedals): rows of 3, and the last one centered */
+  .knobs.many { display: flex; flex-wrap: wrap; justify-content: center; }
+  .knobs.many > .knob { flex: 0 0 max((100% - 8px) / 3, 54px * var(--knob-scale) * var(--knob-font-scale)); min-width: 0; }
   /* On phones the screen may be narrower than 3 big knobs: let them wrap only when they don't fit */
   @media (max-width: 720px) {
     .knobs.k2:not([style*="grid-template-columns"]), .knobs.k4:not([style*="grid-template-columns"]) { grid-template-columns: repeat(auto-fit, minmax(max(34%, calc(62px * var(--knob-scale) * var(--knob-font-scale))), 1fr)) !important; }
@@ -1957,6 +1990,9 @@
   }
   .knob-lcd-label { font: 600 calc(var(--fs-lcd-label) * var(--knob-font-scale))/1.2 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--lcd-label); white-space: nowrap; }
   .knob-lcd .knob-value.knob-lcd-value { font: 600 calc(var(--fs-lcd-value) * var(--knob-font-scale))/1.1 var(--font-mono); letter-spacing: -.02em; opacity: 1; font-variant-numeric: tabular-nums; color: var(--lcd-value) !important; text-shadow: 0 0 8px oklch(0.80 0.14 200 / 0.45); white-space: nowrap; }
+  /* Long texts of the user's pedals: smaller, in lines as tall as the others, so that the knobs stay level */
+  .knob-lcd.long .knob-lcd-label { font-size: calc(var(--fs-lcd-label) * 0.88 * var(--knob-font-scale)); line-height: calc(var(--fs-lcd-label) * 1.2 * var(--knob-font-scale)); letter-spacing: 0; }
+  .knob-lcd.tight .knob-value.knob-lcd-value { font-size: calc(var(--fs-lcd-value) * 0.68 * var(--knob-font-scale)); line-height: calc(var(--fs-lcd-value) * 1.1 * var(--knob-font-scale)); }
   .pedal.bypassed .knob-lcd .knob-value.knob-lcd-value { color: var(--lcd-value-bypass) !important; text-shadow: none; }
   .knob.editing .knob-lcd { border-color: var(--accent); box-shadow: 0 0 0 3px oklch(0.80 0.14 200 / 0.25); }
   .knob:hover .knob-lcd { border-color: oklch(0.80 0.14 200 / 0.5); }
@@ -2017,7 +2053,7 @@
   .minis { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
   .mini { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; max-width: 100%; box-sizing: border-box; padding: 5px 8px 6px; border: 1px solid oklch(1 0 0 / 0.18); border-radius: 8px; box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.2), 0 2px 6px oklch(0 0 0 / 0.5); transition: opacity .15s; }
   .mini-name { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 900 11.5px/1 var(--font-stencil); letter-spacing: 0.03em; }
-  .mini-set { display: flex; align-items: center; gap: 4px; }
+  .mini-set { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; }
   .mini-knob { position: relative; flex: none; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, oklch(0.48 0 0), oklch(0.17 0 0) 55%, oklch(0.04 0 0)); box-shadow: 0 1px 3px oklch(0 0 0 / 0.7); }
   .mini-knob::after { content: ""; position: absolute; left: calc(50% - 1.25px); top: 2px; width: 2.5px; height: calc(50% - 3px); border-radius: 2px; background: var(--hand); box-shadow: 0 0 1px oklch(0 0 0 / 0.8); transform: rotate(var(--turn)); transform-origin: 50% calc(100% + 1px); }
   .mini-knob.silver { background: radial-gradient(circle at 34% 28%, oklch(0.94 0 0), oklch(0.56 0 0) 52%, oklch(0.22 0 0)); }
@@ -2144,7 +2180,10 @@
   .strips .footswitch.rect { width: 26px; height: 20px; }
   .strips .footswitch::after, .strips .footswitch.rect::after { content: ""; display: block; inset: -11px; width: auto; height: auto; transform: none; border-radius: 50%; background: none; box-shadow: none; }
   .pr-board.strips .knobs { grid-area: knobs; display: flex; flex-wrap: wrap; justify-content: space-around; align-items: flex-end; gap: 6px 3px !important; }
-  .pr-board.strips .knob { gap: 3px; }
+  .pr-board.strips .knobs .knob { flex: none; min-width: auto; max-width: none; gap: 3px; }
+  /* From 6 knobs, a narrow strip has two rows */
+  .pr-board.strips:not(.wide) .knobs.k6 > .knob { flex: 0 0 30%; }
+  .pr-board.strips:not(.wide) .knobs:is(.k7, .k8) > .knob { flex: 0 0 22%; }
   .pr-board.strips .knob-lcd { margin-top: 0; padding: calc(3px * var(--knob-font-scale)) calc(5px * var(--knob-font-scale)); }
   .strips .pr-notes { padding: 0 12px; font-size: 13px; line-height: 1.3; -webkit-line-clamp: 1; }
   .pr-board.strips.wide { --pr-id: 150px; }
@@ -2774,6 +2813,42 @@
   </div>
 </div>
 
+<!-- Editor of the user's own pedals. It opens on top of the form of the song -->
+<div class="modal-overlay" id="pedal-modal" onclick="closeOnBackdrop(event)">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pe-title">
+    <div class="modal-header"><h2 id="pe-title" tabindex="-1">Crear un pedal</h2></div>
+    <div class="modal-body pe-body">
+      <div class="pb-pedal" id="pe-preview" inert></div>
+      <div>
+        <p class="pe-used" id="pe-used" hidden></p>
+        <div class="pe-two">
+          <div><label class="form-label" for="pe-brand">Marca</label><input class="form-input" type="text" id="pe-brand" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Boss"></div>
+          <div><label class="form-label" for="pe-model">Modelo</label><input class="form-input" type="text" id="pe-model" maxlength="20" autocomplete="off" spellcheck="false" placeholder="DD-8"></div>
+          <div><label class="form-label" for="pe-type">Tipo</label><select class="form-select" id="pe-type"></select></div>
+          <div><label class="form-label" for="pe-style">Perillas</label><select class="form-select" id="pe-style"></select></div>
+        </div>
+        <fieldset class="pe-colors"><legend class="form-label">Color</legend><div id="pe-colors"></div></fieldset>
+        <div class="form-group" role="group" aria-labelledby="pe-knobs-label">
+          <div class="form-label" id="pe-knobs-label">Nombre de cada perilla</div>
+          <div id="pe-knobs"></div>
+          <button type="button" class="add-pedal-btn" id="pe-add">+ Agregar perilla</button>
+          <p class="form-hint">Si una perilla elige entre posiciones, escríbelas así: TYPE: ROOM, HALL, PLATE</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pe-switch">Switch (opcional)</label>
+          <input class="form-input" type="text" id="pe-switch" maxlength="60" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="HI, MID, LO" aria-describedby="pe-switch-hint">
+          <p class="form-hint" id="pe-switch-hint">Sus 2 o 3 posiciones, separadas por comas. Si tiene nombre: MODE: HI, MID, LO</p>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" onclick="closePedalEditor()">Cancelar</button>
+      <button type="button" class="btn btn-danger" id="pe-delete" onclick="deleteOwnPedal()">Eliminar</button>
+      <button type="button" class="btn btn-primary" onclick="savePedalEditor()">Guardar pedal</button>
+    </div>
+  </div>
+</div>
+
 <script>
 // =============================================
 //  PEDAL DEFINITIONS — refined for dark mode realism
@@ -2882,6 +2957,103 @@ const PEDALS = {
   },
 };
 
+// ---------- The user's own pedals ----------
+// { id, brand, model, type, color, knobStyle, knobs: [{ id, name, values? }], switchLabel?, switchOptions?, also?, at }
+// pedalFrom() makes of each one another entry of PEDALS. The id of a knob tells which one it is after the pedal is edited.
+// `also`: the ids of the same pedal on other devices, where it was created separately (see joinPedals)
+
+// Types, by group: the one whose colors it takes, and the knobs suggested by the editor
+const PEDAL_TYPES = {
+  'Overdrive / Distortion / Fuzz': {
+    Overdrive: ['overdrive', 'DRIVE, TONE, LEVEL'], Distortion: ['distortion', 'DIST, TONE, LEVEL'], Fuzz: ['fuzz', 'FUZZ, VOLUME'],
+    Boost: ['overdrive', 'LEVEL'], Preamp: ['overdrive', 'GAIN, BASS, MID, TREBLE, LEVEL'],
+  },
+  'Delay / Reverb': { Delay: ['delay', 'TIME, FEEDBACK, LEVEL'], Reverb: ['reverb', 'DECAY, TONE, LEVEL'], Looper: ['delay', 'LEVEL'] },
+  'Modulación': {
+    Chorus: ['chorus', 'RATE, DEPTH, LEVEL'], Phaser: ['phaser', 'RATE, DEPTH'], Flanger: ['chorus', 'MANUAL, DEPTH, RATE, RES'],
+    Tremolo: ['chorus', 'RATE, DEPTH'], Vibrato: ['chorus', 'RATE, DEPTH'],
+  },
+  'Dinámica': { Compressor: ['compressor', 'SUSTAIN, TONE, LEVEL'], EQ: ['compressor', 'LOW, MID, HIGH, LEVEL'], 'Noise gate': ['compressor', 'THRESHOLD, DECAY'] },
+  'Otros': { Wah: ['other', ''], Octaver: ['other', 'OCTAVE, LEVEL'], Pitch: ['other', 'SHIFT, MIX'], Otro: ['other', 'LEVEL'] },
+};
+const PEDAL_TYPE = Object.assign({}, ...Object.values(PEDAL_TYPES));
+// Paint: lightness, chroma and hue
+const PEDAL_COLORS = {
+  azul: [0.45, 0.16, 260], celeste: [0.70, 0.11, 225], verde: [0.50, 0.15, 148], lima: [0.76, 0.20, 130], amarillo: [0.81, 0.16, 92], naranja: [0.66, 0.19, 50],
+  rojo: [0.52, 0.20, 25], vino: [0.34, 0.12, 15], rosado: [0.72, 0.14, 355], morado: [0.42, 0.17, 300], 'café': [0.40, 0.07, 55], crema: [0.90, 0.05, 90],
+  blanco: [0.94, 0, 0], plata: [0.76, 0.005, 250], gris: [0.42, 0.01, 250], negro: [0.20, 0, 0],
+};
+const KNOB_LOOKS = { black: ['Negras', 'oklch(0.99 0 0)'], silver: ['Plateadas', 'oklch(1 0 0)'], white: ['Blancas', 'oklch(0.20 0 0)'], crystal: ['Azules', 'oklch(0.98 0 0)'] };
+const OWN_MAX = { brand: 20, model: 20, name: 10, option: 10, value: 8, knobs: 8, values: 12 };
+const OWN_KEY = 'pedal_own_v1';
+let ownPedals = [], ownRaw = null; // and the stored text that this tab knows
+
+const cleanLabel = (v, max) => (typeof v === 'string' ? v : '').replace(/[\s|]+/g, ' ').trim().slice(0, max).trim();
+const cleanLabels = (list, max) => (Array.isArray(list) ? list : []).map(v => cleanLabel(v, max).toUpperCase()).filter(Boolean);
+// A valid pedal, or null
+function normalizeOwnPedal(raw) {
+  const model = cleanLabel(raw?.model, OWN_MAX.model), isId = (v) => typeof v === 'string' && SAFE_ID_RE.test(v), isOwn = (v) => isId(v) && v.startsWith('p_');
+  if (!model || !isOwn(raw.id)) return null;
+  const one = (table, v, other) => typeof v === 'string' && Object.hasOwn(table, v) ? v : other, used = new Set();
+  const knobs = (Array.isArray(raw.knobs) ? raw.knobs : []).slice(0, OWN_MAX.knobs).map(k => {
+    const id = isId(k?.id) && !used.has(k.id) ? k.id : newPresetId(), values = cleanLabels(k?.values, OWN_MAX.value).slice(0, OWN_MAX.values);
+    used.add(id);
+    return { id, name: cleanLabel(k?.name, OWN_MAX.name).toUpperCase() || '—', ...(values.length > 1 && { values }) };
+  });
+  const switchOptions = cleanLabels(raw.switchOptions, OWN_MAX.option), switchLabel = cleanLabel(raw.switchLabel, OWN_MAX.name).toUpperCase();
+  const also = [...new Set((Array.isArray(raw.also) ? raw.also : []).filter(id => isOwn(id) && id !== raw.id))];
+  return {
+    id: raw.id, brand: cleanLabel(raw.brand, OWN_MAX.brand), model,
+    type: one(PEDAL_TYPE, raw.type, 'Otro'), color: one(PEDAL_COLORS, raw.color, 'negro'), knobStyle: one(KNOB_LOOKS, raw.knobStyle, 'black'), knobs,
+    ...([2, 3].includes(switchOptions.length) && { ...(switchLabel && { switchLabel }), switchOptions }),
+    ...(also.length && { also }), ...cleanDates('pedals', raw.at),
+  };
+}
+function normalizeOwnPedals(list) {
+  const out = new Map();
+  (Array.isArray(list) ? list : []).forEach(raw => { const c = normalizeOwnPedal(raw); if (c && !out.has(c.id)) out.set(c.id, c); });
+  return [...out.values()];
+}
+function pedalFrom(own) {
+  const [light, chroma, hue] = PEDAL_COLORS[own.color], values = own.knobs.flatMap((k, i) => k.values ? [[i, k.values]] : []);
+  const paint = (darker) => `oklch(${(light - darker).toFixed(2)} ${chroma} ${hue})`;
+  const ink = (alpha) => light > 0.62 ? `oklch(0.18 0.03 ${hue} / ${alpha})` : `oklch(1 0 0 / ${alpha})`;
+  return {
+    own, kind: PEDAL_TYPE[own.type][0],
+    bg: `linear-gradient(160deg, ${paint(0)} 0%, ${paint(Math.min(0.12, light * 0.35))} 50%, ${paint(0.04)} 100%)`,
+    brand: own.brand, brandColor: ink(0.72), model: own.model, modelColor: ink(0.95), textColor: ink(0.88),
+    sub: own.type === 'Otro' ? '' : own.type.toLowerCase(), subColor: ink(0.75), badge: own.type === 'Otro' ? 'Pedal' : own.type,
+    knobs: own.knobs.map(k => k.name), ...(values.length && { knobValues: Object.fromEntries(values) }), knobStyle: own.knobStyle, knobAccent: KNOB_LOOKS[own.knobStyle][1],
+    ledColor: ['rojo', 'vino', 'naranja', 'rosado'].includes(own.color) ? 'green' : 'red', hasMod: false,
+    ...(own.switchOptions && { switchOptions: own.switchOptions, switchLabel: own.switchLabel }),
+  };
+}
+
+// The same settings, for another version of the pedal: a knob keeps its value although it was moved or renamed, or others were added
+function convertSettings(p, from, to) {
+  const knobs = to.knobs.map(({ id, name, values }) => {
+    let i = from.knobs.findIndex(k => k.id === id);
+    if (i < 0) i = from.knobs.findIndex(k => k.name === name && !to.knobs.some(t => t.id === k.id));
+    const v = p.knobs[i] ?? 50, was = from.knobs[i]?.values;
+    if (!values || !was) return snapPctToLabel(v, values);
+    const label = pctToLabel(v, was), now = values.indexOf(label);
+    return Math.round(100 * (now < 0 ? Math.min(was.indexOf(label), values.length - 1) : now) / (values.length - 1));
+  });
+  const { switchVal, ...rest } = p, options = to.switchOptions || [], same = options.indexOf(from.switchOptions?.[switchVal]), pos = same < 0 ? switchVal : same;
+  return { ...rest, pedalKey: to.id, knobs, ...(options[pos] && { switchVal: pos }) };
+}
+// Changes the user's pedals. It returns how to convert the settings made with their previous versions, already done in the open form
+function setOwnPedals(list) {
+  const was = new Map(ownPedals.map(c => [c.id, c])), now = new Map(list.map(c => [c.id, c]));
+  const convert = (p) => { const from = was.get(p.pedalKey), to = now.get(p.pedalKey); return from && to && from !== to ? convertSettings(p, from, to) : p; };
+  ownPedals = list;
+  drafts.forEach((d, id) => drafts.set(id, convert(d)));
+  const inForm = new Set([...drafts.values()].map(d => d.pedalKey));
+  Object.keys(PEDALS).forEach(k => { if (PEDALS[k].own && !now.has(k) && !inForm.has(k)) delete PEDALS[k]; });
+  now.forEach((c, id) => { PEDALS[id] = pedalFrom(c); });
+  return convert;
+}
+
 function pctToClock(pct) {
   const t = ['7:00','7:30','8:00','8:30','9:00','9:30','10:00','10:30','11:00','11:30','12:00','12:30','1:00','1:30','2:00','2:30','3:00','3:30','4:00','4:30','5:00'];
   return t[Math.min(20, Math.round(pct/5))];
@@ -2917,9 +3089,10 @@ function formatKnobValue(pct, pedalKey, knobIdx) {
 // =============================================
 //  KNOB SVG — interactive, drag to rotate
 // =============================================
-function badgeClass(badge) {
-  if (!badge) return '';
-  const b = badge.toLowerCase();
+const pedalKind = (pd) => (pd?.kind || pd?.badge || pd?.sub || '').toLowerCase();
+const pedalName = (pd) => pd ? `${pd.brand} ${pd.model}`.trim() : '';
+function badgeClass(pd) {
+  const b = pedalKind(pd);
   if (b.includes('delay')) return 'badge-delay';
   if (b.includes('reverb')) return 'badge-reverb';
   if (b.includes('phaser') || b.includes('chorus')) return 'badge-mod';
@@ -3050,13 +3223,13 @@ function renderPedal(presetId, key, knobVals, modOn, interactive = false, switch
 
   const isSplit = p.isSplit;
   const knobCount = p.knobs.length;
-  const knobsClass = `knobs k${knobCount}`;
+  const knobsClass = `knobs k${knobCount}${knobCount > 4 ? ' many' : ''}`;
 
   const knobsHTML = p.knobs.map((name, i) => {
     const v = knobVals[i] ?? 50;
     const ki = `${presetId}-${i}`;
     const labels = p.knobValues?.[i] || null;
-    const dataLabels = labels ? `data-labels="${labels.join('|')}"` : '';
+    const dataLabels = labels ? `data-labels="${escapeAttr(labels.join('|'))}"` : '';
     const ariaText = formatKnobValue(v, key, i);
     const tabAttr = interactive ? 'tabindex="0"' : '';
     const roleAttrs = interactive
@@ -3066,7 +3239,7 @@ function renderPedal(presetId, key, knobVals, modOn, interactive = false, switch
       <div data-knob-id="${ki}" data-preset-id="${presetId}" data-knob-idx="${i}" data-pedal-key="${escapeHTML(key)}" data-knob-name="${escapeAttr(name)}" ${dataLabels} ${tabAttr} ${roleAttrs} ${interactive ? '' : 'data-readonly="1"'}>
         ${knobSVG(v, p.knobStyle, p.knobAccent)}
       </div>
-      <span class="knob-lcd"><span class="knob-lcd-label">${name}</span><span class="knob-value knob-lcd-value" id="kv-${ki}">${ariaText}</span></span>
+      <span class="knob-lcd${p.own && name.length > 8 ? ' long' : ''}${p.own && labels?.some(l => l.length > 6) ? ' tight' : ''}"><span class="knob-lcd-label">${escapeHTML(name)}</span><span class="knob-value knob-lcd-value" id="kv-${ki}">${escapeHTML(ariaText)}</span></span>
     </div>`;
   }).join('');
 
@@ -3085,7 +3258,7 @@ function renderPedal(presetId, key, knobVals, modOn, interactive = false, switch
     const angles = n === 2 ? [-30, 30] : [-45, 0, 45];
     const posOnTop = p.extras?.includes('toggle-top');
     const labelHTML = p.switchLabel
-      ? `<span class="switch-main-label" style="color:${p.textColor};opacity:0.7">${p.switchLabel}</span>`
+      ? `<span class="switch-main-label" style="color:${p.textColor};opacity:0.7">${escapeHTML(p.switchLabel)}</span>`
       : '';
     const swid = `${presetId}-sw`;
     const ariaLabel = p.switchLabel || 'Selector';
@@ -3100,7 +3273,7 @@ function renderPedal(presetId, key, knobVals, modOn, interactive = false, switch
         </div>
         <div class="switch3-labels">
           ${p.switchOptions.map((lbl, si) =>
-            `<span class="switch3-label pos-${si} n${n}${si===sv?' active':''}" style="color:${p.textColor};opacity:${si===sv?1:0.45}">${lbl}</span>`
+            `<span class="switch3-label pos-${si} n${n}${si===sv?' active':''}" style="color:${p.textColor};opacity:${si===sv?1:0.45}">${escapeHTML(lbl)}</span>`
           ).join('')}
         </div>
       </div>
@@ -3146,9 +3319,9 @@ function renderPedal(presetId, key, knobVals, modOn, interactive = false, switch
     <div class="bypass-chip" aria-hidden="true">BYPASS</div>
     <div class="screw tl"></div><div class="screw tr"></div><div class="screw bl"></div><div class="screw br"></div>
     ${modIndicator}
-    <div class="pedal-brand" style="color:${p.brandColor}">${p.brand}</div>
-    <div class="pedal-model" style="color:${p.modelColor}">${p.model}</div>
-    <div class="pedal-sub" style="color:${p.subColor}">${p.sub}</div>
+    <div class="pedal-brand" style="color:${p.brandColor}">${escapeHTML(p.brand)}</div>
+    <div class="pedal-model" style="color:${p.modelColor}">${escapeHTML(p.model)}</div>
+    <div class="pedal-sub" style="color:${p.subColor}">${escapeHTML(p.sub)}</div>
     ${toggleHTML}
     ${switchHTML && p.extras?.includes('toggle-top') ? switchHTML : ''}
     <div class="${knobsClass}">${knobsHTML}</div>
@@ -3547,7 +3720,7 @@ function openKnobEditor(target, mode) {
   el.classList.toggle('popover', mode === 'popover');
   const p = PEDALS[KE.key];
   document.getElementById('ke-name').textContent = target.dataset.knobName || '';
-  document.getElementById('ke-meta').textContent = p ? `${p.brand} ${p.model} · ${KE.idx + 1} de ${p.knobs.length}` : '';
+  document.getElementById('ke-meta').textContent = p ? `${pedalName(p)} · ${KE.idx + 1} de ${p.knobs.length}` : '';
   const next = document.getElementById('ke-next');
   if (p && p.knobs.length > 1) { next.hidden = false; next.textContent = p.knobs[(KE.idx + 1) % p.knobs.length] + ' ›'; }
   else next.hidden = true;
@@ -4009,7 +4182,7 @@ function miniPedalHTML(p, other) {
   if (pd.switchOptions) words.push(pd.switchOptions[switchPos(p)]);
   if (pd.hasMod && p.mod) words.push('MOD');
   const detail = [...pd.knobs.map((name, i) => `${name} ${formatKnobValue(p.knobs[i] ?? 50, p.pedalKey, i)}`), ...(pd.switchOptions ? [pd.switchOptions[switchPos(p)]] : []), ...(pd.hasMod && p.mod ? ['MOD'] : [])];
-  return `<div class="mini${p.bypassed ? ' off' : ''}${other ? ' other' : ''}" style="background:${pd.bg}" title="${escapeAttr(`${pd.brand} ${pd.model}${p.bypassed ? ' (apagado)' : ''}: ${detail.join(' · ')}`)}">
+  return `<div class="mini${p.bypassed ? ' off' : ''}${other ? ' other' : ''}" style="background:${pd.bg}" title="${escapeAttr([`${pedalName(pd)}${p.bypassed ? ' (apagado)' : ''}`, detail.join(' · ')].filter(Boolean).join(': '))}">
     <span class="mini-name" style="color:${pd.modelColor}">${escapeHTML(pd.model)}</span>
     <span class="mini-set">${knobs}${words.length ? `<span class="mini-lcd">${words.map(w => `<span>${escapeHTML(w)}</span>`).join('')}</span>` : ''}</span>
   </div>`;
@@ -4034,7 +4207,7 @@ function renderPresetCard(p, draggable) {
         ${draggable ? `<button type="button" class="drag-handle" data-reorder data-id="${id}" title="Reordenar (Espacio + ← →)" aria-label="Reordenar pedal: pulsa Espacio y usa las flechas">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="5" r="1.6"/><circle cx="15" cy="5" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="19" r="1.6"/><circle cx="15" cy="19" r="1.6"/></svg>
         </button>` : ''}
-        <span class="badge ${badgeClass(pd.badge || pd.sub)}">${escapeHTML(pd.badge || pd.sub || p.pedalKey)}</span>
+        <span class="badge ${badgeClass(pd)}">${escapeHTML(pd.badge || pd.sub || p.pedalKey)}</span>
       </div>
       <div class="card-actions">
         <button type="button" class="btn-icon" data-card-action="duplicate" data-id="${id}" aria-label="Duplicar" title="Duplicar">
@@ -4198,11 +4371,12 @@ const SAFE_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
 // Returns { preset, droppedUrl } or { preset: null, reason }
 function cleanName(s) { return (typeof s === 'string' ? s : '').split(SONG_KEY_SEP).join(' ').trim(); }
-function normalizePreset(raw, usedIds) {
+// `pedals`: the user's pedals of a file (id → entry like the ones of PEDALS)
+function normalizePreset(raw, usedIds, pedals) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { preset: null, reason: 'formato' };
   const song = cleanName(raw.song), artist = cleanName(raw.artist);
   if (!song || !artist) return { preset: null, reason: 'sin canción o artista' };
-  const pd = PEDALS[raw.pedalKey];
+  const pd = pedals?.get(raw.pedalKey) || (Object.hasOwn(PEDALS, raw.pedalKey) && PEDALS[raw.pedalKey]);
   if (!pd) return { preset: null, reason: 'pedal desconocido' };
 
   const src = Array.isArray(raw.knobs) ? raw.knobs : [];
@@ -4234,12 +4408,12 @@ function normalizePreset(raw, usedIds) {
   return { preset, droppedUrl };
 }
 
-function normalizePresetList(list) {
+function normalizePresetList(list, pedals) {
   const usedIds = new Set();
   const out = [];
   let dropped = 0, droppedUrls = 0;
   (Array.isArray(list) ? list : []).forEach(raw => {
-    const r = normalizePreset(raw, usedIds);
+    const r = normalizePreset(raw, usedIds, pedals);
     if (!r.preset) { dropped++; return; }
     if (r.droppedUrl) droppedUrls++;
     out.push(r.preset);
@@ -4279,6 +4453,7 @@ function newDraft(pedalKey) {
 // =============================================
 function groupedPedals() {
   const groups = {
+    'Tus pedales': [],
     'Overdrive / Distortion / Fuzz': [],
     'Delay / Reverb': [],
     'Modulación': [],
@@ -4286,9 +4461,10 @@ function groupedPedals() {
     'Otros': [],
   };
   Object.entries(PEDALS).forEach(([key, p]) => {
-    const badge = (p.badge || p.sub || '').toLowerCase();
+    const badge = pedalKind(p);
     let group = 'Otros';
-    if (badge.includes('delay') || badge.includes('reverb')) group = 'Delay / Reverb';
+    if (p.own) group = 'Tus pedales';
+    else if (badge.includes('delay') || badge.includes('reverb')) group = 'Delay / Reverb';
     else if (badge.includes('phaser') || badge.includes('chorus')) group = 'Modulación';
     else if (badge.includes('overdrive') || badge.includes('distortion') || badge.includes('fuzz')) group = 'Overdrive / Distortion / Fuzz';
     else if (badge.includes('compressor')) group = 'Dinámica';
@@ -4302,8 +4478,9 @@ function groupedPedals() {
 function pedalBadgeStyleVars(pedalKey) {
   const p = PEDALS[pedalKey];
   if (!p) return '';
-  const b = (p.badge || p.sub || '').toLowerCase();
+  const b = pedalKind(p);
   const map = {
+    other:   ['250', 0.02],
     delay:   ['200', 0.14],
     reverb:  ['280', 0.14],
     chorus:  ['145', 0.16],
@@ -4369,10 +4546,15 @@ function pedalPickerItemHTML(pedalKey, selected) {
 }
 
 function pedalPickerListHTML(pedalKey) {
-  return Object.entries(groupedPedals()).map(([gname, keys]) => `
-    <div class="pedal-picker-group" data-group>${escapeHTML(gname)}</div>
-    ${keys.map(k => pedalPickerItemHTML(k, k === pedalKey)).join('')}
-  `).join('');
+  return Object.entries(groupedPedals()).map(([name, keys]) => `<div class="pedal-picker-section" role="group" aria-label="${escapeAttr(name)}">
+    <div class="pedal-picker-group" aria-hidden="true">${escapeHTML(name)}</div>
+    ${keys.map(k => `<div class="pedal-picker-row" data-key="${escapeAttr(k)}">
+      ${pedalPickerItemHTML(k, k === pedalKey)}
+      ${PEDALS[k].own ? `<button type="button" class="btn-icon pedal-picker-edit" data-edit-pedal="${escapeAttr(k)}" aria-label="Editar ${escapeAttr(pedalName(PEDALS[k]))}" title="Editar este pedal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>` : ''}
+    </div>`).join('')}
+  </div>`).join('') + '<div class="pedal-picker-empty" hidden>Sin resultados</div>';
 }
 
 // Its button is filled by drawBlock, and its list when it opens
@@ -4385,6 +4567,7 @@ function pedalPickerHTML(bid) {
         <input type="text" class="pedal-picker-search" placeholder="Buscar pedal..." aria-label="Buscar pedal por nombre o tipo">
       </div>
       <div class="pedal-picker-list" id="pb-${bid}-list"></div>
+      <button type="button" class="pedal-picker-new" data-new-pedal>+ Crear un pedal</button>
     </div>
   </div>`;
 }
@@ -4455,52 +4638,29 @@ function closePedalPicker(picker, focusTrigger = false) {
 }
 
 function filterPedalPicker(picker, q) {
-  q = fold((q || '').trim());
-  const list = picker.querySelector('.pedal-picker-list');
-  let visibleCount = 0;
-  // Show/hide items; show group header only if it has visible items
-  let currentGroup = null;
-  let groupHasVisible = false;
-  const groups = [];
-  list.querySelectorAll(':scope > *').forEach(el => {
-    if (el.dataset.group !== undefined) {
-      if (currentGroup) groups.push({ el: currentGroup, visible: groupHasVisible });
-      currentGroup = el;
-      groupHasVisible = false;
-    } else {
-      // It's an item
-      const key = el.dataset.pedalKey;
-      const p = PEDALS[key];
-      const text = fold(`${p.brand} ${p.model} ${p.sub} ${p.badge || ''} ${p.knobs.join(' ')}`);
-      const match = !q || text.includes(q);
-      el.style.display = match ? '' : 'none';
-      if (match) { visibleCount++; groupHasVisible = true; }
-    }
+  const text = fold(q.trim());
+  let found = false;
+  picker.querySelectorAll('.pedal-picker-section').forEach(section => {
+    section.querySelectorAll('.pedal-picker-row').forEach(row => {
+      const p = PEDALS[row.dataset.key];
+      row.hidden = !fold(`${p.brand} ${p.model} ${p.sub} ${p.badge || ''} ${p.knobs.join(' ')}`).includes(text);
+    });
+    section.hidden = !section.querySelector('.pedal-picker-row:not([hidden])');
+    found ||= !section.hidden;
   });
-  if (currentGroup) groups.push({ el: currentGroup, visible: groupHasVisible });
-  groups.forEach(g => { g.el.style.display = g.visible ? '' : 'none'; });
-
-  // Empty state
-  let empty = list.querySelector('.pedal-picker-empty');
-  if (!visibleCount) {
-    if (!empty) {
-      empty = document.createElement('div');
-      empty.className = 'pedal-picker-empty';
-      empty.textContent = 'Sin resultados';
-      list.appendChild(empty);
-    }
-    empty.style.display = '';
-  } else if (empty) {
-    empty.style.display = 'none';
-  }
+  picker.querySelector('.pedal-picker-empty').hidden = found;
+  picker.querySelector('[data-new-pedal]').textContent = found ? '+ Crear un pedal' : `+ Crear "${cleanLabel(q, OWN_MAX.model)}"`;
 }
 
+// Another pedal for a block of the form, with everything in the middle
+function setBlockPedal(bid, key) {
+  const id = draftId(bid), { bypassed } = drafts.get(id);
+  drafts.set(id, { ...newDraft(key), ...(bypassed && { bypassed }) });
+  drawBlock(bid);
+}
 function selectPedalInPicker(picker, key) {
-  const bid = picker.dataset.pickerId, id = draftId(bid), old = drafts.get(id);
-  if (key !== old.pedalKey) {
-    drafts.set(id, { ...newDraft(key), ...(old.bypassed && { bypassed: true }) });
-    drawBlock(bid);
-  }
+  const bid = picker.dataset.pickerId;
+  if (key !== drafts.get(draftId(bid)).pedalKey) setBlockPedal(bid, key);
   closePedalPicker(picker, true);
 }
 
@@ -4512,6 +4672,13 @@ document.addEventListener('click', (e) => {
     const picker = trig.closest('.pedal-picker');
     if (picker.classList.contains('open')) closePedalPicker(picker, true);
     else openPedalPicker(picker);
+    return;
+  }
+  const create = e.target.closest('[data-new-pedal]'), edit = e.target.closest('[data-edit-pedal]');
+  if (create || edit) {
+    const picker = e.target.closest('.pedal-picker'), typed = picker.querySelector('.pedal-picker-empty').hidden ? '' : picker.querySelector('.pedal-picker-search').value;
+    closePedalPicker(picker, true);
+    openPedalEditor(picker.dataset.pickerId, edit?.dataset.editPedal, typed); // what was searched and isn't there is its name
     return;
   }
   const item = e.target.closest('.pedal-picker-item');
@@ -4537,8 +4704,8 @@ document.addEventListener('input', (e) => {
 document.addEventListener('keydown', (e) => {
   const picker = e.target.closest && e.target.closest('.pedal-picker.open');
   if (!picker) return;
-  const visibleItems = [...picker.querySelectorAll('.pedal-picker-item')].filter(it => it.style.display !== 'none');
-  if (!visibleItems.length) return;
+  const visibleItems = [...picker.querySelectorAll('.pedal-picker-row:not([hidden]) .pedal-picker-item')];
+  if (!visibleItems.length || (e.key === 'Enter' && e.target.closest('[data-new-pedal], [data-edit-pedal]'))) return;
   const highlighted = picker.querySelector('.pedal-picker-item.highlighted');
   let idx = visibleItems.indexOf(highlighted);
   if (e.key === 'Escape') {
@@ -4556,8 +4723,8 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault(); idx = visibleItems.length - 1;
   } else if (e.key === 'Enter') {
     e.preventDefault();
-    const target = highlighted || picker.querySelector('.pedal-picker-item.selected') || visibleItems[0];
-    if (target) selectPedalInPicker(picker, target.dataset.pedalKey);
+    const target = e.target.closest('.pedal-picker-item') || visibleItems[idx] || visibleItems.find(it => it.matches('.selected')) || visibleItems[0];
+    selectPedalInPicker(picker, target.dataset.pedalKey);
     return;
   } else {
     return;
@@ -4588,13 +4755,17 @@ function appendBlock(draft, { notes = '', removable = true } = {}) {
   return bid;
 }
 function drawBlock(bid) {
-  const id = draftId(bid), { pedalKey, knobs, mod, switchVal, bypassed } = drafts.get(id), { brand, model } = PEDALS[pedalKey];
+  const id = draftId(bid), { pedalKey, knobs, mod, switchVal, bypassed } = drafts.get(id);
   const block = document.getElementById(`pedal-block-${bid}`), trigger = document.getElementById(`pb-${bid}-trigger`);
   block.style.setProperty('--pb-accent', pedalAccentFor(pedalKey));
   document.getElementById(`pb-${bid}-type`).textContent = pedalTypeLabel(pedalKey);
+  document.getElementById(`pb-${bid}-own`).hidden = !PEDALS[pedalKey].own;
   trigger.innerHTML = pedalPickerTriggerInner(pedalKey);
-  trigger.setAttribute('aria-label', `Pedal: ${brand} ${model}. Clic o Enter para cambiarlo.`);
+  trigger.setAttribute('aria-label', `Pedal: ${pedalName(PEDALS[pedalKey])}. Clic o Enter para cambiarlo.`);
   document.getElementById(`pb-${bid}-pedal`).innerHTML = renderPedal(id, pedalKey, knobs, mod, true, switchVal, bypassed);
+}
+function redrawBlocks() {
+  document.querySelectorAll('.pedal-block').forEach(b => { const bid = b.id.replace('pedal-block-', ''); if (drafts.has(draftId(bid))) drawBlock(bid); });
 }
 function pedalBlockHTML(bid, notes, removable) {
   return `<div class="pedal-block" id="pedal-block-${bid}">
@@ -4613,6 +4784,7 @@ function pedalBlockHTML(bid, notes, removable) {
       <div class="form-group">
         <label class="form-label" for="pb-${bid}-trigger">Pedal</label>
         ${pedalPickerHTML(bid)}
+        <button type="button" class="pb-own" id="pb-${bid}-own" onclick="openPedalEditor(${bid}, drafts.get(draftId(${bid})).pedalKey)">Cambiar su nombre, color o perillas</button>
         <p class="form-hint pb-hint">Mueve las perillas y los switches en el dibujo. La pisada lo enciende o lo deja en bypass.</p>
       </div>
       <div class="pb-pedal" id="pb-${bid}-pedal" role="group" aria-label="Ajustes del pedal"></div>
@@ -4628,7 +4800,8 @@ function pedalBlockHTML(bid, notes, removable) {
 function pedalAccentFor(pedalKey) {
   const p = PEDALS[pedalKey];
   if (!p) return 'oklch(0.80 0.14 200)';
-  const b = (p.badge || p.sub || '').toLowerCase();
+  const b = pedalKind(p);
+  if (b === 'other') return 'oklch(0.80 0.02 250)';
   if (b.includes('delay')) return 'oklch(0.80 0.14 200)';
   if (b.includes('reverb')) return 'oklch(0.78 0.14 280)';
   if (b.includes('phaser') || b.includes('chorus')) return 'oklch(0.78 0.16 145)';
@@ -4857,11 +5030,167 @@ function deleteCurrentPreset() {
 }
 
 // =============================================
+//  THE USER'S OWN PEDALS — editor
+// =============================================
+let pedalEdit = null; // { bid: the block of the form that opened it, id: of the pedal, if it isn't new, suggested: knobs proposed for its type }
+const pe = (name) => document.getElementById('pe-' + name);
+const byCommas = (text) => text.split(',').map(t => t.trim()).filter(Boolean);
+// How the positions of a knob or of the switch are typed: "TYPE: ROOM, HALL"
+const withPositions = (name, positions) => [name, positions?.join(', ')].filter(Boolean).join(': ');
+
+function openPedalEditor(bid, id, model = '') {
+  const own = ownPedals.find(c => c.id === id), overlay = document.getElementById('pedal-modal');
+  const { brand, type, color, knobStyle, switchLabel, switchOptions, knobs } = own || { brand: '', type: 'Overdrive', color: 'azul', knobStyle: 'black' };
+  pedalEdit = { bid, id: own?.id };
+  pe('title').textContent = own ? 'Editar pedal' : 'Crear un pedal';
+  pe('type').innerHTML = Object.entries(PEDAL_TYPES).map(([group, types]) => `<optgroup label="${group}">${Object.keys(types).map(t => `<option>${t}</option>`).join('')}</optgroup>`).join('');
+  pe('style').innerHTML = Object.entries(KNOB_LOOKS).map(([key, [name]]) => `<option value="${key}">${name}</option>`).join('');
+  pe('colors').innerHTML = Object.entries(PEDAL_COLORS).map(([name, [l, c, h]]) =>
+    `<label class="pe-color" style="--paint:oklch(${l} ${c} ${h})" title="${capital(name)}"><input type="radio" name="pe-color" value="${name}" aria-label="${capital(name)}"${name === color ? ' checked' : ''}></label>`).join('');
+  pe('brand').value = brand; pe('model').value = own?.model || model.trim(); pe('type').value = type; pe('style').value = knobStyle;
+  pe('switch').value = withPositions(switchLabel, switchOptions);
+  if (own) { pe('knobs').innerHTML = ''; knobs.forEach(addKnobRow); numberKnobRows(); } else suggestKnobs();
+  const n = songsWithPedal(id).length;
+  pe('used').hidden = !n;
+  pe('used').textContent = `${n === 1 ? 'Lo usa 1 canción: su ajuste' : `Lo usan ${n} canciones: sus ajustes`} se mantiene${n === 1 ? '' : 'n'} aunque cambies las perillas.`;
+  pe('delete').style.display = own ? '' : 'none';
+  drawPedalPreview();
+  overlay.classList.add('open');
+  overlay.querySelector('.modal-body').scrollTop = 0;
+  askBeforeClosing(overlay, () => JSON.stringify(readPedalEditor()), closePedalEditor);
+  trapModalFocus(overlay, own ? 'pe-title' : 'pe-brand');
+}
+function closePedalEditor() {
+  const overlay = document.getElementById('pedal-modal');
+  overlay.classList.remove('open');
+  releaseModalFocus(overlay);
+  pedalEdit = null;
+}
+const songsWithPedal = (id) => [...songList()].filter(([, list]) => list.some(p => p.pedalKey === id)).map(([key]) => splitSongKey(key).song);
+
+// ---------- Its knobs ----------
+const knobInputs = () => [...document.querySelectorAll('#pe-knobs input')];
+function addKnobRow({ id = newPresetId(), name = '', values }) {
+  pe('knobs').insertAdjacentHTML('beforeend', `<div class="pe-knob">
+    <input class="form-input" type="text" data-knob="${escapeAttr(id)}" value="${escapeAttr(withPositions(name, values))}" maxlength="140" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="Nombre">
+    <button type="button" class="btn-icon" data-knob-row="up" title="Subir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+    <button type="button" class="btn-icon danger" data-knob-row="remove" title="Quitar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+  </div>`);
+}
+function numberKnobRows() {
+  knobInputs().forEach((input, i) => {
+    const [up, remove] = input.parentElement.querySelectorAll('button');
+    input.setAttribute('aria-label', `Perilla ${i + 1}`);
+    up.setAttribute('aria-label', `Subir la perilla ${i + 1}`); up.setAttribute('aria-disabled', !i);
+    remove.setAttribute('aria-label', `Quitar la perilla ${i + 1}`);
+  });
+  pe('add').style.display = knobInputs().length < OWN_MAX.knobs ? '' : 'none';
+}
+// The usual knobs of the chosen type, while the user hasn't touched them
+function suggestKnobs() {
+  pe('knobs').innerHTML = '';
+  byCommas(PEDAL_TYPE[pe('type').value][1]).forEach(name => addKnobRow({ name }));
+  numberKnobRows();
+  pedalEdit.suggested = knobInputs().map(i => i.value).join();
+}
+function newKnobRow() {
+  addKnobRow({}); numberKnobRows();
+  knobInputs().at(-1).focus();
+}
+
+// What is typed, to be cleaned by normalizeOwnPedal
+function readPedalEditor() {
+  const split = (text) => { const at = text.indexOf(':'); return at < 0 ? [text] : [text.slice(0, at), text.slice(at + 1)]; };
+  const [label, options] = split(pe('switch').value);
+  return {
+    id: pedalEdit.id, brand: pe('brand').value, model: pe('model').value, type: pe('type').value, knobStyle: pe('style').value,
+    color: document.querySelector('#pe-colors input:checked')?.value,
+    knobs: knobInputs().map(i => { const [name, values] = split(i.value); return { id: i.dataset.knob, name: name.trim(), ...(values != null && { values: byCommas(values) }) }; }).filter(k => k.name),
+    switchLabel: options == null ? '' : label, switchOptions: byCommas(options ?? label),
+  };
+}
+function drawPedalPreview() {
+  const typed = readPedalEditor(), own = normalizeOwnPedal({ ...typed, id: 'p_preview', model: typed.model.trim() || 'Modelo' });
+  PEDALS[own.id] = pedalFrom(own);
+  const { knobs, switchVal } = newDraft(own.id);
+  pe('preview').innerHTML = renderPedal(own.id, own.id, knobs, false, false, switchVal);
+  delete PEDALS[own.id];
+}
+
+function savePedalEditor() {
+  const typed = readPedalEditor(), { id, bid } = pedalEdit, was = ownPedals.find(c => c.id === id);
+  const wrong = (text, input) => { showToast(text, true); input.focus(); };
+  if (!typed.model.trim()) return wrong('Escribe el modelo del pedal', pe('model'));
+  const own = normalizeOwnPedal({ ...typed, id: id || 'p_' + newPresetId(), also: was?.also });
+  if (Object.entries(PEDALS).some(([key, p]) => key !== id && ownName(p) === ownName(own))) return wrong(`Ya hay un pedal "${pedalName(own)}"`, pe('model'));
+  const single = typed.knobs.find(k => k.values?.length < 2);
+  if (single) return wrong(`Perilla ${single.name}: escribe 2 o más posiciones, separadas por comas`, knobInputs().find(i => i.dataset.knob === single.id));
+  if (typed.switchOptions.length && !own.switchOptions) return wrong('Switch: escribe 2 o 3 posiciones, separadas por comas', pe('switch'));
+
+  const form = document.getElementById('modal'), untouched = !form._dirty();
+  if (was) {
+    own.at = allText('pedals', was) === allText('pedals', own) ? was.at : { all: Date.now() };
+    const convert = setOwnPedals(ownPedals.map(c => c === was ? own : c));
+    // The songs that use it change as a consequence: it isn't a change of them (see keepingDates)
+    keepingDates(() => { presets = presets.map(convert); save(); });
+  } else {
+    setOwnPedals([...ownPedals, own]);
+    save();
+  }
+  closePedalEditor();
+  if (!id) setBlockPedal(bid, own.id);
+  redrawBlocks(); renderAll(); refreshPractice();
+  if (id && untouched) askBeforeClosing(form, readSongForm, closeModal); // only the drawing changed
+  showToast(id ? 'Pedal actualizado' : `"${pedalName(own)}" ya está en tus pedales`);
+}
+
+function deleteOwnPedal() {
+  const { id } = pedalEdit, at = ownPedals.findIndex(c => c.id === id), own = ownPedals[at], songs = songsWithPedal(id), n = songs.length;
+  if (n) {
+    showToast(`${n === 1 ? 'Lo usa' : 'Lo usan'} ${songs.slice(0, 3).join(', ')}${n > 3 ? ` y ${n - 3} más` : ''}. Quítalo de ahí para poder eliminarlo.`, true);
+    return;
+  }
+  closePedalEditor();
+  drafts.forEach((d, key) => { if (d.pedalKey === id) drafts.set(key, newDraft(nextPedal([id, ...[...drafts.values()].map(x => x.pedalKey)]))); });
+  setOwnPedals(ownPedals.filter(c => c !== own));
+  save(); redrawBlocks();
+  showToast(`"${pedalName(own)}" eliminado de tus pedales`, false, () => {
+    setOwnPedals([...ownPedals.slice(0, at), own, ...ownPedals.slice(at)]);
+    save();
+    showToast('Eliminación deshecha');
+  });
+}
+
+document.getElementById('pedal-modal').addEventListener('input', drawPedalPreview);
+pe('type').addEventListener('change', () => {
+  if (pedalEdit.id || knobInputs().map(i => i.value).join() !== pedalEdit.suggested) return;
+  suggestKnobs(); drawPedalPreview();
+});
+pe('add').addEventListener('click', newKnobRow);
+pe('knobs').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-knob-row]'), row = b?.parentElement;
+  if (!b) return;
+  let next = b; // where the focus goes: never to a field, which would open the keyboard of a phone
+  if (b.dataset.knobRow === 'up') row.previousElementSibling?.before(row);
+  else { next = row.nextElementSibling?.querySelector('[data-knob-row="remove"]') || pe('add'); row.remove(); }
+  numberKnobRows(); drawPedalPreview();
+  next.focus();
+});
+// Enter goes to the next knob, or adds it
+pe('knobs').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || !e.target.matches('input') || e.isComposing) return;
+  e.preventDefault();
+  const next = e.target.parentElement.nextElementSibling;
+  if (next) next.querySelector('input').focus();
+  else if (e.target.value.trim() && knobInputs().length < OWN_MAX.knobs) newKnobRow();
+});
+
+// =============================================
 //  IMPORT / EXPORT
 // =============================================
 function exportJSON() {
   const now = new Date();
-  const data = { version: EXPORT_VERSION, exportedAt: now.toISOString(), device: deviceId(), presets, setlists, songs: songsToSave(), deleted };
+  const data = { version: EXPORT_VERSION, exportedAt: now.toISOString(), device: deviceId(), pedals: ownPedals, presets, setlists, songs: songsToSave(), deleted };
   const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-');
   const file = new File([JSON.stringify(data, null, 2)], `pedal-presets-${day}.json`, { type: 'application/json' });
   const n = songList().size, done = () => showToast(`${n} ${songsWord(n)} en el archivo`);
@@ -4887,6 +5216,7 @@ let importData = null;     // normalized presets ready to import
 let importStats = null;    // { dropped, droppedUrls }
 let importSetlistsRaw = null; // setlists found in the file (v7+)
 let importSongs = null;    // data of its songs (see songData)
+let importPedals = null;   // the user's pedals found in the file, if it is from a version that had them
 let importDeleted = null;  // what was deleted on the device of the file
 let importDate = 0;        // when the file was exported
 let importIsOurs = false, importHasDevice = false; // exported by this same device · the file says by which one
@@ -4919,7 +5249,8 @@ const planBare = (part) => {
   const keys = (list) => new Set(list.map(p => songKey(p.song, p.artist))), withPedals = keys(planPedals(part));
   return [...keys(part.presets)].filter(k => !withPedals.has(k));
 };
-const planCount = (part) => planPedals(part).length + planBare(part).length + part.setlists.length + part.songs.length;
+const planCount = (part) => planPedals(part).length + planBare(part).length + part.setlists.length + part.songs.length + part.pedals.length;
+const ownText = (n) => n === 1 ? '1 pedal propio' : `${n} pedales propios`;
 const bareText = (n) => `${n} ${songsWord(n)} sin pedales`;
 const inWords = (list) => list.length > 1 ? `${list.slice(0, -1).join(', ')} y ${list.at(-1)}` : list[0] || ''; // "a, b y c"
 function setImportMode(m) {
@@ -4941,12 +5272,12 @@ function setImportChoice(c) {
 function planText(part) {
   const p = planPedals(part).length, bare = planBare(part).length, { songs, setlists: s } = part;
   return inWords([p && `${p} preset${p !== 1 ? 's' : ''}`, bare && bareText(bare), songs.length && `los datos de ${songs.length} ${songsWord(songs.length)}`,
-    s.length && `${s.length} repertorio${s.length !== 1 ? 's' : ''}`].filter(Boolean));
+    s.length && `${s.length} repertorio${s.length !== 1 ? 's' : ''}`, part.pedals.length && ownText(part.pedals.length)].filter(Boolean));
 }
 const planOne = (part) => planCount(part) === 1 && !part.songs.length; // "los datos de 1 canción" is plural
 const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 function planNames(part) {
-  const names = [...new Set([...part.presets, ...part.songs].map(p => p.song).concat(part.setlists.map(s => s.name)))];
+  const names = [...new Set([...part.presets, ...part.songs].map(p => p.song).concat(part.setlists.map(s => s.name), part.pedals.map(c => c.model)))];
   return names.slice(0, 4).join(', ') + (names.length > 4 ? ` y ${names.length - 4} más` : '');
 }
 
@@ -4957,7 +5288,8 @@ function planNames(part) {
 //   orders: songs whose pedals were rearranged later in the file · diffs: which parts, by id
 //   names: who changed the name last, for each pair of songs with the same pedals and another name
 //   twins: the same song, created separately on each device · same: the ones that are also identical
-//   fill: setlists that only differ in songs deleted at some moment on one device; the most complete one stays
+//   fill: what is taken from the file without telling, because nobody changed it: setlists that only differ in songs
+//         deleted at some moment on one device (the most complete one stays), and settings converted by their pedal
 function compareParts(kind, mine, theirs, lost) {
   const out = { newer: [], older: [], ask: [], fill: [] };
   for (const part in PARTS[kind]) {
@@ -4987,13 +5319,47 @@ const renameKeys = (raw, names) => (Array.isArray(raw) ? raw : []).map(s => {
   }) };
 });
 
+// Every pedal of the user, of here or of the file → the one that stays: its version changed last. Two with the same name
+// are the same one, created separately on each device: both have to give it the same id, and remember the other one
+const lastFirst = (a, b) => lastChange(b) - lastChange(a) || (allText('pedals', a) < allText('pedals', b) ? -1 : 1);
+const ownName = (c) => fold(`${c.brand} ${c.model}`).trim();
+const ownIds = (versions) => versions.flatMap(c => [c.id, ...(c.also || [])]);
+function joinPedals(list) {
+  const gather = (groups, same) => groups.reduce((out, g) => {
+    const found = out.filter(o => same(o, g));
+    if (!found.length) return [...out, g];
+    const all = [...found.flat(), ...g].sort(lastFirst);
+    return out.flatMap(o => o === found[0] ? [all] : found.includes(o) ? [] : [o]);
+  }, []);
+  const byId = gather(list.map(c => [c]), (a, b) => ownIds(a).some(id => ownIds(b).includes(id))), out = new Map();
+  gather(byId, (a, b) => ownName(a[0]) === ownName(b[0])).forEach(versions => {
+    const [id, ...also] = [...new Set(ownIds(versions))].sort(), pedal = { ...versions[0], id, also };
+    if (!also.length) delete pedal.also;
+    [id, ...also].forEach(x => out.set(x, pedal));
+  });
+  return out;
+}
+// The presets of one side, for the versions that stay
+const forPedals = (list, own, joined) => list.map(p => {
+  const from = own?.find(c => c.id === p.pedalKey), to = from && joined.get(from.id);
+  return to ? convertSettings(p, from, to) : p;
+});
+
 function planImport() {
   const lost = new Set(); // songs deleted at some moment on one of the devices
-  const lists = () => ({ presets: [], setlists: [], songs: [] });
+  const lists = () => ({ presets: [], setlists: [], songs: [], pedals: [] });
   const plan = { newer: lists(), older: lists(), ask: lists(), goneThere: lists(), goneHere: lists(), orders: [],
-    diffs: { presets: new Map(), setlists: new Map(), songs: new Map() }, names: new Map(), twins: [] };
+    diffs: { presets: new Map(), setlists: new Map(), songs: new Map() }, names: new Map(), twins: [], pedals: joinPedals([...ownPedals, ...(importPedals || [])]) };
+  const hasLast = (own, last) => own?.some(c => plan.pedals.get(c.id) === last && allText('pedals', c) === allText('pedals', last));
   const compare = (kind, m, f) => {
-    const d = compareParts(kind, m, f, lost);
+    const d = compareParts(kind, m, f, lost), last = kind === 'presets' && plan.pedals.get(f.pedalKey);
+    // Changed at the same moment and different: it is the same change, converted through other versions of its pedal.
+    // The one of the device with the last version stays; if both have it, any rule that chooses the same one on both
+    if (last && m.at?.set && d.ask.includes('set')) {
+      const here = hasLast(ownPedals, last), there = hasLast(importPedals, last);
+      d.ask = d.ask.filter(part => part !== 'set');
+      if (here === there ? allText(kind, f) > allText(kind, m) : there) d.fill.push('set');
+    }
     for (const who of ['newer', 'older', 'ask']) if (d[who].length && !plan[who][kind].includes(f)) plan[who][kind].push(f);
     return { ...d, mine: m.id };
   };
@@ -5014,8 +5380,17 @@ function planImport() {
     plan.goneHere[kind].push(...goneIn(theirs, deleted[kind]).filter(f => !here.has(f.id)));
     plan.goneThere[kind].push(...goneIn(mine, importDeleted[kind]).filter(m => !inFile.has(m.id)));
   };
-  const mine = withSongs(presets.map(p => normalizePreset(p, new Set()).preset)), file = withSongs(importData, importSongs);
+  const mine = withSongs(forPedals(presets.map(p => normalizePreset(p, new Set()).preset), ownPedals, plan.pedals));
+  const file = withSongs(forPedals(importData, importPedals, plan.pedals), importSongs);
   compareLists('presets', mine, file);
+
+  // The user's pedals: the ones that change here, and the ones deleted on the other side, if nothing uses them
+  const theirs = importPedals || [], final = (c) => plan.pedals.get(c.id);
+  const used = new Set([[mine, plan.goneThere], [file, plan.goneHere]].flatMap(([list, gone]) => list.filter(p => !gone.presets.includes(p)).map(p => p.pedalKey)));
+  const unused = (list, bin, other) => goneIn(list, bin).filter(c => !used.has(final(c).id) && !other.some(o => final(o) === final(c)));
+  plan.newer.pedals = ownPedals.filter(c => allText('pedals', c) !== allText('pedals', final(c))).map(final);
+  plan.goneThere.pedals = unused(ownPedals, importDeleted.pedals, theirs);
+  plan.goneHere.pedals = unused(theirs, deleted.pedals, ownPedals);
 
   // The songs of the file and the ones here: the same pedals, although the name is another one, or the same name
   const mySongs = songOrders(mine), fileSongs = songOrders(file);
@@ -5090,7 +5465,7 @@ function combineWithFile(plan, use, now) {
       ...file.filter(x => !here.has(x.id) && !skip.has(x.id)).map(dated)];
   };
 
-  const mine = withSongs(), file = withSongs(importData, importSongs);
+  const mine = withSongs(forPedals(presets, ownPedals, plan.pedals)), file = withSongs(forPedals(importData, importPedals, plan.pedals), importSongs);
   const choices = choose('presets'), here = new Set(ids(mine)), inFile = new Set(ids(file)), swapped = new Set();
   plan.twins.forEach(({ mine, theirs, who, same }) => {
     const useTheirs = who === 'newer' || (!same && (who === 'ask' ? use.askFile : use.older));
@@ -5156,8 +5531,11 @@ function combineWithFile(plan, use, now) {
   const fileLists = renameKeys(importSetlistsRaw, names(fileSongs)).map(s => normalizeSetlist(s, keys, usedIds).setlist).filter(Boolean);
   const newLists = joinLists('setlists', myLists, fileLists, choose('setlists')), hereLists = new Set(ids(setlists));
   const pedals = list.filter(p => !p.isSong);
+  const own = choose('pedals'), used = new Set(pedals.map(p => p.pedalKey)), final = (c) => plan.pedals.get(c.id), hereOwn = new Set(ownPedals.map(final));
+  const joined = [...new Set([...ownPedals, ...(importPedals || [])].map(final))].filter(c => used.has(c.id) || !(own.drop.has(c.id) || own.skip.has(c.id)));
   return {
-    presets: pedals, setlists: newLists, songData: songs,
+    presets: pedals, setlists: newLists, songData: songs, ownPedals: joined.map(c => own.byHand.has(c.id) ? { ...c, at: { all: now } } : c),
+    nOwn: joined.filter(c => !hereOwn.has(c)).length,
     nPresets: pedals.filter(p => !here.has(p.id) && !swapped.has(p.id)).length, nSetlists: newLists.filter(s => !hereLists.has(s.id)).length,
     nBare: [...songList(pedals, songs)].filter(([k, p]) => !p.length && !songs.get(k).ids.some(id => here.has(id))).length,
   };
@@ -5188,19 +5566,21 @@ function readImportFile(file) {
 function readImportText(text) {
   let parsed;
   try { parsed = JSON.parse(text); } catch { showToast('Archivo JSON inválido', true); return; }
-  const items = extractImportItems(parsed), result = normalizePresetList(items), songs = normalizeSongs(parsed?.songs, result.presets);
+  const own = normalizeOwnPedals(parsed?.pedals), pedals = new Map(own.map(c => [c.id, pedalFrom(c)]));
+  const items = extractImportItems(parsed), result = normalizePresetList(items, pedals), songs = normalizeSongs(parsed?.songs, result.presets);
   const inFile = songList(result.presets, songs);
-  if (!inFile.size) { showToast(items?.length ? 'Ningún preset del archivo es válido' : 'No se encontraron canciones', true); return; }
+  if (!inFile.size && !own.length) { showToast(items?.length ? 'Ningún preset del archivo es válido' : 'No se encontraron canciones', true); return; }
   importData = result.presets;
   importStats = { dropped: result.dropped, droppedUrls: result.droppedUrls };
   importSetlistsRaw = extractImportSetlists(parsed);
   importSongs = songs;
+  importPedals = Array.isArray(parsed.pedals) ? own : null;
   importDeleted = normalizeDeleted(parsed.deleted);
   importDate = Date.parse(parsed.exportedAt) || 0;
   importHasDevice = !!parsed.device;
   importIsOurs = importHasDevice && parsed.device === deviceId();
-  const list = [...inFile].map(([key, pedals]) => {
-    const { song, artist } = splitSongKey(key), what = pedals.map(p => escapeHTML(PEDALS[p.pedalKey].model)).join(', ');
+  const list = [...inFile].map(([key, list]) => {
+    const { song, artist } = splitSongKey(key), what = list.map(p => escapeHTML((pedals.get(p.pedalKey) || PEDALS[p.pedalKey]).model)).join(', ');
     return `<div style="margin-bottom:6px"><span style="color:var(--fg)">${escapeHTML(`${song} — ${artist}`)}</span><br>
        <span style="font-size:11px;color:${what ? 'var(--accent)' : 'var(--fg-dim)'}">${what || 'Sin pedales'}</span></div>`;
   }).join('');
@@ -5214,6 +5594,7 @@ function readImportText(text) {
     + (exported ? `<div style="margin-bottom:8px;color:var(--fg-muted)">Exportado el ${escapeHTML(exported)}${importIsOurs ? ' en este equipo' : ''}</div>` : '')
     + (warnings.length ? `<div style="margin-bottom:8px;color:var(--danger)">${warnings.map(escapeHTML).join('<br>')}</div>` : '')
     + (importSetlistsRaw && importSetlistsRaw.length ? `<div style="margin-bottom:8px;color:var(--fg-muted)">Incluye ${importSetlistsRaw.length} repertorio${importSetlistsRaw.length !== 1 ? 's' : ''}</div>` : '')
+    + (own.length ? `<div style="margin-bottom:8px;color:var(--fg-muted)">Incluye ${ownText(own.length)}</div>` : '')
     + list;
   importPlan = planImport();
   setImportChoice(null);
@@ -5258,10 +5639,11 @@ function confirmImport() {
   }
   const checked = (id) => { const el = document.getElementById(id); return !el.hidden && el.querySelector('input').checked; };
   const use = { askFile: importChoice === 'file', older: checked('import-older'), removeGone: checked('import-gone-there'), recover: checked('import-gone-here') };
-  const before = { presets, setlists, songData, deleted, active: activeSetlistId };
+  const before = { presets, setlists, songData, deleted, ownPedals, active: activeSetlistId };
   const keepAll = () => keepingDates(() => { saveDeleted(); save(); saveSetlists(); }); // the dates are already the right ones
-  let count, slCount = 0, bareCount = 0;
+  let count, slCount = 0, bareCount = 0, ownCount = 0;
   if (mode === 'replace') {
+    if (importPedals) { setOwnPedals(importPedals.map(c => ({ ...c }))); ownCount = ownPedals.length; }
     presets = importData.map(p => ({ ...p }));
     songData = importSongs;
     unifySongBackingUrls(songKeysSet());
@@ -5275,19 +5657,21 @@ function confirmImport() {
   } else {
     const r = combineWithFile(plan, use, Date.now());
     ({ presets, setlists, songData } = r);
-    count = r.nPresets; slCount = r.nSetlists; bareCount = r.nBare;
+    setOwnPedals(r.ownPedals);
+    count = r.nPresets; slCount = r.nSetlists; bareCount = r.nBare; ownCount = r.nOwn;
     deleted = joinDeleted(deleted, importDeleted);
   }
   // Nothing that is here now counts as deleted
   withSongs(presets, completeSongs()).forEach(p => { delete deleted.presets[p.id]; });
   setlists.forEach(s => { delete deleted.setlists[s.id]; });
+  ownPedals.forEach(c => { delete deleted.pedals[c.id]; });
   if (activeSetlistId && !getSetlist(activeSetlistId)) setActiveSetlist(null);
   keepAll();
   renderAll(); closeImportModal();
 
   const parts = [];
-  const added = [`${count} preset${count!==1?'s':''}`, bareCount && bareText(bareCount), slCount && `${slCount} repertorio${slCount!==1?'s':''}`].filter(Boolean);
-  if (mode === 'replace' || count || slCount || bareCount) parts.push(`${mode==='replace'?'Reemplazados':'Importados'} ${inWords(added)}`);
+  const added = [`${count} preset${count!==1?'s':''}`, bareCount && bareText(bareCount), slCount && `${slCount} repertorio${slCount!==1?'s':''}`, ownCount && ownText(ownCount)].filter(Boolean);
+  if (mode === 'replace' || count || slCount || bareCount || ownCount) parts.push(`${mode==='replace'?'Reemplazados':'Importados'} ${inWords(added)}`);
   if (mode === 'merge') {
     if (asked && use.askFile) parts.push(`${planText(plan.ask)} con los ajustes del archivo`);
     const updated = Object.fromEntries(Object.entries(plan.newer).map(([kind, list]) => [kind, [...new Set([...list, ...(use.older ? plan.older[kind] : [])])]]));
@@ -5303,6 +5687,7 @@ function confirmImport() {
   }
   showToast(capital(parts.join(' · ')), false, () => {
     ({ presets, setlists, songData, deleted } = before);
+    setOwnPedals(before.ownPedals);
     setActiveSetlist(before.active);
     keepAll();
     renderAll();
@@ -5387,7 +5772,7 @@ const modalState = { byId: {} };
 function getFocusable(root) {
   return [...root.querySelectorAll(
     'a[href], area[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-  )].filter(el => el.offsetParent !== null || el === document.activeElement);
+  )].filter(el => (el.offsetParent !== null || el === document.activeElement) && !el.closest('[inert]'));
 }
 
 function trapModalFocus(overlayEl, firstField) {
@@ -5400,10 +5785,11 @@ function trapModalFocus(overlayEl, firstField) {
     if (dlg.contains(document.activeElement)) return;
     const field = document.getElementById(firstField);
     (field || getFocusable(dlg)[0])?.focus();
-    field?.select();
+    field?.select?.();
   }, 30);
   const handler = (e) => {
     if (!overlayEl.classList.contains('open')) return;
+    if (overlayEl.matches('.modal-overlay') && overlayEl !== [...document.querySelectorAll('.modal-overlay.open')].pop()) return; // another one is on top
     if (!keEl().hidden && KE.mode === 'sheet' && overlayEl !== keEl()) return; // the panel of a knob is on top
     if (e.key === 'Escape') {
       if (e.defaultPrevented) return; // it already closed something inside (e.g. the pedal list)
@@ -5414,10 +5800,10 @@ function trapModalFocus(overlayEl, firstField) {
     if (e.key !== 'Tab') return;
     const focusables = getFocusable(dlg);
     if (!focusables.length) return;
-    const first = focusables[0];
-    const last = focusables[focusables.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    const el = document.activeElement, i = focusables.indexOf(el);
+    if (el !== document.body && !dlg.contains(el)) return; // in something that floats over the window, like the panel of a knob
+    // Also when it is on nothing: what had it was removed
+    if (e.shiftKey ? i <= 0 : i < 0 || i === focusables.length - 1) { e.preventDefault(); focusables.at(e.shiftKey ? -1 : 0).focus(); }
   };
   overlayEl._trapHandler = handler;
   document.addEventListener('keydown', handler);
@@ -5565,23 +5951,24 @@ let practiceOpen = false; // declared here because save() runs while the page lo
 const PARTS = {
   presets: { set: ['pedalKey', 'knobs', 'mod', 'switchVal', 'bypassed'], notes: ['notes'] },
   setlists: { name: ['name'], items: ['items'] },
+  pedals: { all: ['brand', 'model', 'type', 'color', 'knobStyle', 'knobs', 'switchLabel', 'switchOptions'] }, // the user's own
   songs: { name: ['song', 'artist'], link: ['backingUrl'], bpm: ['bpm'], tone: ['tone'], tuning: ['tuning'] }, // and `order`, the one of its pedals
 };
 const DELETED_KEY = 'pedal_deleted_v1';
 const DELETED_DAYS = 400;
 const SONGS_KEY = 'pedal_songs_v1';
-let deleted = null;        // { presets: { id: date }, setlists: { id: date } }
+let deleted = null;        // { presets: { id: date }, setlists: { id: date }, pedals: { id: date } }
 // Song key → { ids, backingUrl, bpm, tone, tuning, at }, in the order in which the songs were added. Every song is here, also
 // without pedals; its presets carry its name and its link too, because the first versions only had presets.
 // With its ids another device recognizes a song that was renamed. It has several if others were joined to it
 let songData = new Map();
 let songsRaw = null;
 let keepDates = false;     // true while changing things that the user didn't change
-const savedAs = { presets: null, setlists: null, songs: null }; // what was saved: id → { text, at }
+const savedAs = { presets: null, setlists: null, songs: null, pedals: null }; // what was saved: id → { text, at }
 let savedOrder = new Map(); // and the pedals of each song, in order
 
 const plain = (v) => v === false || v === '' || v == null ? null
-  : Array.isArray(v) ? v.map(x => typeof x === 'number' ? Math.round(x) : [x.type, x.key || x.label, x.note || '']) : v;
+  : Array.isArray(v) ? v.map(x => typeof x === 'number' ? Math.round(x) : x.type ? [x.type, x.key || x.label, x.note || ''] : x) : v;
 const NOTHING = '[null]';
 const partText = (kind, part, x) => JSON.stringify(PARTS[kind][part].map(k => plain(x[k])));
 const allText = (kind, x) => Object.keys(PARTS[kind]).map(part => partText(kind, part, x)).join();
@@ -5669,9 +6056,9 @@ function trackSongs() {
 }
 // Takes what is loaded now as saved, without dating anything
 function rememberSaved() {
-  savedAs.presets = savedAs.setlists = savedAs.songs = null;
+  savedAs.presets = savedAs.setlists = savedAs.songs = savedAs.pedals = null;
   songData = completeSongs();
-  trackChanges('presets', withSongs()); trackChanges('setlists', setlists); trackSongs();
+  trackChanges('pedals', ownPedals); trackChanges('presets', withSongs()); trackChanges('setlists', setlists); trackSongs();
 }
 
 const BPM_MIN = 20, BPM_MAX = 400, SONG_TEXT_MAX = 24;
@@ -5693,13 +6080,31 @@ function normalizeSongs(raw, list = presets) {
   });
   return completeSongs(list, out);
 }
-function loadSongs() {
+// What is stored under a key: its text, and what it says. If it is damaged, a copy stays aside
+function readStored(key) {
   let raw = null;
-  try { raw = localStorage.getItem(SONGS_KEY); } catch {}
+  try { raw = localStorage.getItem(key); } catch {}
+  try { return [raw, JSON.parse(raw)]; } catch { try { localStorage.setItem(key + '_backup', raw); } catch {} }
+  return [raw, null];
+}
+function loadSongs() {
+  const [raw, parsed] = readStored(SONGS_KEY);
   songsRaw = raw;
-  let parsed = null;
-  try { parsed = JSON.parse(raw); } catch { try { localStorage.setItem(SONGS_KEY + '_backup', raw); } catch {} }
   return normalizeSongs(parsed);
+}
+function loadOwnPedals() {
+  const [raw, parsed] = readStored(OWN_KEY);
+  ownRaw = raw;
+  return normalizeOwnPedals(parsed);
+}
+function saveOwnPedals() {
+  // One that is in use can't be missing, even if it was deleted meanwhile in another tab
+  presets.forEach(p => { const own = PEDALS[p.pedalKey]?.own; if (own && !ownPedals.includes(own)) ownPedals = [...ownPedals, own]; });
+  trackChanges('pedals', ownPedals);
+  const raw = JSON.stringify(ownPedals);
+  if (raw === (ownRaw ?? '[]')) return;
+  localStorage.setItem(OWN_KEY, raw);
+  ownRaw = raw;
 }
 const songsToSave = () => [...songList()].map(([key, list]) => ({ ...splitSongKey(key), ...songData.get(key), ...(!list.length && { empty: true }) }));
 // Every change makes another Map, so that the "undo" of the toasts can keep the previous one
@@ -5727,7 +6132,7 @@ function deviceId() {
 }
 
 function normalizeDeleted(raw) {
-  const out = { presets: Object.create(null), setlists: Object.create(null) }, oldest = Date.now() - DELETED_DAYS * 864e5;
+  const out = { presets: Object.create(null), setlists: Object.create(null), pedals: Object.create(null) }, oldest = Date.now() - DELETED_DAYS * 864e5;
   for (const kind in out) {
     const src = raw && typeof raw === 'object' && raw[kind];
     if (src && typeof src === 'object') Object.entries(src).forEach(([id, at]) => { if (SAFE_ID_RE.test(id) && cleanDate(at) > oldest) out[kind][id] = cleanDate(at); });
@@ -5748,6 +6153,7 @@ function saveDeleted() {
 
 function save() {
   try {
+    saveOwnPedals();
     songData = completeSongs();
     trackChanges('presets', withSongs());
     trackSongs();
@@ -5775,10 +6181,11 @@ function syncFromStorage() {
   let p, s, parsed;
   try {
     p = localStorage.getItem(STORAGE_KEY); s = localStorage.getItem(SETLISTS_KEY);
-    if (p === presetsRaw && s === setlistsRaw && localStorage.getItem(SONGS_KEY) === songsRaw) return;
+    if (p === presetsRaw && s === setlistsRaw && localStorage.getItem(SONGS_KEY) === songsRaw && localStorage.getItem(OWN_KEY) === ownRaw) return;
     parsed = JSON.parse(p); JSON.parse(s);
   } catch { return; }
   if (!Array.isArray(parsed)) return;
+  setOwnPedals(loadOwnPedals());
   presets = normalizePresetList(parsed).presets;
   presetsRaw = p;
   songData = loadSongs();
@@ -5786,10 +6193,10 @@ function syncFromStorage() {
   deleted = loadDeleted();
   rememberSaved();
   reorderMode = null;
-  renderAll(); refreshPractice();
+  redrawBlocks(); renderAll(); refreshPractice();
 }
 window.addEventListener('storage', (e) => {
-  if (e.key === STORAGE_KEY || e.key === SETLISTS_KEY || e.key === SONGS_KEY) syncFromStorage();
+  if ([STORAGE_KEY, SETLISTS_KEY, SONGS_KEY, OWN_KEY].includes(e.key)) syncFromStorage();
   else if (e.key === DELETED_KEY) deleted = loadDeleted();
 });
 // Phones freeze the tabs in the background and may not deliver that event: check again when coming back
@@ -6620,6 +7027,7 @@ document.addEventListener('change', (e) => {
 });
 
 const LIST_KEY = 'pedal_list_v8';
+setOwnPedals(loadOwnPedals()); // before the presets that use them
 let presets = loadPresets();
 songData = loadSongs();
 try {
@@ -6942,7 +7350,7 @@ function openFullscreen(groupKey) {
     const pd = PEDALS[p.pedalKey] || {};
     return `<div class="card" data-id="${escapeAttr(p.id)}">
       <div class="card-head">
-        <span class="badge ${badgeClass(pd.badge || pd.sub)}">${escapeHTML(pd.badge || pd.sub || p.pedalKey)}</span>
+        <span class="badge ${badgeClass(pd)}">${escapeHTML(pd.badge || pd.sub || p.pedalKey)}</span>
       </div>
       <div class="pedal-meta"><strong>${escapeHTML(pd.brand||'')}</strong> · ${escapeHTML(pd.model||p.pedalKey)}</div>
       ${renderPedal(p.id, p.pedalKey, p.knobs, p.mod, true, p.switchVal, !!p.bypassed)}
@@ -7162,7 +7570,7 @@ function practicePositionHTML() {
 // Every pedal stays as the last song that used it left it. So its knobs are compared with that song,
 // which may not be the one just before.
 function songPresets(key) { const { song, artist } = splitSongKey(key); return presets.filter(p => p.song === song && p.artist === artist); }
-const pedalShort = (key) => String(key).split(' ').slice(1).join(' ') || String(key);
+const pedalShort = (key) => PEDALS[key]?.own ? PEDALS[key].model : String(key).split(' ').slice(1).join(' ') || String(key);
 // The second time that a pedal appears in the same song is another unit of it
 const pedalUnit = (list, i) => list[i].pedalKey + '#' + list.slice(0, i).filter(p => p.pedalKey === list[i].pedalKey).length;
 const unitsOn = (list) => list.map((p, i) => p.bypassed ? '' : pedalUnit(list, i)).filter(Boolean);
@@ -7311,7 +7719,10 @@ function fitPractice(what = 'all') {
   const setScale = (s) => pr.style.setProperty('--knob-font-scale', s.toFixed(3));
   const layout = (classes, cols = 1) => { board.className = 'pr-board ' + classes; board.style.setProperty('--pr-cols', cols); };
   const strips = (kind, cols, w) => layout(`strips measuring ${kind}${(w - 12 * (cols - 1)) / cols >= 560 ? ' wide' : ''}`, cols);
-  const oneRow = (el) => { const k = el.querySelectorAll('.knob'); return !k.length || k[0].offsetTop + k[0].offsetHeight === k[k.length - 1].offsetTop + k[k.length - 1].offsetHeight; };
+  const inRows = (el) => {
+    const ends = [...el.querySelectorAll('.knob')].map(k => k.offsetTop + k.offsetHeight), rows = 1 + ends.filter((y, i) => i && y > ends[i - 1] + 4).length;
+    return rows <= (ends.length > 5 && !board.classList.contains('wide') ? 2 : 1);
+  };
 
   const find = () => {
     const cardsFit = (h) => (s) => { setScale(s); return items[0].offsetWidth <= W && board.offsetHeight <= h; };
@@ -7323,7 +7734,7 @@ function fitPractice(what = 'all') {
         return { cards: true, s, rows: items.filter((el, i) => !i || el.offsetLeft <= items[i - 1].offsetLeft).length };
       }
     }
-    const stripsFit = (s) => { setScale(s); return board.offsetHeight <= H && pedals.every(oneRow); };
+    const stripsFit = (s) => { setScale(s); return board.offsetHeight <= H && pedals.every(inRows); };
     const smallest = PR_SMALL.matches ? 0.72 : 0.78; // a phone is read from closer
     let best = null;
     for (let cols = Math.min(items.length, W >= 1700 ? 3 : W >= 620 ? 2 : 1); cols > 0; cols--) {
@@ -7358,7 +7769,7 @@ function fitPractice(what = 'all') {
   strips(prFit.kind, prFit.cols, width);
   setScale(prFit.s * zoom);
   // Bigger than the screen: the knobs may need the whole width of the strip
-  if (zoom > 1 && prFit.kind === 'row' && !pedals.every(oneRow)) strips('stack', prFit.cols, width);
+  if (zoom > 1 && prFit.kind === 'row' && !pedals.every(inRows)) strips('stack', prFit.cols, width);
   const natural = board.offsetHeight;
   board.classList.remove('measuring');
   board.style.maxHeight = Math.round(natural * 1.35) + 'px'; // fills the screen, but without stretching too much

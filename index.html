@@ -4,9 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pedal Presets v7 — Setlist</title>
+<meta name="theme-color" content="#070302">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Barlow+Condensed:wght@400;500;600;700;800;900&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Barlow+Condensed:wght@400;500;600;700;800;900&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet" crossorigin>
 <style>
   /* ================================================================
      DESIGN SYSTEM
@@ -1809,6 +1814,17 @@
     border-color: var(--accent); color: var(--accent);
     background: var(--accent-dim);
   }
+  .install-card { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; padding: 12px 14px 12px 18px; border: 1px solid var(--hairline-strong); border-radius: 12px; background: var(--surface-1); }
+  .install-card p { flex: 1; font-size: 14px; line-height: 1.5; color: var(--fg-muted); }
+  .install-card strong { color: var(--fg); }
+  .install-card .btn, .install-card .btn-icon { flex-shrink: 0; }
+  .install-card[hidden] { display: none; }
+  @media (max-width: 720px) { .install-card { flex-wrap: wrap; } .install-card p { flex: 1 0 calc(100% - 60px); } .install-card .btn { order: 1; flex: 1; justify-content: center; } }
+  .install-steps { display: grid; gap: 16px; padding-left: 22px; font-size: 15px; line-height: 1.55; color: var(--fg-muted); }
+  .install-steps strong { color: var(--fg); }
+  .install-steps svg { vertical-align: -3px; color: var(--accent); }
+  .install-steps .btn { display: flex; margin-top: 8px; }
+  .header-right > .btn[hidden] { display: none; }
   .import-diff { padding-top: 12px; border-top: 1px solid var(--hairline); }
   .import-diff p { margin-bottom: 10px; font-size: 13px; line-height: 1.5; color: var(--fg); }
   .import-diff .import-mode { margin-bottom: 0; }
@@ -2086,6 +2102,7 @@
   @media (max-width: 720px) {
     header { padding: 10px 12px 10px 16px; gap: 10px; }
     .header-right > .btn { width: 44px; padding: 0; justify-content: center; }
+    #install-btn { display: none; } /* no room: there is a notice above the songs */
     .toolbar { grid-template-columns: minmax(0, 1fr) 44px; }
     .toolbar > .search { grid-column: 1 / -1; }
     .toolbar > .select-wrap { grid-column: 1; }
@@ -2536,6 +2553,10 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
       <span class="hide-sm">Importar</span>
     </button>
+    <button class="btn btn-ghost" id="install-btn" onclick="installApp()" aria-label="Instalar la app" title="Instalar la app: funciona sin internet" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 14v5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3h4"/><line x1="10" y1="18.5" x2="12" y2="18.5"/><line x1="18" y1="2" x2="18" y2="10"/><polyline points="14.5 7 18 10.5 21.5 7"/></svg>
+      <span class="hide-sm">Instalar</span>
+    </button>
   </div>
 </header>
 
@@ -2582,6 +2603,13 @@
     <button class="btn" onclick="openModal()" title="Nueva canción (Ctrl+N)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       Nueva canción
+    </button>
+  </div>
+  <div class="install-card" id="install-card" hidden>
+    <p id="install-card-text"></p>
+    <button type="button" class="btn" id="install-card-btn" onclick="installApp()">Instalar</button>
+    <button type="button" class="btn-icon" onclick="hideInstallCard()" aria-label="Cerrar este aviso" title="Cerrar">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
   </div>
   <div class="status" id="search-status"></div>
@@ -2642,6 +2670,28 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"><span class="toast-dot"></span><span id="toast-msg"></span><button id="toast-action" class="toast-action" style="display:none;margin-left:8px;background:transparent;border:1px solid var(--accent);color:var(--accent);padding:2px 10px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer">Deshacer</button></div>
+
+<!-- INSTALAR EN IPHONE Y IPAD (no tienen un diálogo propio para esto) -->
+<div class="modal-overlay" id="install-modal" onclick="closeOnBackdrop(event)">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+    <div class="modal-header">
+      <h2 id="install-modal-title">Instalar en iPhone o iPad</h2>
+    </div>
+    <div class="modal-body">
+      <ol class="install-steps">
+        <li><strong>Exporta un respaldo.</strong> La app instalada parte vacía: no comparte los datos con Safari.
+          <button type="button" class="btn" onclick="exportJSON()">Exportar</button></li>
+        <li>En Safari toca <strong>Compartir</strong>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10H5v11h14V10h-2"/><polyline points="8 6 12 2 16 6"/><line x1="12" y1="2" x2="12" y2="14"/></svg>
+          y elige <strong>Agregar a inicio</strong>.</li>
+        <li>Abre la app nueva y toca <strong>Importar</strong> para traer tus canciones. Desde ahí, usa siempre esa.</li>
+      </ol>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="closeInstallModal()">Listo</button>
+    </div>
+  </div>
+</div>
 
 <!-- v7 · EDITOR DE REPERTORIO -->
 <div class="modal-overlay" id="sl-modal">
@@ -5141,6 +5191,55 @@ function confirmImport() {
 }
 
 // =============================================
+//  INSTALL AS AN APP — it works without internet (see sw.js)
+// =============================================
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isInstalled = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const INSTALL_HINT_KEY = 'pedal_install_hint_v1';
+let installPrompt = null; // the browser's own dialog; iPhone and iPad have none, so they get the steps
+
+function showInstall() {
+  let closed = false;
+  try { closed = localStorage.getItem(INSTALL_HINT_KEY) === '1'; } catch {}
+  const canInstall = /^https?:$/.test(location.protocol) && !isInstalled();
+  document.getElementById('install-btn').hidden = !canInstall || (!IS_IOS && !installPrompt);
+  document.getElementById('install-card').hidden = !canInstall || closed || !(IS_IOS || (installPrompt && COARSE_POINTER.matches));
+  document.getElementById('install-card-btn').textContent = IS_IOS ? 'Cómo instalarla' : 'Instalar';
+  document.getElementById('install-card-text').innerHTML = IS_IOS
+    ? '<strong>Instálala para no perder tus canciones.</strong> Safari puede borrar lo guardado si lo usas 7 días sin abrir esta página. Instalada no pasa, y funciona sin internet.'
+    : '<strong>Instálala en este equipo.</strong> Se abre como una app y funciona sin internet.';
+}
+function hideInstallCard() {
+  try { localStorage.setItem(INSTALL_HINT_KEY, '1'); } catch {}
+  showInstall();
+}
+function installApp() {
+  if (IS_IOS) { openInstallModal(); return; }
+  const dialog = installPrompt;
+  installPrompt = null; // it works only once; the browser sends another one later
+  showInstall();
+  dialog?.prompt();
+}
+function openInstallModal() {
+  const overlay = document.getElementById('install-modal');
+  overlay.classList.add('open');
+  overlay._closeFn = closeInstallModal;
+  trapModalFocus(overlay);
+}
+function closeInstallModal() {
+  const overlay = document.getElementById('install-modal');
+  overlay.classList.remove('open');
+  releaseModalFocus(overlay);
+}
+window.addEventListener('beforeinstallprompt', (e) => { installPrompt = e; showInstall(); });
+window.addEventListener('appinstalled', () => { installPrompt = null; showInstall(); });
+showInstall();
+if (isInstalled()) navigator.storage?.persist?.().catch(() => {}); // asks the browser to never clean up the songs
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
+// =============================================
 //  TOAST
 // =============================================
 let toastTimer = null;
@@ -6572,7 +6671,8 @@ document.addEventListener('keydown', (e) => {
 let practiceQueue = [], prIndex = 0, practiceSetlistId = null, practiceSession = 0;
 let prAutoTimer = null, prAutoplayNext = false;
 const isPracticeBreak = (e) => !!e && typeof e === 'object' && e.type === 'break';
-let prPlayerState = -1, prReady = false, prFailTimer = null;
+const OFFLINE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2" y1="2" x2="22" y2="22"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 12.86a10 10 0 0 1 5.17-2.69"/><path d="M13.41 10.59A10 10 0 0 1 19 12.86"/><path d="M2 8.82a15 15 0 0 1 4.18-2.64"/><path d="M10.66 5.03A16 16 0 0 1 22 8.8"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>';
+let prPlayerState = -1, prReady = false, prFailTimer = null, prOffline = false;
 const PLAY_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20"/></svg>';
 const PAUSE_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
 
@@ -6617,6 +6717,7 @@ function startPractice(queue, index, setlistId) {
   const el = document.getElementById('practice');
   el.hidden = false;
   document.body.style.overflow = 'hidden';
+  keepScreenOn();
   renderPracticeSong();
   syncBackGuard();
   setTimeout(() => ['pr-play', 'pr-add', 'pr-next', 'pr-back'].map(id => document.getElementById(id))
@@ -6634,9 +6735,30 @@ function closePractice() {
   document.getElementById('pr-player').innerHTML = '';
   document.getElementById('pr-pedals').innerHTML = '';
   document.body.style.overflow = '';
+  keepScreenOn();
   renderAll();
   syncBackGuard();
 }
+
+// The screen doesn't turn off while Práctica is open. The system takes this back when the app goes
+// to the background, so it is asked again when coming back.
+let screenLock = null, screenAsked = false, screenWarned = false;
+async function keepScreenOn() {
+  if (!practiceOpen || document.hidden) { screenLock?.release().catch(() => {}); screenLock = null; return; }
+  if (screenLock || screenAsked || !navigator.wakeLock) return;
+  screenAsked = true;
+  try {
+    const lock = await navigator.wakeLock.request('screen');
+    screenLock = lock;
+    lock.addEventListener('release', () => { if (screenLock === lock) screenLock = null; });
+  } catch {
+    // Usually the battery saver
+    if (practiceOpen && !document.hidden && !screenWarned) { screenWarned = true; showToast('La pantalla podría apagarse: revisa el ahorro de batería', true); }
+  }
+  screenAsked = false;
+  if (!practiceOpen) keepScreenOn(); // it was closed meanwhile
+}
+document.addEventListener('visibilitychange', keepScreenOn);
 
 function practiceStep(dir) {
   const next = prIndex + dir;
@@ -6937,7 +7059,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // Separator inside a setlist: big pause screen showing what comes next
 function renderPracticeBreak(entry) {
   clearTimeout(prFailTimer);
-  prAutoplayNext = false;
+  prAutoplayNext = false; prOffline = false;
   prReady = false; prPlayerState = -1; prUpdatePlayBtn();
   document.getElementById('pr-title').textContent = entry.label;
   document.getElementById('pr-artist').textContent = 'Pausa';
@@ -6993,10 +7115,11 @@ function prOnEnded() {
 
 function prSetControls(enabled) {
   const canAdd = !enabled && !isPracticeBreak(practiceQueue[prIndex]);
-  document.getElementById('pr-play').disabled = !enabled;
+  document.getElementById('pr-play').disabled = !enabled || prOffline;
   document.getElementById('pr-play').hidden = canAdd;
   document.getElementById('pr-add').hidden = !canAdd;
   document.getElementById('pr-fold').hidden = !enabled;
+  document.getElementById('pr-fold').disabled = prOffline;
   document.getElementById('pr-restart').disabled = !enabled;
   document.getElementById('practice').classList.toggle('no-video', !enabled);
 }
@@ -7022,8 +7145,8 @@ function addPracticeBacking() {
 function prUpdatePlayBtn() {
   const b = document.getElementById('pr-play');
   const playing = prPlayerState === 1 || prPlayerState === 3;
-  b.innerHTML = (playing ? PAUSE_SVG : PLAY_SVG) + `<span>${playing ? 'Pausa' : 'Reproducir'}</span>`;
-  b.setAttribute('aria-label', (playing ? 'Pausar' : 'Reproducir') + ' el backing track');
+  b.innerHTML = (prOffline ? OFFLINE_SVG : playing ? PAUSE_SVG : PLAY_SVG) + `<span>${prOffline ? 'Sin internet' : playing ? 'Pausa' : 'Reproducir'}</span>`;
+  b.setAttribute('aria-label', prOffline ? 'Sin internet: no se puede reproducir el backing track' : (playing ? 'Pausar' : 'Reproducir') + ' el backing track');
   b.setAttribute('aria-pressed', playing ? 'true' : 'false');
 }
 function prSetHint(text, warn) {
@@ -7040,12 +7163,13 @@ function prLoadPlayer(url) {
   const box = document.getElementById('pr-player');
   clearTimeout(prFailTimer);
   clearTimeout(prStartTimer);
+  const id = ytIdFromUrl(url);
+  prOffline = !!id && !navigator.onLine; // the video can't be saved: it loads when the internet comes back
   prReady = false; prPlayerState = -1; prUpdatePlayBtn();
   prSetHint('Espacio: reproducir / pausa');
-  const id = ytIdFromUrl(url);
   prSetControls(!!id);
-  setPracticeVideo(!!id && autoplay);
-  if (!id) { box.innerHTML = ''; return; }
+  setPracticeVideo(!!id && autoplay && !prOffline);
+  if (!id || prOffline) { box.innerHTML = ''; return; }
   box.innerHTML = `<iframe id="pr-iframe" title="Backing track en YouTube"
     src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?enablejsapi=1&playsinline=1&rel=0${autoplay ? '&autoplay=1' : ''}${/^https?:$/.test(location.protocol) ? '&origin=' + encodeURIComponent(location.origin) : ''}"
     allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
@@ -7057,6 +7181,8 @@ function prLoadPlayer(url) {
     if (!prReady && practiceOpen) prSetHint('No se pudo controlar el video desde aquí. Usa sus controles o ábrelo en YouTube.', true);
   }, 8000);
 }
+
+window.addEventListener('online', () => { if (practiceOpen && prOffline) prLoadPlayer(prUrl); });
 
 function prCmd(func, args = []) {
   const f = document.getElementById('pr-iframe');
